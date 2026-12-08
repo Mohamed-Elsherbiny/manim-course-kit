@@ -90,7 +90,7 @@ course_kit_path:
 course_kit_git_url:
   type: str
   help: Git URL of the course-kit repository
-  default: https://github.com/Mohamed-Elsherbiny/course-kit.git
+  default: https://github.com/Mohamed-Elsherbiny/manim-course-kit.git
   when: "{{ course_kit_source == 'git' }}"
 
 course_kit_git_rev:

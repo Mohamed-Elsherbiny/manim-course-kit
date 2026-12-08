@@ -24,10 +24,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/Mohamed-Elsherbiny/course-kit"
-Repository = "https://github.com/Mohamed-Elsherbiny/course-kit"
-Issues = "https://github.com/Mohamed-Elsherbiny/course-kit/issues"
-Changelog = "https://github.com/Mohamed-Elsherbiny/course-kit/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/Mohamed-Elsherbiny/manim-course-kit"
+Repository = "https://github.com/Mohamed-Elsherbiny/manim-course-kit"
+Issues = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues"
+Changelog = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 # Manim Community Edition (bundles PyAV, used for packaging). Needs LaTeX for MathTex.

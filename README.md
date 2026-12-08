@@ -196,7 +196,7 @@ flowchart TB
 
 ```powershell
 # 1. Once per machine (details in "Installation" below)
-uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\course-kit[factory]"
+uv tool install --python 3.12 "manim-course-kit[factory]"   # or --editable "path\to\manim-course-kit[factory]"
 copilot login
 
 # 2. Create the course from a folder of material: outline + a complete first chapter (video included)
@@ -331,7 +331,7 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
-<https://github.com/Mohamed-Elsherbiny/course-kit>. Install the command once, globally:
+<https://github.com/Mohamed-Elsherbiny/manim-course-kit>. Install the command once, globally:
 
 ```powershell
 $env:UV_NATIVE_TLS = "1"                                   # behind a TLS-inspecting proxy (the factory sets it itself)
@@ -343,8 +343,8 @@ To work on the engine itself, install from a checkout instead, editable, so engi
 immediately:
 
 ```powershell
-git clone https://github.com/Mohamed-Elsherbiny/course-kit.git
-uv tool install --python 3.12 --editable "path\to\course-kit[factory]"
+git clone https://github.com/Mohamed-Elsherbiny/manim-course-kit.git
+uv tool install --python 3.12 --editable "path\to\manim-course-kit[factory]"
 ```
 
 In an existing environment, `uv pip install manim-course-kit` (add `[render]`, `[narration]` or
