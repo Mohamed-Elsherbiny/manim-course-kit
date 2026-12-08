@@ -1,0 +1,43 @@
+{
+  "part_id": "demo",
+  "title": "Demo Part — A Fixture for the Lesson Shell",
+  "short_title": "Demo Part",
+  "media_edition": "fixture edition",
+  "teaching_sequence": ["observe", "explain"],
+  "learning_outcomes": ["Recognize a fixture.", "Navigate the shell."],
+  "glossary": {"fixture": "A small, fixed test input."},
+  "next_preview": "Next: nothing, this is a fixture.",
+  "chapters": [
+    {
+      "id": "D01",
+      "title": "First Chapter",
+      "scene_class": "FirstChapter",
+      "objective": "See the first chapter.",
+      "activity_id": "DA01",
+      "target_duration_s": 30,
+      "prediction": {"question": "Will it render?", "options": ["Yes", "No"], "feedback": "Prediction noted."},
+      "reflection": {"question": "Did it render?", "options": ["Yes", "No"], "correct": 0, "explanation": "It did."}
+    },
+    {
+      "id": "D02",
+      "title": "Second Chapter",
+      "scene_class": "SecondChapter",
+      "objective": "See the second chapter.",
+      "activity_id": "DA02",
+      "target_duration_s": 45,
+      "prediction": {"question": "Still fine?", "options": ["Yes", "No"], "feedback": "Noted again."},
+      "reflection": {"question": "Still fine?", "options": ["No", "Yes"], "correct": 1, "explanation": "Yes."}
+    }
+  ],
+  "activities": {
+    "DA01": {"title": "First activity", "try_this": ["Press the button."], "teacher_notes": "Fixture note one."},
+    "DA02": {"title": "Second activity", "try_this": ["Press it again."], "teacher_notes": "Fixture note two."}
+  },
+  "knowledge_check": {
+    "questions": [
+      {"question": "Is this a fixture?", "options": ["Yes", "No"], "correct": 0, "explanation": "It is."},
+      {"question": "Two plus two?", "options": ["Three", "Four"], "correct": 1, "explanation": "Four."}
+    ],
+    "closing_prompt": "A fixture tests ___ and ___."
+  }
+}

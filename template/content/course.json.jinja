@@ -1,0 +1,15 @@
+{
+  "course_id": "{{ package_name }}",
+  "title": {{ course_title | tojson }},
+  "page_title": {{ course_title | tojson }},
+  "page_icon": ":material/school:",
+  "language": "{{ language }}",
+  "parts": {
+    "part01": {{ ("Part 1: " ~ part01_title) | tojson }}
+  },
+  "attribution": {{ attribution | tojson }},
+  "data_note": "Example data files: `data/generated/{part_id}/` (regenerate with `scripts/generate_{part_id}_data.py`).",
+  "runtime_modules": ["plotly"],
+  "narration_preview": {"part": "part01", "cues": ["S01/c01", "S01/c02", "S01/c03", "S01/c04"]},
+  "schema_version": 1
+}

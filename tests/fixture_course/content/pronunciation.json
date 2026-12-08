@@ -1,0 +1,8 @@
+{
+  "rules": [
+    {"match": "ODE", "say": "O D E", "note": "spell the acronym"}
+  ],
+  "cues": {
+    "demo/D02/c01": [{"match": "tau", "say": "taw"}]
+  }
+}

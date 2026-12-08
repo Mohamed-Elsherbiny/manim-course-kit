@@ -1,0 +1,45 @@
+"""Shared Manim helpers for this course (Manim Community Edition).
+
+Generic helpers and the cue-timed ``NarratedScene`` come from ``course_kit.video.scene``. This
+module gives each Okabe-Ito accent one meaning for the whole course and records which datasets a
+scene shows, so tests can check that the video and the app use the same data.
+
+Each render records its inputs in the chapter's timing file: this module, the scene module and the
+course code they import are recorded automatically. A scene that reads a data file should call
+``self.record_input(path)``, so editing that file marks the video stale (``course-kit media plan``).
+"""
+
+from __future__ import annotations
+
+from course_kit.video import scene as kit
+from course_kit.video.scene import (  # noqa: F401  (re-exported for the scene modules)
+    BG,
+    CAPTION_SAFE_Y,
+    FG,
+    MUTED,
+    PANEL,
+    axes_box,
+    curve,
+    legend,
+    markers,
+    named_tex,
+    prose,
+    step_curve,
+)
+
+from {{ package_name }}.core.example import Record
+
+INPUT = kit.SKY_BLUE
+MEASURED = kit.ORANGE
+MODEL = kit.BLUISH_GREEN
+FIT = kit.REDDISH_PURPLE
+UNKNOWN = kit.YELLOW
+ALT = kit.VERMILLION
+
+
+class NarratedScene(kit.NarratedScene):
+    """Cue-timed scene that also records which data records it shows."""
+
+    def use_record(self, record: Record) -> Record:
+        self.record_experiment(f"{record.config.record_id}|{record.config.role}", record.fingerprint)
+        return record

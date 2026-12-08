@@ -1,0 +1,7 @@
+{
+  "chapter_id": "D02",
+  "segments": [
+    {"cue": "c01", "beat": "time_constant", "text": "The time constant tau sets the speed."},
+    {"cue": "c02", "beat": "recap", "text": "That is all for the fixture."}
+  ]
+}

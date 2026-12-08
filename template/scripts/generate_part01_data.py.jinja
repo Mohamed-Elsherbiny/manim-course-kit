@@ -1,0 +1,45 @@
+"""Generate the Part 1 example data files and readable narration scripts.
+
+Usage: uv run python scripts/generate_part01_data.py
+
+Writes:
+    data/generated/part01/<ID>.csv / .json            learner files (time_s, u, y_measured) + metadata
+    data/generated/part01/<ID>_teacher.csv            teacher file (+ y_clean)
+    content/part01/narration/<chapter>_script.md      readable script per chapter
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+from course_kit.scripts_md import write_scripts
+
+from {{ package_name }}.course import part01 as c1
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "data" / "generated" / "part01"
+
+
+def main() -> int:
+    OUT.mkdir(parents=True, exist_ok=True)
+    rec = c1.default_record()
+    cfg = rec.config
+    rows = [f"{t:.10g},{u:.10g},{y:.10g}" for t, u, y in zip(rec.time, rec.input, rec.measured, strict=True)]
+    (OUT / f"{cfg.record_id}.csv").write_text("time_s,u,y_measured\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    teacher = [f"{r},{c:.10g}" for r, c in zip(rows, rec.clean, strict=True)]
+    (OUT / f"{cfg.record_id}_teacher.csv").write_text(
+        "time_s,u,y_measured,y_clean\n" + "\n".join(teacher) + "\n", encoding="utf-8"
+    )
+    meta = {"record_id": cfg.record_id, "role": cfg.role, "fingerprint": cfg.fingerprint, "seed": cfg.seed}
+    meta["configuration"] = {k: v for k, v in asdict(cfg).items() if k not in ("gain", "tau")}
+    (OUT / f"{cfg.record_id}.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    for p in write_scripts("part01"):
+        print(p.relative_to(ROOT))
+    print(f"wrote {OUT.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

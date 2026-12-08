@@ -1,0 +1,145 @@
+{
+  "part_id": "part01",
+  "title": {{ ("Part 1 — " ~ part01_title) | tojson }},
+  "short_title": "Part 1",
+{%- if strategy != 'pwer' %}
+  "strategy": {{ strategy | tojson }},
+{%- endif %}
+  "media_edition": "Narrated edition with captions (Kokoro-82M voice, generated offline)",
+  "teaching_sequence": ["model", "experiment", "estimate", "validate"],
+  "learning_outcomes": [
+    "Describe how a gain and a time constant shape a step response.",
+    "Estimate both coefficients from a measured record with an explicit fit."
+  ],
+  "glossary": {
+    "time constant": "Time for a first-order response to cover about 63 % of its change after a step.",
+    "gain": "Ratio of the final output change to the input step size."
+  },
+  "next_preview": "Next: replace this example part with your own content (ask Copilot to use the add-course-part skill).",
+{%- if strategy == 'problem_based' %}
+  "driving_problem": {
+    "scenario": "A process engineer must predict how a heater responds before tuning its controller, but only has one noisy step record.",
+    "question": "How can we describe the heater with two numbers and check that the description is good enough?",
+    "model_answer": "Use a first-order model: the gain K gives the final change and the time constant tau the speed; fit both to the record and compare the fitted response with the data."
+  },
+{%- elif strategy == 'project_based' %}
+  "project": {
+    "title": "A model of the heater",
+    "brief": "Build and validate a first-order model of a heater from a measured step record.",
+    "deliverable": "A short note with the fitted gain and time constant and a plot comparing the model with the data.",
+    "rubric": [
+      {"criterion": "Model", "description": "Gain and time constant are estimated from the record, not guessed."},
+      {"criterion": "Validation", "description": "The note compares the model with the data and discusses the noise."}
+    ]
+  },
+{%- endif %}
+  "chapters": [
+    {
+      "id": "S01",
+      "title": "A First Look at a Step Response",
+      "scene_class": "FirstLook",
+      "objective": "Relate the gain and the time constant of a first-order model to its step response.",
+      "activity_id": "A01",
+      "target_duration_s": 40,
+{%- if strategy in ['pwer', 'poe', 'inquiry', 'mastery'] %}
+      "prediction": {
+        "question": "If the time constant doubles, what happens to the response?",
+        "options": ["It rises twice as slowly", "It ends twice as high", "Nothing changes"],
+        "feedback": "Keep your answer in mind and check it in the video and the activity."
+      },
+{%- endif %}
+{%- if strategy == 'poe' %}
+      "explanation": {
+        "prompt": "Explain in two or three sentences why doubling tau changes the response the way you observed.",
+        "model_answer": "tau sets the speed of the response: after one time constant the output covers about 63 % of its change, so a doubled tau needs twice the time; the final value is set by K and does not change.",
+        "criteria": ["Says that tau sets the speed, not the final value", "Uses the 63 % point or the time needed"]
+      },
+{%- elif strategy == 'inquiry' %}
+      "inquiry": {
+        "question": "Which coefficient decides how fast the response rises, and which one decides where it ends?",
+        "evidence_prompt": "Record the time to reach 63 % of the final value and the final value for two values of tau and two values of K."
+      },
+      "conclusion": {
+        "prompt": "What do you conclude, and which measurements support it?",
+        "model_answer": "The time to reach 63 % grows with tau and does not depend on K; the final value equals K times the step and does not depend on tau.",
+        "criteria": ["Separates speed (tau) from final value (K)", "Cites the recorded times or values"]
+      },
+{%- elif strategy == 'worked_examples' %}
+      "worked_example": {
+        "problem": "A unit step moves the output from 0 to 2, and the output reaches 1.26 after 1.5 s. Estimate K and tau.",
+        "steps": [
+          {"title": "Final value", "work": "$K = \\Delta y / \\Delta u = 2 / 1 = 2$", "why": "After a step the output settles at K times the step size."},
+          {"title": "63 % point", "work": "$0.63 \\times 2 = 1.26$ is reached at $t = 1.5$ s, so $\\tau = 1.5$ s", "why": "A first-order response covers 63 % of its change after one time constant."}
+        ],
+        "answer": "K = 2 and tau = 1.5 s"
+      },
+      "practice": [
+        {"question": "A step of 2 moves the output from 0 to 6. What is K?", "options": ["3", "6", "12"], "correct": 0, "explanation": "K = 6 / 2 = 3.", "hint": "Use the first step of the example."},
+        {"question": "The output reaches 63 % of its change after 4 s. What is tau?", "options": ["2.5 s", "4 s", "6.3 s"], "correct": 1, "explanation": "tau is the time to reach 63 % of the change.", "hint": "Use the second step of the example."}
+      ],
+{%- elif strategy == 'problem_based' %}
+      "problem": {
+        "statement": "The heater record is noisy and the step is small. Can we still tell how fast it reacts and where it settles?",
+        "prompts": ["What do we know about the input and the output?", "What do we need to find out?"]
+      },
+      "solution": {
+        "prompt": "Propose how to estimate the speed and the final value from the record.",
+        "model_answer": "Fit a first-order model: K from the final change divided by the step size, tau from the time to reach 63 % of the change, then compare the fitted response with the data.",
+        "criteria": ["Separates gain and time constant", "Checks the fit against the data"]
+      },
+{%- elif strategy == 'project_based' %}
+      "milestone": {
+        "task": "Fit a first-order model to the step record in the activity and save the result.",
+        "checklist": ["Press the fit button", "Note the fitted K and tau", "Compare the fitted curve with the data"],
+        "deliverable": "The fitted values and a screenshot of the comparison"
+      },
+{%- endif %}
+{%- if strategy == 'mastery' %}
+      "mastery": {
+        "threshold": 0.8,
+        "questions": [
+          {"question": "Which coefficient sets the final value of the response?", "options": ["The time constant tau", "The gain K", "Neither"], "correct": 1, "explanation": "After a unit step the output settles at K."},
+          {"question": "What fraction of the change is reached after one time constant?", "options": ["About 37 %", "About 63 %", "100 %"], "correct": 1, "explanation": "1 - e^(-1) is about 0.63."},
+          {"question": "If tau doubles, what happens to the final value?", "options": ["It doubles", "It halves", "It does not change"], "correct": 2, "explanation": "tau only changes the speed."}
+        ],
+        "remediation": "Replay the second half of the video and change tau in the activity while watching the 63 % mark."
+      }
+{%- else %}
+      "reflection": {
+        "question": "Which coefficient sets the final value of the response?",
+        "options": ["The time constant tau", "The gain K", "Neither"],
+        "correct": 1,
+        "explanation": "After a unit step the output settles at K; tau only sets how fast it gets there."
+      }
+{%- endif %}
+    }
+  ],
+  "activities": {
+    "A01": {
+      "title": "Shape and fit a step response",
+      "try_this": [
+        "Double tau and compare the time needed to reach 63 % of the final value.",
+        "Press the fit button and compare the fitted values with your own guess.",
+        "Increase the noise and fit again: how much do the estimates move?"
+      ],
+      "teacher_notes": "Default record: K = 2, tau = 1.5 s, noise 0.05, seed 101. The fit uses only the measured record; the true values are shown in teacher mode for discussion after learners have tried."
+    }
+  },
+  "knowledge_check": {
+    "questions": [
+      {
+        "question": "After a unit step, where does a stable first-order response settle?",
+        "options": ["At the gain K", "At the time constant tau", "At zero"],
+        "correct": 0,
+        "explanation": "The steady-state output change equals the gain times the input step."
+      },
+      {
+        "question": "What fraction of the final change is reached after one time constant?",
+        "options": ["About 37 %", "About 63 %", "100 %"],
+        "correct": 1,
+        "explanation": "1 − e^(−1) ≈ 0.63."
+      }
+    ],
+    "closing_prompt": "A model is useful when its ___ match what we ___."
+  }
+}

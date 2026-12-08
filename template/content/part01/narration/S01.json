@@ -1,0 +1,29 @@
+{
+  "chapter_id": "S01",
+  "equations": [
+    "y(t) = K\\left(1 - e^{-t/\\tau}\\right)"
+  ],
+  "labels": ["model", "measured", "time constant"],
+  "segments": [
+    {
+      "cue": "c01",
+      "beat": "title_card",
+      "text": "Welcome. This short example chapter shows how the course fits together: a narrated video, a hands-on activity, and a question before and after."
+    },
+    {
+      "cue": "c02",
+      "beat": "show_equation",
+      "text": "Here is a simple model. After a step, the output rises toward a final value K, and the time constant tau sets how fast it gets there."
+    },
+    {
+      "cue": "c03",
+      "beat": "draw_response",
+      "text": "The green curve is the model. The orange dots are a measured record made by the same code that powers the activity, so the video and the app always agree."
+    },
+    {
+      "cue": "c04",
+      "beat": "recap",
+      "text": "In the activity, change K and tau yourself, then press fit to let the computer estimate them from the measured record."
+    }
+  ]
+}

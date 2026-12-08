@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+media/
+/models/
+/assets/video/
+*.tmp.mp4
+.streamlit/secrets.toml
+.env
+.mypy_cache/
+*.wav
+/sources/raw/
+/sources/images/

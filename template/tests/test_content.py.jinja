@@ -1,0 +1,80 @@
+"""Content, narration and media consistency checks for every registered part."""
+
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+
+import pytest
+from course_kit import content_schema
+from course_kit.narration import tts
+from course_kit.registry import available_parts, load_part, project_root
+
+PARTS = [load_part(p) for p in available_parts()]
+CHAPTERS = [ch for part in PARTS for ch in part.chapters]
+SETTINGS, LEXICON = tts.TTSSettings.load(), tts.Lexicon.load()
+VTT_TIME = re.compile(r"(\d\d):(\d\d):(\d\d)\.(\d\d\d) --> (\d\d):(\d\d):(\d\d)\.(\d\d\d)")
+
+
+@pytest.mark.parametrize("part", PARTS, ids=lambda p: p.part_id)
+def test_lesson_content_is_complete(part):
+    assert part.learning_outcomes and part.glossary and part.next_preview
+    assert {c.activity_id for c in part.chapters} == set(part.activities)
+    for aid, act in part.activities.items():
+        assert act.get("try_this"), f"{aid} has no learner prompts"
+        assert act.get("teacher_notes"), f"{aid} has no teacher notes"
+    strategy = content_schema.strategy(part.strategy)  # the part's pedagogical strategy decides the fields
+    for name in strategy.part_fields:
+        assert getattr(part, name), f"{part.part_id} needs {name} for strategy {strategy.id}"
+    for ch in part.chapters:
+        assert ch.objective
+        for name in strategy.chapter_fields:
+            assert getattr(ch, name), f"{ch.id} needs {name} for strategy {strategy.id}"
+        r = ch.reflection
+        if r:
+            assert 0 <= r["correct"] < len(r["options"])
+        assert [c.cue for c in ch.narration] == [f"c{i:02d}" for i in range(1, len(ch.narration) + 1)]
+    kc = part.knowledge_check
+    assert kc["closing_prompt"].count("___") == 2
+    for q in kc["questions"]:
+        assert 0 <= q["correct"] < len(q["options"]) and q["explanation"]
+
+
+def test_narration_is_speakable_and_every_pronunciation_rule_is_used():
+    used = set()
+    for ch in CHAPTERS:
+        for seg in tts.chapter_segments(ch, SETTINGS, LEXICON):  # raises on equations or markup
+            used |= {r.match for r in LEXICON.apply(seg.display_text, seg.cue_id)[1]}
+    assert {r.match for r in LEXICON.rules} | {r.match for rs in LEXICON.cue_rules.values() for r in rs} == used
+
+
+def test_learner_app_never_loads_the_speech_or_render_stack():
+    code = (
+        "import sys; import course_kit.ui.app, {{ package_name }}.ui.labs; "
+        "bad = sorted(m for m in sys.modules if m.split('.')[0] in {'torch', 'kokoro', 'misaki', 'spacy', 'manim'} "
+        "or m.startswith('course_kit.narration') or m.startswith('course_kit.video')); "
+        "print(bad); sys.exit(1 if bad else 0)"
+    )
+    proc = subprocess.run([sys.executable, "-c", code], cwd=project_root(), capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+@pytest.mark.parametrize("chapter", CHAPTERS, ids=lambda c: c.id)
+def test_packaged_media_matches_the_narration(chapter):
+    if not chapter.video_path.exists():
+        pytest.skip(
+            f"{chapter.id} video not packaged (course-kit render --part {chapter.part_id} --chapter {chapter.id})"
+        )
+    timing = json.loads(chapter.timing_path.read_text(encoding="utf-8"))
+    assert [c["cue"] for c in timing["cues"]] == [c.cue for c in chapter.narration]
+    text = chapter.caption_path.read_text(encoding="utf-8")
+    times = [m.groups() for m in VTT_TIME.finditer(text)]
+    assert text.startswith("WEBVTT") and times
+    words = " ".join(
+        line
+        for line in text.splitlines()
+        if line and not VTT_TIME.match(line) and not line.isdigit() and line != "WEBVTT"
+    ).split()
+    assert len(words) == chapter.word_count

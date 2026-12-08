@@ -1,0 +1,9 @@
+{
+  "chapter_id": "D01",
+  "equations": ["y = K u"],
+  "labels": ["input", "output"],
+  "segments": [
+    {"cue": "c01", "beat": "title_card", "text": "Welcome to the first fixture chapter."},
+    {"cue": "c02", "beat": "show_equation", "text": "The output equals a gain times the input. An ODE comes later."}
+  ]
+}

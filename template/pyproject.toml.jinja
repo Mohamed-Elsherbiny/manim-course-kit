@@ -1,0 +1,70 @@
+[project]
+name = "{{ course_slug }}"
+version = "0.1.0"
+description = "{{ course_description }}"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "manim-course-kit{{ (course_kit_version_spec | default('')) if course_kit_source == 'pypi' else '' }}",
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "streamlit>=1.40",
+    "plotly>=5.20",
+]
+
+[dependency-groups]
+render = [
+    "manim-course-kit[render]",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+# Offline narration synthesis (Kokoro-82M). Authoring only: never needed by the app.
+narration = [
+    "manim-course-kit[narration]",
+    "torch>=2.6",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.uv]
+default-groups = ["dev", "render"]
+
+[tool.uv.sources]
+{%- if course_kit_source == 'path' %}
+manim-course-kit = { path = "{{ course_kit_path | replace('\\', '/') }}", editable = true }
+{%- elif course_kit_source == 'git' %}
+manim-course-kit = { git = "{{ course_kit_git_url }}", rev = "{{ course_kit_git_rev }}" }
+{%- endif %}
+# CUDA-enabled wheels on Windows/Linux; they run on the CPU when no usable GPU is present.
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32' or sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["media", "build", "sources"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["{{ package_name }}"]
+
+[tool.ruff.lint.per-file-ignores]
+"animations/*.py" = ["E402"]

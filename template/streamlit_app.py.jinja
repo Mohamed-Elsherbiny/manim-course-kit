@@ -1,0 +1,7 @@
+"""Streamlit entry point: ``uv run streamlit run streamlit_app.py``."""
+
+from course_kit.ui.app import run
+
+from {{ package_name }}.ui.labs import render_lab
+
+run(render_lab)

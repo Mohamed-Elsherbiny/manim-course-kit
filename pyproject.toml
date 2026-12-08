@@ -1,0 +1,85 @@
+[project]
+name = "manim-course-kit"
+version = "0.2.0"
+description = "Shared engine for narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Mohamed Elsherbiny", email = "mohamed_el_sherbiny@yahoo.com" }]
+keywords = ["manim", "streamlit", "course", "e-learning", "narration", "education"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Education",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "numpy>=1.26",
+    "scipy>=1.12",
+    "streamlit>=1.40",
+]
+
+[project.urls]
+Homepage = "https://github.com/Mohamed-Elsherbiny/course-kit"
+Repository = "https://github.com/Mohamed-Elsherbiny/course-kit"
+Issues = "https://github.com/Mohamed-Elsherbiny/course-kit/issues"
+Changelog = "https://github.com/Mohamed-Elsherbiny/course-kit/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# Manim Community Edition (bundles PyAV, used for packaging). Needs LaTeX for MathTex.
+render = [
+    "manim>=0.19",
+]
+# Offline narration synthesis (Kokoro-82M). Authoring only: the app never imports it.
+narration = [
+    "kokoro==0.9.4",
+    "misaki[en]==0.9.4",
+    "torch>=2.6",
+]
+# Course factory (course-kit new / revise / build): scaffolding and material conversion.
+factory = [
+    "copier>=9.4",
+    "markitdown[docx,pdf,pptx,xls,xlsx]>=0.1.2",
+]
+
+[project.scripts]
+course-kit = "course_kit.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "manim-course-kit[factory]",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/course_kit"]
+
+# Ship the Copier template inside the wheel too (an editable install uses the repository copy).
+[tool.hatch.build.targets.wheel.force-include]
+"copier.yml" = "course_kit/_template/copier.yml"
+"template" = "course_kit/_template/template"
+
+[tool.uv.sources]
+manim-course-kit = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["template"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY"]
+ignore = ["E741"]

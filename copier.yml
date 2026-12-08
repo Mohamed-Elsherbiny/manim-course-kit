@@ -1,0 +1,111 @@
+# Copier template for a narrated Manim + Streamlit course built on course-kit.
+#   course-kit new <materials> <course_dir>      (scaffold + build a first chapter from source material)
+#   uvx copier copy --vcs-ref HEAD path/to/course-kit my_course   (empty example course only)
+#   uvx copier update --vcs-ref HEAD             (inside a generated course, to pull template changes)
+_min_copier_version: "9.0.0"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+
+course_title:
+  type: str
+  help: Course title (sidebar heading and README title)
+  default: My Course
+
+course_slug:
+  type: str
+  help: Project name (lowercase, hyphens)
+  default: "{{ course_title | lower | replace(' ', '-') }}"
+  validator: >-
+    {% if not (course_slug | regex_search('^[a-z][a-z0-9-]*$')) %}lowercase letters, digits and hyphens only{% endif %}
+
+package_name:
+  type: str
+  help: Python package under src/ (lowercase, underscores)
+  default: "{{ course_slug | replace('-', '_') }}"
+  validator: >-
+    {% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}a valid lowercase Python identifier{% endif %}
+
+course_description:
+  type: str
+  help: One-sentence description (README and pyproject)
+  default: "An interactive course: narrated Manim videos and Streamlit activities sharing one numerical core."
+
+audience:
+  type: str
+  help: Target learners (used in the README)
+  default: senior undergraduate and beginning graduate students
+
+language:
+  type: str
+  help: Course language (app texts, narration voice and generated content)
+  choices:
+    English: en
+    Français: fr
+  default: en
+
+part01_title:
+  type: str
+  help: Title of the first part
+  default: Foundations
+
+strategy:
+  type: str
+  help: Pedagogical strategy of the first part (each part can use its own; see docs/pedagogical_strategies.md)
+  choices:
+    "Predict → Watch → Explore → Reflect (default)": pwer
+    "Predict → Observe → Explain": poe
+    "Inquiry-based learning": inquiry
+    "Worked examples, then independent practice": worked_examples
+    "Problem-based learning": problem_based
+    "Project-based learning": project_based
+    "Mastery learning": mastery
+  default: pwer
+
+attribution:
+  type: str
+  help: Optional Markdown credit for source material (shown on every part overview; empty for none)
+  default: ""
+
+course_kit_source:
+  type: str
+  help: Where course-kit (PyPI package manim-course-kit) comes from
+  choices:
+    Local checkout (editable path, best while course-kit evolves): path
+    Git repository (pinned revision): git
+    PyPI release (manim-course-kit): pypi
+  default: path
+
+course_kit_version_spec:
+  type: str
+  help: Version constraint for manim-course-kit from PyPI (for example ">=0.2"; empty for any)
+  default: ""
+  when: "{{ course_kit_source == 'pypi' }}"
+
+course_kit_path:
+  type: str
+  help: Path to the course-kit checkout, absolute or relative to the new course folder
+  default: ../course-kit
+  when: "{{ course_kit_source == 'path' }}"
+
+course_kit_git_url:
+  type: str
+  help: Git URL of the course-kit repository
+  default: https://github.com/Mohamed-Elsherbiny/course-kit.git
+  when: "{{ course_kit_source == 'git' }}"
+
+course_kit_git_rev:
+  type: str
+  help: Git branch, tag or commit of course-kit
+  default: main
+  when: "{{ course_kit_source == 'git' }}"
+
+_message_after_copy: |
+  Created {{ course_title }} in {{ _copier_conf.dst_path }}. Next steps (from that folder):
+
+    uv sync --all-groups --no-group narration      # set UV_NATIVE_TLS=1 behind a TLS-inspecting proxy
+    uv run pytest
+    uv run course-kit check
+    uv run streamlit run streamlit_app.py
+
+  Narration and the first video: see "First video" in README.md.
+  Then ask Copilot to use the add-course-part skill for your real content.

@@ -1,0 +1,22 @@
+import numpy as np
+import pytest
+
+from {{ package_name }}.core.example import FirstOrder, RecordConfig, fit_first_order, generate_record
+
+
+def test_step_response_reaches_63_percent_after_one_time_constant():
+    m = FirstOrder(gain=2.0, tau=1.5)
+    assert m.step_response(np.array([1.5]))[0] == pytest.approx(2.0 * (1 - np.exp(-1)))
+    assert abs(m.step_response(np.array([100.0]))[0] - 2.0) < 1e-12
+
+
+def test_records_are_reproducible_and_fingerprinted():
+    a, b = generate_record(RecordConfig()), generate_record(RecordConfig())
+    assert np.array_equal(a.measured, b.measured) and a.fingerprint == b.fingerprint
+    assert generate_record(RecordConfig(seed=7)).fingerprint != a.fingerprint
+
+
+def test_fit_recovers_coefficients_from_the_measured_record_only():
+    rec = generate_record(RecordConfig(noise=0.0))
+    fit = fit_first_order(rec.time, 1.0, rec.measured)
+    assert abs(fit.gain - 2.0) < 1e-6 and abs(fit.tau - 1.5) < 1e-6

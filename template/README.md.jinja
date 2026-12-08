@@ -1,0 +1,112 @@
+# {{ course_title }}
+
+{{ course_description }} For {{ audience }}.
+
+Pre-rendered **Manim Community Edition** video chapters explain the ideas, each beat timed to an
+offline-synthesized narration cue (Kokoro-82M) with WebVTT captions; **Streamlit** activities let
+learners run the experiments themselves. Both use the same Python numerical core. Every chapter
+follows **Predict → Watch → Explore → Reflect**; every part has an overview, a knowledge check and
+a downloadable progress summary. In *Teacher* mode the app adds an instructor guide and shows each
+video as silent animated slides (one per narration cue) with speaker notes.
+
+The course engine is **course-kit** (content registry, narration, scene timing, packaging, lesson
+shell, `course-kit` command line and course factory). This repository adds only the subject:
+numerical core, scenes, activities and content. Course language: `{{ language }}` (`language` in
+`content/course.json`).
+
+## Parts
+
+| Part | Chapters | Activities |
+|---|---|---|
+| Part 1 — {{ part01_title }} | S01 (example) | A01 (example) |
+
+The example chapter and activity demonstrate the whole pipeline. A course created with
+`course-kit new` replaces them with chapters built from the author's material (`sources/`,
+`docs/course_outline.md`); otherwise ask Copilot to use the `add-course-part` skill.
+
+## Course factory
+
+```powershell
+course-kit revise "what to change"     # apply feedback to the outline and the chapters built so far
+course-kit build                       # build every remaining chapter and part (resumable)
+course-kit progress                    # steps, time, premium requests; writes docs/factory_report.md
+```
+
+Each step is a Copilot CLI run checked by `course-kit validate`, ruff and pytest and committed to
+Git (`factory: ...`). Prompts, transcripts and state are in `build/factory/`.
+
+## Requirements
+
+- [uv](https://docs.astral.sh/uv/) (installs Python 3.12 when needed). Behind a TLS-inspecting
+  proxy set `UV_NATIVE_TLS=1`.
+- For rendering only: a LaTeX distribution with `latex` and `dvisvgm` on `PATH` (MiKTeX with
+  *install missing packages on the fly*, or TeX Live). FFmpeg comes with PyAV.
+- For narration only: the `narration` group (PyTorch, Kokoro, misaki; about 4 GB with CUDA wheels).
+
+## Commands
+
+```powershell
+uv sync --all-groups --no-group narration          # runtime + render + dev
+uv run course-kit check                            # packages, LaTeX, codecs, fonts, narration assets
+uv run course-kit validate                         # content checks (lessons, questions, narration, scenes)
+uv run python scripts/generate_part01_data.py      # example data files + readable narration scripts
+uv run pytest                                      # core, app, content and media checks
+uv run ruff check . ; uv run ruff format --check . # lint
+uv run streamlit run streamlit_app.py              # the app (http://localhost:8501)
+```
+
+### First video
+
+```powershell
+uv sync --all-groups                                                   # adds the narration group
+uv run --group narration course-kit narrate setup                      # once per machine (shared model folder)
+uv run --group narration course-kit narrate generate --part part01 --all
+uv run course-kit render --part part01 --chapter S01                   # draft 854x480@15, packaged into assets/
+uv run course-kit frames assets/video/part01/S01.mp4 3 10 20           # inspect frames in build/frames
+uv run course-kit render --part part01 --all --quality final           # 1920x1080@30
+```
+
+Without audio a chapter renders as a captioned silent edition timed by a reading estimate.
+Generated videos (`assets/video/`) are not committed; audio, captions and timings are.
+
+### After edits: rebuild only what changed, and Course Studio
+
+```powershell
+uv run course-kit media plan                                           # stale or missing scripts, audio, videos
+uv run course-kit media update                                         # prints the plan and its digest
+uv run course-kit media update --approve DIGEST                        # runs it as a job (course-kit jobs list)
+uv run course-kit studio --edit                                        # authoring app (http://localhost:8601)
+```
+
+## Layout
+
+```
+streamlit_app.py                 run(render_lab) from course-kit
+content/course.json              course title, parts, attribution, narration preview
+content/<part>/lesson.json       chapters, activities, knowledge check, glossary
+content/<part>/narration/        <chapter>.json cues (+ generated <chapter>_script.md)
+content/narration_tts.json       Kokoro model, voice and audio settings; pronunciation.json spoken-only fixes
+src/{{ package_name }}/core/      numerical core (no Streamlit/Manim imports)
+src/{{ package_name }}/course/    per-part glue shared by the app, videos and scripts
+src/{{ package_name }}/ui/        activities (labs.py: render_lab)
+animations/                      common.py (color meanings, use_record), <part>.py scenes
+scripts/                         generate_<part>_data.py
+assets/{audio,captions,video}/   app-facing media
+sources/                         author material converted by course-kit new (md/, images/, digest.md)
+docs/                            brief, outline, specifications, status, reviews, factory report
+.github/                         Copilot instructions and skills
+```
+
+## Working with Copilot
+
+`.github/copilot-instructions.md` fixes the technology and the course rules;
+`.github/instructions/{{ package_name }}.instructions.md` holds the subject's own rules; the skills
+in `.github/skills/` describe the workflows: `outline-from-materials`, `add-course-part`,
+`spec-course-part`, `author-narration`, `author-manim-scene`, `build-activity`,
+`render-and-package`, `review-course-part`.
+
+## Template updates
+
+This project was generated with Copier from the course-kit template. Run
+`uvx copier update --vcs-ref HEAD` to pull later template changes (answers are stored in
+`.copier-answers.yml`).

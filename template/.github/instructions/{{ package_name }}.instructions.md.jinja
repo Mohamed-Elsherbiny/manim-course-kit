@@ -1,0 +1,17 @@
+---
+applyTo: "**"
+description: "Subject-specific conventions for {{ course_title }} (fill in as the specification is written)."
+---
+# {{ course_title }} conventions
+
+Add the rules that keep this subject correct and consistent, for example:
+
+- Color meanings (from `animations/common.py`): input `INPUT` = sky blue, measured `MEASURED` =
+  orange (markers), model `MODEL` = bluish green, fitted model `FIT` = reddish purple, unknown
+  coefficients `UNKNOWN` = yellow, alternative `ALT` = vermillion.
+- Units, sampling and timing conventions shared by every part.
+- What estimators may read (training data only; never validation data or true coefficients).
+- Terms that must be used precisely, and claims the course must not make.
+
+For rules that apply to one part only, add `.github/instructions/<part>.instructions.md` with an
+`applyTo` glob listing that part's files.

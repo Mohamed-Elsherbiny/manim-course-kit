@@ -1,0 +1,59 @@
+{
+  "description": "Speech settings shared by every narration cue. Any change to a non-description field changes every cue's cache key, so all cues are re-synthesized. Pronunciation substitutions live in pronunciation.json.",
+  "engine": "kokoro",
+  "package_versions": {
+    "kokoro": "0.9.4",
+    "misaki": "0.9.4"
+  },
+  "model": {
+    "repo_id": "hexgrad/Kokoro-82M",
+    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+    "weights_file": "kokoro-v1_0.pth",
+    "weights_sha256": "496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4",
+    "config_sha256": "5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f"
+  },
+{%- if language == 'fr' %}
+  "g2p": {
+    "engine": "espeak-ng",
+    "description": "French G2P: misaki/phonemizer with the bundled espeak-ng library (espeakng-loader); no spaCy model is needed."
+  },
+  "voice": {
+    "name": "ff_siwis",
+    "lang_code": "f",
+    "sha256": "8073bf2d2c4b9543a90f2f0fd2144de4ed157e2d4b79ddeb0d5123066171fbc9",
+    "description": "French, female (SIWIS); the only French voice of the pinned revision. Fix names and acronyms in pronunciation.json."
+  },
+{%- else %}
+  "g2p": {
+    "spacy_model": "en_core_web_sm",
+    "spacy_model_version": "3.8.0",
+    "spacy_wheel_url": "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    "spacy_wheel_sha256": "1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85",
+    "description": "misaki's English G2P tags words with this spaCy model. It is downloaded once by 'course-kit narrate setup' and loaded from models/, so it is not a project dependency."
+  },
+  "voice": {
+    "name": "af_heart",
+    "lang_code": "a",
+    "sha256": "0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff",
+    "description": "American English, female; the only grade-A voice in VOICES.md of the pinned revision."
+  },
+{%- endif %}
+  "speech": {
+    "speed": 0.9,
+    "seed": 20261201,
+    "max_chunk_chars": 260,
+    "chunk_pause_s": 0.35,
+    "description": "Cues longer than max_chunk_chars are split between sentences and joined with chunk_pause_s of silence, keeping each utterance in Kokoro's preferred 100-300 token range. The seed fixes the vocoder's random phase/noise per chunk."
+  },
+  "audio": {
+    "sample_rate": 24000,
+    "format": "WAV, mono, 16-bit PCM",
+    "trim_threshold_dbfs": -50.0,
+    "target_active_rms_dbfs": -20.0,
+    "peak_ceiling_dbfs": -1.0,
+    "limiter_window_s": 0.005,
+    "lead_silence_s": 0.05,
+    "tail_silence_s": 0.15,
+    "description": "Each cue is levelled to the target active RMS; brief transients above the peak ceiling are attenuated by a 5 ms look-ahead limiter, so loudness stays equal from cue to cue."
+  }
+}

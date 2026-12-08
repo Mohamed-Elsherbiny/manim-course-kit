@@ -1,0 +1,16 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "course: sync environment", "type": "shell", "command": "uv sync --all-groups --no-group narration", "problemMatcher": [] },
+    { "label": "course: check environment", "type": "shell", "command": "uv run course-kit check", "problemMatcher": [] },
+    { "label": "course: generate data (part 1)", "type": "shell", "command": "uv run python scripts/generate_part01_data.py", "problemMatcher": [] },
+    { "label": "course: tests", "type": "shell", "command": "uv run pytest", "group": { "kind": "test", "isDefault": true }, "problemMatcher": [] },
+    { "label": "course: lint", "type": "shell", "command": "uv run ruff check . && uv run ruff format --check .", "problemMatcher": [] },
+    { "label": "course: streamlit", "type": "shell", "command": "uv run streamlit run streamlit_app.py", "isBackground": true, "problemMatcher": [] },
+    { "label": "course: render part 1 (draft)", "type": "shell", "command": "uv run course-kit render --part part01 --all", "problemMatcher": [] },
+    { "label": "course: render part 1 (final 1080p30)", "type": "shell", "command": "uv run course-kit render --part part01 --all --quality final", "problemMatcher": [] },
+    { "label": "course: narration setup (Kokoro)", "type": "shell", "command": "uv sync --all-groups; uv run --group narration course-kit narrate setup", "problemMatcher": [] },
+    { "label": "course: narration status (part 1)", "type": "shell", "command": "uv run course-kit narrate status --part part01", "problemMatcher": [] },
+    { "label": "course: narration generate (part 1)", "type": "shell", "command": "uv run --group narration course-kit narrate generate --part part01 --all", "problemMatcher": [] }
+  ]
+}

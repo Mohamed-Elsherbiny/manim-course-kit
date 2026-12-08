@@ -1,0 +1,92 @@
+"""Part 1 Manim scenes (Manim Community Edition).
+
+Render one draft scene and package it for the app:
+    uv run course-kit render --part part01 --chapter S01
+
+All data come from ``{{ package_name }}`` (the same record and fit as the activity), computed
+once before animating.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+from manim import DOWN, LEFT, RIGHT, UP, Create, FadeIn, FadeOut, LaggedStart, VGroup, Write
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from common import (  # noqa: E402
+    FG,
+    MEASURED,
+    MODEL,
+    MUTED,
+    UNKNOWN,
+    NarratedScene,
+    axes_box,
+    curve,
+    legend,
+    markers,
+    named_tex,
+    prose,
+)
+
+from {{ package_name }}.course import part01 as c1  # noqa: E402
+
+
+class Part1Scene(NarratedScene):
+    part_id = "part01"
+
+
+class FirstLook(Part1Scene):
+    chapter_id = "S01"
+
+    def construct(self):
+        title = self.chapter_title()
+        record = self.use_record(c1.default_record())
+        fit = c1.standard_fit(record)
+
+        with self.cue("c01"):
+            heading = prose(self.chapter.title, 44, FG)
+            steps = prose("Predict  →  Watch  →  Explore  →  Reflect", 30, MUTED).next_to(heading, DOWN, buff=0.5)
+            self.play(FadeIn(title), Write(heading), run_time=1.5)
+            self.play(FadeIn(steps, shift=UP * 0.2), run_time=1.0)
+
+        eq, parts = named_tex(
+            ("lhs", r"y(t) ="),
+            ("K", "K"),
+            ("open", r"\left(1 - e^{-t/"),
+            ("tau", r"\tau"),
+            ("close", r"}\right)"),
+            size=46,
+        )
+        parts["K"].set_color(UNKNOWN)
+        parts["tau"].set_color(UNKNOWN)
+        with self.cue("c02"):
+            self.play(FadeOut(heading, steps), run_time=0.6)
+            self.play(Write(eq), run_time=1.5)
+            self.play(parts["K"].animate.scale(1.3), parts["tau"].animate.scale(1.3), run_time=0.6)
+            self.play(parts["K"].animate.scale(1 / 1.3), parts["tau"].animate.scale(1 / 1.3), run_time=0.4)
+
+        eq_top = eq.copy().scale(0.75).to_edge(UP, buff=0.9)
+        box = axes_box([0, 8, 2], [0, 2.5, 0.5], 8.5, 3.2, y_label="output y")
+        box.next_to(eq_top, DOWN, buff=0.4).to_edge(LEFT, buff=0.7)
+        ax = box[0]  # position the axes first: curves are drawn in the axes' current coordinates
+        model_line = curve(ax, record.time, fit.step_response(record.time), MODEL, 5)
+        dots = markers(ax, record.time, record.measured, 50, color=MEASURED)
+        key = legend(("measured", MEASURED, "dots"), ("model", MODEL, "line"))
+        key.next_to(box, RIGHT, buff=0.5).align_to(box, UP)
+        with self.cue("c03"):
+            self.play(eq.animate.become(eq_top), run_time=0.8)
+            self.play(Create(box), run_time=1.2)
+            self.play(LaggedStart(*[FadeIn(d) for d in dots], lag_ratio=0.03), run_time=1.5)
+            self.play(Create(model_line), FadeIn(key), run_time=1.5)
+
+        values = VGroup(
+            prose("fitted from the record:", 22, MUTED),
+            prose(f"K = {fit.gain:.2f}", 28, UNKNOWN),
+            prose(f"τ = {fit.tau:.2f} s", 28, UNKNOWN),
+        ).arrange(DOWN, aligned_edge=LEFT, buff=0.15)
+        values.next_to(key, DOWN, buff=0.6).align_to(key, LEFT)
+        with self.cue("c04"):
+            self.play(FadeIn(values, shift=UP * 0.2), run_time=1.0)

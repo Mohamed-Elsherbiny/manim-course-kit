@@ -1,0 +1,10 @@
+{
+  "course_id": "demo",
+  "title": "Demo Course",
+  "page_title": "Demo Course",
+  "page_icon": ":material/school:",
+  "parts": {"demo": "Demo part"},
+  "attribution": "Fixture attribution text.",
+  "data_note": "Fixture data in `data/{part_id}/`.",
+  "narration_preview": {"part": "demo", "cues": ["D01/c01", "D02/c02"]}
+}
