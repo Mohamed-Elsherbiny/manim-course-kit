@@ -23,7 +23,9 @@ Build, in this order:
 3. The scene class in `animations/$part_id.py` (a `NarratedScene` with `part_id`/`chapter_id`,
    one `with self.cue(...)` block per cue, content above `CAPTION_SAFE_Y`).
 4. The activity in `src/$package/ui/` registered in `render_lab`, with an AppTest test.
-5. Run `uv run course-kit scripts --part $part_id` to refresh the readable script.
+5. The chapter's coding `exercises` as the guide below says, checked with
+   `uv run course-kit exercises check --part $part_id`.
+6. Run `uv run course-kit scripts --part $part_id` to refresh the readable script.
 
 $first_chapter_note
 Keep the chapters already built ($built) unchanged unless this chapter requires a shared change.
@@ -32,3 +34,5 @@ The part-level fields of lesson.json (`title`, `short_title`, `teaching_sequence
 extend them so they cover every chapter built so far (the part wrap-up step finalizes them).
 
 $strategy_guide
+
+$exercise_guide

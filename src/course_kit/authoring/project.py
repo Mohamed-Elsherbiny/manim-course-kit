@@ -33,7 +33,7 @@ from course_kit.registry import (
 )
 
 # Chapter fields of the pedagogical strategies, as exposed on LessonInfo.
-STRATEGY_FIELDS = (*STRATEGY_OBJECTS, "practice")
+STRATEGY_FIELDS = (*STRATEGY_OBJECTS, "practice", "exercises")
 
 Root = str | os.PathLike
 

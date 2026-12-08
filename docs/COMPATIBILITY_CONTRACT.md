@@ -18,11 +18,14 @@ change meaning. Protected by `tests/test_compat_contract.py::test_public_names_s
 | Module | Protected names |
 |---|---|
 | `course_kit` | `__version__` (the installed package version; source: `version` in `pyproject.toml`) |
-| `course_kit.content_schema` | `SCHEMA_VERSION`, `SUPPORTED_SCHEMA_VERSIONS`, `DEFAULT_STRATEGY`, `STRATEGIES`, `SOURCES_DIR`, `LEVELS`, `KINDS`, `Field`, `FIELDS`, `fields`, `check_type`, `markdown_table`, `resolve_source`; strategies `Step`, `Strategy`, `STRATEGY_SPECS`, `strategy`, `needed_by`, `strategy_table`, `SHAPES`, `DEFAULT_MASTERY_THRESHOLD` |
-| `course_kit.registry` | `ROOT_ENV`, `COURSE_FILE`, `WORDS_PER_SECOND`, `CUE_PAD`, `project_root`, `load_course`, `available_parts`, `parts_if_in_course`, `load_part` (+ `load_part.cache_clear`), `cache_clear`, `CourseSpec` (+ `schema_version`), `PartSpec` (+ `strategy`, `driving_problem`, `project`), `ChapterSpec` (+ `sources`, `prerequisites`, `experiments`, and the strategy fields `explanation`, `inquiry`, `conclusion`, `worked_example`, `practice`, `problem`, `solution`, `milestone`, `mastery`), `NarrationCue` (all fields and helpers: `chapter`, `chapter_ids`, `total_target_s`, `audio_path`, `word_count`, `transcript_text`, `completion_key`) |
+| `course_kit.content_schema` | `SCHEMA_VERSION`, `SUPPORTED_SCHEMA_VERSIONS`, `DEFAULT_STRATEGY`, `STRATEGIES`, `SOURCES_DIR`, `LEVELS`, `KINDS`, `Field`, `FIELDS`, `fields`, `check_type`, `markdown_table`, `resolve_source`; strategies `Step`, `Strategy`, `STRATEGY_SPECS`, `strategy`, `needed_by`, `strategy_table`, `SHAPES`, `DEFAULT_MASTERY_THRESHOLD`; coding exercises `resolve_exercise_data`, `EXERCISE_DATA_DIR`, `EXERCISE_DATA_LIMIT`, `DEFAULT_PYODIDE_URL` |
+| `course_kit.registry` | `ROOT_ENV`, `COURSE_FILE`, `WORDS_PER_SECOND`, `CUE_PAD`, `project_root`, `load_course`, `available_parts`, `parts_if_in_course`, `load_part` (+ `load_part.cache_clear`), `cache_clear`, `CourseSpec` (+ `schema_version`, `pyodide_url`), `PartSpec` (+ `strategy`, `driving_problem`, `project`), `ChapterSpec` (+ `sources`, `prerequisites`, `experiments`, and the strategy fields `explanation`, `inquiry`, `conclusion`, `worked_example`, `practice`, `problem`, `solution`, `milestone`, `mastery`, `exercises`), `NarrationCue` (all fields and helpers: `chapter`, `chapter_ids`, `total_target_s`, `audio_path`, `word_count`, `transcript_text`, `completion_key`) |
 | `course_kit.validate` | `validate_course(root)`, `validate_outline(path)`, `course_problems(root)`, `Problem` (`message`, `file`, `part_id`, `chapter_id`, `field`) |
 | `course_kit.authoring` | `inspect_project`, `inspect_course`, `list_lessons`, `inspect_lesson`, `list_artifacts`, `validate_project`, `course_root`; results `ProjectInfo`, `EnvironmentHints`, `CourseInfo`, `PartInfo`, `LessonSummary`, `LessonInfo`, `LessonPaths`, `CueInfo`, `SourceInfo`, `ArtifactReport`, `ChapterArtifacts`, `ArtifactStatus`, `ValidationReport`, `Diagnostic`; errors `NotACourseError`, `CourseContentError`; evidence `VERIFIED`, `INFERRED`, `PRESENCE` (see section 4); change proposals `preview_cue_text`, `apply_proposal`, `CueTextProposal`, `ArtifactImpact`, `AppliedProposal`, `ProposalTargetError`, `ProposalRejected`, `StaleProposalError`, `ProposalWriteError`, `BASIS_TEXT`, `BASIS_AUDIO`, `BASIS_TIMING`, `BASIS_RENDER`; field edits `preview_field_edit`, `FieldTarget`, `FieldProposal`, `EDITABLE` (see section 5); builds `plan_build`, `get_build_status`, `BuildPlan`, `BuildAction`, `ChapterBuild`, `BuildStatus` (ADR 0007) |
 | `course_kit.scripts_md` | `chapter_script`, `write_scripts` |
+| `course_kit.exercises` | `RUNNER`, `check_names`, `data_files`, `run`, `check`, `notebook`, `notebook_text`; results `CheckResult`, `RunResult`, `ExerciseCheck` (ADR 0010) |
+| `course_kit.exercises_cli` | `cmd_check`, `cmd_notebooks`, `add_parsers` |
+| `course_kit.ui.code_runner` | `code_runner` (the browser code editor component, ADR 0010) |
 | `course_kit.narration.tts` | settings (`TTSSettings`), lexicon (`Lexicon`, `PronunciationRule`), segments (`SpeechSegment`, `chapter_segments`, `segment_key`), cache (`AudioCache`, `ensure_cached`), manifests (`MANIFEST_NAME`, `KEY_FORMAT`, `manifest_path`, `load_manifest`, `save_manifest`, `segment_status`, `generate_segments`, `prune_manifest`, `SyncResult`), audio helpers (`read_wav`, `write_wav`, `wav_duration`, `audio_metrics`, `finish_audio`, `trim_silence`, `limit_peaks`, `split_for_synthesis`, `render_segment`, `ChunkAudio`, `SpeechEngine`), `cue_audio_info` |
 | `course_kit.narration.kokoro_engine` | `KokoroEngine`, `MODEL_DIR_ENV`, `model_dir`, `shared_model_dir`, `asset_files`, `verify_assets`, `download_assets`, `check_package_versions`, `select_device` |
 | `course_kit.video.scene` | `NarratedScene` (`part_id`, `chapter_id`, `cue()`, `record_experiment()`, `record_input()`, `chapter_title()`, `now()`), `prose`, `named_tex`, `staircase`, `curve`, `step_curve`, `markers`, `axes_box`, `legend`, palette `BG FG MUTED PANEL SKY_BLUE ORANGE BLUISH_GREEN REDDISH_PURPLE YELLOW VERMILLION BLUE`, `FONT`, `CAPTION_SAFE_Y` |
@@ -32,7 +35,7 @@ change meaning. Protected by `tests/test_compat_contract.py::test_public_names_s
 | `course_kit.ui.state` | `init`, `register`, `keep_widget_state`, `clear_prefix`, `teacher_mode` |
 | `course_kit.ui.i18n` | `TEXTS`, `LANGUAGES`, `language`, `table`, `t` |
 | `course_kit.ui.slides` | `slide_deck`, `player_html`, `render_slides` |
-| `course_kit.factory.*` | `agent`: `Agent`, `AgentResult`, `CopilotAgent`, `ScriptedAgent`, `FACTORY_DIR`, `DENIED_TOOLS`, `ProcessAgent`, `CommandAgent`, `make_agent`, `AGENTS`, `split_command`; `pipeline`: `Factory`, `Settings`, `State`, `Media`, `StepFailed`, `default_gate`, `run`, `STATE_FILE`, `OUTLINE_FILE`, `REPORT_FILE`, `STRATEGY_AUTO`, `strategy_guide`, `duration`, `say`; `ingest`: `ingest`, `find_brief`, `write_digest`, `SourceFile`; `commands`: `scaffold`, `slugify`, `guess_title`, `template_source` |
+| `course_kit.factory.*` | `agent`: `Agent`, `AgentResult`, `CopilotAgent`, `ScriptedAgent`, `FACTORY_DIR`, `DENIED_TOOLS`, `ProcessAgent`, `CommandAgent`, `make_agent`, `AGENTS`, `split_command`; `pipeline`: `Factory`, `Settings`, `State`, `Media`, `StepFailed`, `default_gate`, `run`, `STATE_FILE`, `OUTLINE_FILE`, `REPORT_FILE`, `STRATEGY_AUTO`, `strategy_guide`, `EXERCISE_MODES`, `exercise_guide`, `duration`, `say`; `ingest`: `ingest`, `find_brief`, `write_digest`, `SourceFile`; `commands`: `scaffold`, `slugify`, `guess_title`, `template_source` |
 | `course_kit.cli` | `main(argv)`, `build_parser()` |
 | `course_kit.tools` | `list_tools`, `describe_tool`, `invoke_tool`, `load_declarations`, `TOOLS_FILE`; types `Param`, `ToolSpec`, `ToolCatalog`, `ToolResult`, `UnknownToolError`; statuses `OK`, `PROBLEMS`, `INVALID_ARGUMENTS`, `ERROR`; `EFFECTS`, `READ_ONLY` (see section 5) |
 | `course_kit.tools_cli` | `cmd_tools_list`, `cmd_tools_describe`, `cmd_tools_run`, `add_parsers` |
@@ -62,9 +65,12 @@ Names used by `sysID_course` today: `registry.{load_part, available_parts, proje
   only); Streamlit is imported only by `course_kit.ui` and the Studio views.
 - `course_kit.orchestration` follows the same rule; the factory, the tool implementations and the
   speech stack are loaded only when a job step runs.
+- `course_kit.exercises` imports only the standard library and `content_schema`/`registry`; it
+  runs course code only when `run`/`check` are called (never learner code: learners' code runs in
+  their browser). `course_kit.ui.code_runner` loads Streamlit's component API only when drawn.
 
 Protected by `test_learner_app_never_loads_the_render_or_speech_stack`,
-`test_command_line_and_content_modules_stay_light` and
+`test_command_line_and_content_modules_stay_light`, `test_exercise_services_import_only_the_standard_library` and
 `test_authoring_services_import_only_the_standard_library_and_light_engine_modules`.
 
 ## 2. Command line
@@ -74,6 +80,8 @@ the same handler. Protected by `test_documented_command_lines_still_parse`.
 
 ```
 course-kit check | validate | scripts [--part ID]
+course-kit exercises check [--part ID] [--chapter ID]
+course-kit exercises notebooks [--part ID] [--out DIR] [--solutions]
 course-kit narrate setup [--device auto|cpu|cuda]
 course-kit narrate status [--part ID] [--chapter ID ...]
 course-kit narrate lexicon
@@ -91,10 +99,11 @@ course-kit jobs list | show ID | log ID [STEP] | cancel ID | resume ID --approve
 course-kit media plan [--part ID ...] [--chapter ID ...] [--quality draft|final] [--include-unverified] [--json]
 course-kit media update [same options] [--approve DIGEST] [--detach]
 course-kit studio [--course DIR ...] [--port 8601] [--edit] [--no-browser]
-common: --agent copilot|command --agent-command "PROGRAM ARGS {prompt} ..." --model M --agent-timeout MIN --[no-]media --[no-]narration --[no-]review-frames --max-fix-rounds N
+common: --agent copilot|command --agent-command "PROGRAM ARGS {prompt} ..." --model M --agent-timeout MIN --[no-]media --[no-]narration --[no-]review-frames --max-fix-rounds N --exercises auto|always|never
 ```
 
-Exit codes: `validate` 0 when content is OK, otherwise 1. `tools run` exits like the wrapped command
+Exit codes: `validate` 0 when content is OK, otherwise 1. `exercises check` 0 when every solution
+passes its tests and every starter fails one, otherwise 1. `tools run` exits like the wrapped command
 (0, 1), with 2 for rejected arguments or an unknown tool; for a tool that is not read-only it prints the
 plan and exits 3, and with `--approve` exits 0 when the job succeeded, else 1. `media plan` exits 0
 when everything is up to date, else 1; `media update` follows `tools run`. The course root is `$COURSE_ROOT`, otherwise
@@ -133,6 +142,7 @@ validation tests.
 | `runtime_modules` | list[str] | no | `[]` |  |
 | `narration_preview` | object | no | `{}` | `{part, cues: ["CHAPTER/cue"]}` |
 | `schema_version` | int | no | `1` | supported: 1 |
+| `pyodide_url` | str | no | `"https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"` | base URL of the Pyodide distribution that runs coding exercises in the browser (a local copy works offline) |
 
 #### Schema version
 
@@ -173,13 +183,13 @@ app then shows the `pwer` steps.
 
 | `strategy` | Name | Chapter steps (optional in brackets) | Required fields |
 |---|---|---|---|
-| `pwer` | Predict → Watch → Explore → Reflect | predict → watch → explore → reflect | `prediction`, `reflection` |
-| `poe` | Predict → Observe → Explain | predict → observe → test → explain → [reflect] | `prediction`, `explanation` |
-| `inquiry` | Inquiry-based learning | ask → investigate → compare → conclude → [reflect] | `inquiry`, `prediction`, `conclusion` |
-| `worked_examples` | Worked examples, then independent practice | watch → study → practice → apply → [reflect] | `worked_example`, `practice` |
-| `problem_based` | Problem-based learning | problem → learn → investigate → solve → [reflect] | `problem`, `solution`, part `driving_problem` |
-| `project_based` | Project-based learning | watch → explore → milestone → [reflect] | `milestone`, part `project` |
-| `mastery` | Mastery learning | [predict] → watch → explore → master | `mastery` · chapters gated by mastery |
+| `pwer` | Predict → Watch → Explore → Reflect | predict → watch → explore → [code] → reflect | `prediction`, `reflection` |
+| `poe` | Predict → Observe → Explain | predict → observe → test → [code] → explain → [reflect] | `prediction`, `explanation` |
+| `inquiry` | Inquiry-based learning | ask → investigate → [code] → compare → conclude → [reflect] | `inquiry`, `prediction`, `conclusion` |
+| `worked_examples` | Worked examples, then independent practice | watch → study → practice → apply → [code] → [reflect] | `worked_example`, `practice` |
+| `problem_based` | Problem-based learning | problem → learn → investigate → [code] → solve → [reflect] | `problem`, `solution`, part `driving_problem` |
+| `project_based` | Project-based learning | watch → explore → [code] → milestone → [reflect] | `milestone`, part `project` |
+| `mastery` | Mastery learning | [predict] → watch → explore → [code] → master | `mastery` · chapters gated by mastery |
 
 Required `"strategy"` fields (the `Required` column of the chapter and part tables): the
 strategies named in the notes need them, and `validate` reports each missing one at field level
@@ -217,6 +227,7 @@ engines report the strategy as unsupported).
 | `solution` | object | strategy | `{}` | `{prompt, model_answer, criteria?}`; required by `problem_based` |
 | `milestone` | object | strategy | `{}` | `{task, checklist (at least 1), deliverable?}`; required by `project_based` |
 | `mastery` | object | strategy | `{}` | `{threshold? (0 < t ≤ 1, default 0.8), questions: [{question, options, correct, explanation, hint?}] (at least 2), remediation}`; required by `mastery` |
+| `exercises` | list[object] | strategy | `[]` | list of `{id, title, prompt, starter, solution, tests, hints?, data?, packages?}` (at least 1); required by no strategy: the optional `code` step of every strategy shows them |
 
 Optional chapter metadata (none of it changes scripts, captions, cue keys or the app):
 
@@ -237,6 +248,15 @@ Optional chapter metadata (none of it changes scripts, captions, cue keys or the
   they form a list of distinct non-empty strings, and the timing-file fingerprints are unchanged.
   Consumers: later dependency tracking (which videos and activities to re-check when an experiment
   changes), artifact inspection and Studio.
+
+Coding exercises (`exercises`, ADR 0010): an optional chapter field for every strategy; when set,
+the chapter page shows a **Code it** step after its activity. Learners edit `starter` in a code
+editor and run it in their browser with Pyodide (`pyodide_url` in `course.json`); Check runs the
+`test_*` functions of `tests` after their code. `validate` checks the shape, parses (never runs)
+`starter`, `solution` and `tests`, requires a `test_` function, unique ids, and `data` files that
+exist under `data/` (`resolve_exercise_data`, same path rules as `sources`), at most
+`EXERCISE_DATA_LIMIT` bytes per exercise. `course-kit exercises check` runs solutions and starters
+in the course environment. The readable script lists the exercises only when they are set.
 
 Exposed as `CourseSpec.schema_version`, `PartSpec.strategy` and `ChapterSpec.sources`,
 `.prerequisites`, `.experiments` (tuples). These are new trailing dataclass fields with immutable
@@ -300,6 +320,9 @@ exactly two `___`; cues are `c01, c02, …`; narration text is speakable (none o
 The app depends on: `completion_key` = `"<part>:<chapter>:complete"`; session keys `nav_part`,
 `nav_page_<part>`, `course_role`, `pred_<chapter>`, `refl_<chapter>`, `kc_<part>_q<i>`,
 `kc_<part>_submitted`; and activity state cleared by the `<activity id lower>_` prefix on chapter reset.
+Coding exercises keep `step_<chapter>_code_<exercise id>_{code,attempts,score,total,passed,event}` and
+`code_gen_<chapter>` (bumped by a chapter reset); the editor's unsaved text lives in the browser tab's
+`sessionStorage`.
 
 #### Other content files
 
@@ -322,6 +345,7 @@ and `sources` as a list of paths.
 | `build/tts_cache/` | keyed by spoken text + every generation setting (`KEY_FORMAT = 1`) |
 | `build/studio/jobs/<job_id>/` | jobs of approved plans (ADR 0005): `plan.json` (the approved plan with its digest), `job.json` (`format: 1`, `status` queued/running/succeeded/failed/cancelled/stale, `steps` with status, exit code, log, message, result; worker PID; content basis), `steps/<step>.log`, `worker.log`, `cancel`, and for agent operations `workspace.json`, `changeset.json`, `review.json`; `build/studio/active.lock` while a writing job runs. Created only by an explicit submit |
 | `build/studio/services/learner.json`, `learner.log` | the course app started from Studio (PID, port, URL); created only by "Start the learner app" |
+| `notebooks/<part>/<chapter>[_solutions].ipynb` | written only by `course-kit exercises notebooks` (nbformat 4; data files embedded); the app builds the same notebook in memory for its download button |
 | `build/factory/state.json` | `{"version": 1, "steps": {id: {status, attempts, seconds, premium_requests, updated, …}}, "config", "revisions"}`; step ids `environment`, `outline`, `spec:<part>`, `chapter:<part>:<ch>`, `media:…`, `review:…`, `wrapup:<part>` |
 
 Changing the cache-key algorithm, `build_vtt` or `chapter_script` output would make every existing
@@ -357,6 +381,9 @@ text. `ChapterArtifacts.quality` is the timing file's `quality` (`draft`/`final`
   teacher mode adds silent slides, key equations, teacher notes and the instructor guide; learner
   mode hides them. App-shell texts exist in `en` and `fr` with identical keys and placeholders.
 - The app never renders, encodes or synthesizes; a missing video shows the render command.
+- Coding exercises run in the learner's browser (a Web Worker with Pyodide); the server never runs
+  learner code. The session keeps the code and the check summary; the solution appears after the
+  first check (at once in teacher mode); progress summary and instructor guide list the exercises.
 - Factory: each finished step is skipped on a re-run; failed checks go back to the agent at most
   `max_fix_rounds` times; every passed step is a Git commit; the agent may not push or rewrite history.
 

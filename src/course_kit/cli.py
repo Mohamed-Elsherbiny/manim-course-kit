@@ -10,6 +10,8 @@ Author by hand (run inside a course, or set COURSE_ROOT):
     course-kit check                                   environment report
     course-kit validate                                content checks (lessons, questions, narration, scenes)
     course-kit scripts [--part ID]                     readable narration scripts (content/<part>/narration/*_script.md)
+    course-kit exercises check [--part ID] [--chapter ID]          solutions pass, starters fail (course environment)
+    course-kit exercises notebooks [--part ID] [--out DIR] [--solutions]   Jupyter notebooks of the exercises
     course-kit narrate setup|status|lexicon|preview|generate ...
     course-kit render --part ID --chapter ID [--quality final]
     course-kit render --part ID --all [--quality final]
@@ -28,7 +30,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from course_kit import check_cli, jobs_cli, media_cli, narrate_cli, render_cli, tools_cli, validate
+from course_kit import check_cli, exercises_cli, jobs_cli, media_cli, narrate_cli, render_cli, tools_cli, validate
 from course_kit.factory import commands as factory_commands
 from course_kit.registry import available_parts, parts_if_in_course
 from course_kit.studio import launch as studio_launch
@@ -54,6 +56,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
     p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")
     p.set_defaults(func=cmd_scripts)
+    exercises_cli.add_parsers(sub)
     narrate_cli.add_parsers(sub)
     render_cli.add_parsers(sub)
     tools_cli.add_parsers(sub)

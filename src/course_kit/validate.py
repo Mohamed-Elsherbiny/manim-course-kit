@@ -7,7 +7,8 @@ are sequential, narration is speakable, chapter ids are unique and every scene c
 (course.json), ``strategy`` (lesson.json) and the chapter ``sources``, ``prerequisites`` and
 ``experiments`` (see :mod:`course_kit.content_schema`). The part's pedagogical strategy decides which
 chapter and part fields are required (``content_schema.STRATEGY_SPECS``); strategy fields are checked
-whenever they are set. When ``docs/course_outline.json`` exists
+whenever they are set. Coding ``exercises`` are parsed, never run (``course-kit exercises check`` runs
+them), and their ``data`` files must exist under ``data/``. When ``docs/course_outline.json`` exists
 (courses made by ``course-kit new``), its schema is checked too, and so are the course-declared
 tools of ``content/tools.json`` when that file exists (see :mod:`course_kit.tools`).
 
@@ -17,6 +18,7 @@ and field); :func:`validate_course` returns their messages, which the command pr
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from collections.abc import Callable
@@ -209,6 +211,79 @@ def _project(where: str, value: object) -> list[str]:
     return problems
 
 
+def _python(where: str, name: str, code: str) -> tuple[ast.Module | None, list[str]]:
+    """Parse (never run) the Python source of an exercise field."""
+    try:
+        return ast.parse(code, filename=name), []
+    except SyntaxError as exc:
+        return None, [f"{where}: '{name}' is not valid Python (line {exc.lineno}: {exc.msg})"]
+
+
+EXERCISE_KEYS = ("id", "title", "prompt", "starter", "solution", "tests", "hints", "data", "packages")
+
+
+def _exercises(where: str, value: object) -> list[str]:
+    if not schema.check_type(value, "list[object]") or not value:
+        return [f"{where}: must be a {schema.SHAPES['exercises']}"]
+    problems, seen = [], set()
+    for i, ex in enumerate(value, start=1):
+        at = f"{where} exercise {i}"
+        found = _texts(at, ex, ("id", "title", "prompt", "starter", "solution", "tests"))
+        if found:
+            problems += found
+            continue
+        if not re.match(schema.EXERCISE_ID, ex["id"]):
+            problems.append(f"{at}: 'id' must be letters, digits, '_' or '-' (at most 40; found {ex['id']!r})")
+        elif ex["id"] in seen:
+            problems.append(f"{at}: id {ex['id']!r} is used twice in this chapter")
+        seen.add(ex["id"])
+        for name in ("starter", "solution"):
+            problems += _python(at, name, ex[name])[1]
+        tree, found = _python(at, "tests", ex["tests"])
+        problems += found
+        if tree is not None and not any(
+            isinstance(node, ast.FunctionDef) and node.name.startswith("test_") for node in tree.body
+        ):
+            problems.append(f"{at}: 'tests' must define at least one top-level function test_...()")
+        for name in ("hints", "data", "packages"):
+            if name in ex:
+                problems += _text_list(at, ex[name], name)
+        unknown = sorted(set(ex) - set(EXERCISE_KEYS))
+        if unknown:
+            problems.append(f"{at}: unknown key(s) {', '.join(unknown)}")
+    return problems
+
+
+def _exercise_data(where: str, ch: ChapterSpec, root: Path) -> list[str]:
+    """Exercise ``data``: files under ``data/`` that exist, with distinct names, within the size limit."""
+    problems = []
+    exercises = ch.exercises if schema.check_type(ch.exercises, "list[object]") else ()
+    for ex in exercises:
+        refs = ex.get("data", [])
+        if not schema.check_type(refs, "list[str]"):
+            continue  # reported by the shape check
+        names, size = set(), 0
+        for ref in refs:
+            try:
+                path = schema.resolve_exercise_data(root, ref)
+            except ValueError as exc:
+                problems.append(f"{where}: exercise {ex.get('id')} data {ref!r} {exc}")
+                continue
+            if not path.is_file():
+                problems.append(f"{where}: exercise {ex.get('id')} data {ref!r} is not a file")
+                continue
+            if path.name in names:
+                problems.append(f"{where}: exercise {ex.get('id')} lists two data files named {path.name}")
+            names.add(path.name)
+            size += path.stat().st_size
+        if size > schema.EXERCISE_DATA_LIMIT:
+            problems.append(
+                f"{where}: exercise {ex.get('id')} data files total {size} bytes "
+                f"(limit {schema.EXERCISE_DATA_LIMIT}); use a smaller sample"
+            )
+    return problems
+
+
 CHAPTER_CHECKS: dict[str, Callable[[str, object], list[str]]] = {
     "prediction": lambda where, v: _question(where, v, graded=False),
     "reflection": lambda where, v: _question(where, v, graded=True),
@@ -221,6 +296,7 @@ CHAPTER_CHECKS: dict[str, Callable[[str, object], list[str]]] = {
     "solution": _response,
     "milestone": _milestone,
     "mastery": _mastery,
+    "exercises": _exercises,
 }
 PART_CHECKS: dict[str, Callable[[str, object], list[str]]] = {
     "driving_problem": lambda where, v: _texts(where, v, ("scenario", "question", "model_answer")),
@@ -305,6 +381,9 @@ def _course_checks(
     if course.language not in LANGUAGES:
         add([f"{course_file}: language must be one of {LANGUAGES}"], course_file, field="language")
     add(_schema_version(course.schema_version), course_file, field="schema_version")
+    if not isinstance(course.pyodide_url, str) or not course.pyodide_url.endswith("/"):
+        message = f"{course_file}: pyodide_url must be the base URL of a Pyodide distribution, ending with '/'"
+        add([message], course_file, field="pyodide_url")
     settings_file = SETTINGS_FILE
     try:
         settings = tts.TTSSettings.load(root)
@@ -371,6 +450,7 @@ def _course_checks(
             chapter_where = f"{lesson}: chapter {ch.id}"
             add(_id_list(chapter_where, "experiments", ch.experiments), lesson, part_id, ch.id, "experiments")
             add(_sources(chapter_where, ch, root), lesson, part_id, ch.id, "sources")
+            add(_exercise_data(chapter_where, ch, root), lesson, part_id, ch.id, "exercises")
             if not ch.objective or not ch.title:
                 message = f"{lesson}: chapter {ch.id} needs a title and an objective"
                 add([message], lesson, part_id, ch.id, "title,objective")

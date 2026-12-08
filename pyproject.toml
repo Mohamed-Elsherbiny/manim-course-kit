@@ -1,6 +1,6 @@
 [project]
 name = "manim-course-kit"
-version = "0.2.0"
+version = "0.3.0"
 description = "Shared engine for narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -54,6 +54,7 @@ dev = [
     "pytest>=8",
     "ruff>=0.6",
     "manim-course-kit[factory]",
+    "matplotlib>=3.8",
 ]
 
 [build-system]

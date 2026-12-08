@@ -31,6 +31,8 @@ STATE_FILE = FACTORY_DIR / "state.json"
 OUTLINE_FILE = Path("docs") / "course_outline.json"
 REPORT_FILE = Path("docs") / "factory_report.md"
 STRATEGY_AUTO = "auto"
+# Coding exercises in chapters: where the chapter teaches a method (auto), in every chapter, or never.
+EXERCISE_MODES = ("auto", "always", "never")
 
 
 def say(message: str) -> None:
@@ -226,6 +228,22 @@ class Settings:
     parts_hint: str = "Use as many parts as the material needs (usually one to four)."
     chapters_hint: str = "six to ten"
     strategy: str = "pwer"  # pedagogical strategy of every part, or "auto" (the outline chooses per part)
+    exercises: str = "auto"  # coding exercises: "auto" (chapters that teach a method), "always" or "never"
+
+
+def exercise_guide(mode: str) -> str:
+    """What the chapter agent is told about coding exercises (``factory/prompts/exercises.md``)."""
+    if mode == "never":
+        return "Do not add coding `exercises` to this chapter."
+    when = (
+        "Add one to three coding `exercises` to this chapter."
+        if mode == "always"
+        else "Add coding `exercises` when this chapter teaches a method, algorithm or computation that learners "
+        "should implement themselves in Python (an estimator, a filter, a simulation, a fit); leave them out of "
+        "purely conceptual chapters."
+    )
+    guide = resources.files("course_kit.factory").joinpath("prompts", "exercises.md").read_text(encoding="utf-8")
+    return f"{guide}\n{when}\n"
 
 
 def _template(name: str) -> Template:
@@ -476,8 +494,8 @@ class Factory:
         if pid == "part01" and not built:
             note = (
                 "This is the first chapter of the course. The repository still contains the template's example "
-                "(chapter S01 'A First Look at a Step Response', scene `FirstLook`, activity A01, "
-                f"`src/{self.package()}/core/example.py`, `src/{self.package()}/course/part01.py`, "
+                "(chapter S01 'A First Look at a Step Response', scene `FirstLook`, activity A01 and its coding "
+                f"exercise, `src/{self.package()}/core/example.py`, `src/{self.package()}/course/part01.py`, "
                 "`scripts/generate_part01_data.py`, their tests and data). Replace the example with this chapter: "
                 "reuse files where they fit, delete example code, content, tests and generated data that do not "
                 "belong to the real course, set the part's `title`, `short_title` and `teaching_sequence` from the "
@@ -506,6 +524,7 @@ class Factory:
             first_chapter_note=note,
             built=", ".join(built) or "none",
             strategy_guide=strategy_guide(self.part_strategy(part)),
+            exercise_guide=exercise_guide(self.settings.exercises),
         )
 
     def _scene_class(self, pid: str, cid: str) -> str:

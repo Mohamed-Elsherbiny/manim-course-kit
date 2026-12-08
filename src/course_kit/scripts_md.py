@@ -80,6 +80,26 @@ def _after_narration(ch: ChapterSpec) -> list[str]:
         threshold = ch.mastery.get("threshold", DEFAULT_MASTERY_THRESHOLD)
         lines += _graded(f"Mastery check (pass mark {threshold:.0%})", ch.mastery["questions"])
         lines += [f"*Remediation:* {ch.mastery['remediation']}", ""]
+    if ch.exercises:
+        lines += _exercises(ch.exercises)
+    return lines
+
+
+def _code(title: str, code: str) -> list[str]:
+    return [f"*{title}:*", "", "```python", code.rstrip("\n"), "```", ""]
+
+
+def _exercises(exercises) -> list[str]:
+    lines = ["## Coding exercises", ""]
+    for i, ex in enumerate(exercises, start=1):
+        lines += [f"### {i}. {ex['title']} (`{ex['id']}`)", "", ex["prompt"], ""]
+        if ex.get("data"):
+            lines += [f"*Data:* {', '.join(f'`{d}`' for d in ex['data'])}", ""]
+        if ex.get("packages"):
+            lines += [f"*Extra packages:* {', '.join(ex['packages'])}", ""]
+        lines += [f"*Hint:* {h}" for h in ex.get("hints", [])] + ([""] if ex.get("hints") else [])
+        lines += _code("Starter code", ex["starter"]) + _code("Solution", ex["solution"])
+        lines += _code("Tests", ex["tests"])
     return lines
 
 

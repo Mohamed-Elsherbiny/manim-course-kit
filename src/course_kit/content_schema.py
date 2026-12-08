@@ -67,49 +67,57 @@ def _steps(spec: str) -> tuple[Step, ...]:
 
 
 _REFLECT = "reflect:reflect:reflection?"
+# Coding exercises run in the learner's browser; every strategy shows them after its activity step.
+_CODE = "code:code:exercises?"
 STRATEGY_SPECS: dict[str, Strategy] = {
     s.id: s
     for s in (
         Strategy(
             "pwer",
             "Predict → Watch → Explore → Reflect",
-            _steps("predict:predict:prediction watch:watch explore:explore reflect:reflect:reflection"),
+            _steps(f"predict:predict:prediction watch:watch explore:explore {_CODE} reflect:reflect:reflection"),
         ),
         Strategy(
             "poe",
             "Predict → Observe → Explain",
-            _steps(f"predict:predict:prediction watch:observe explore:test respond:explain:explanation {_REFLECT}"),
+            _steps(
+                f"predict:predict:prediction watch:observe explore:test {_CODE} respond:explain:explanation {_REFLECT}"
+            ),
         ),
         Strategy(
             "inquiry",
             "Inquiry-based learning",
             _steps(
-                f"ask:ask:inquiry+prediction explore:investigate watch:compare respond:conclude:conclusion {_REFLECT}"
+                f"ask:ask:inquiry+prediction explore:investigate {_CODE} watch:compare "
+                f"respond:conclude:conclusion {_REFLECT}"
             ),
         ),
         Strategy(
             "worked_examples",
             "Worked examples, then independent practice",
             _steps(
-                f"watch:watch worked_example:study:worked_example practice:practice:practice explore:apply {_REFLECT}"
+                "watch:watch worked_example:study:worked_example practice:practice:practice explore:apply "
+                f"{_CODE} {_REFLECT}"
             ),
         ),
         Strategy(
             "problem_based",
             "Problem-based learning",
-            _steps(f"problem:problem:problem watch:learn explore:investigate respond:solve:solution {_REFLECT}"),
+            _steps(
+                f"problem:problem:problem watch:learn explore:investigate {_CODE} respond:solve:solution {_REFLECT}"
+            ),
             part_fields=("driving_problem",),
         ),
         Strategy(
             "project_based",
             "Project-based learning",
-            _steps(f"watch:watch explore:explore milestone:milestone:milestone {_REFLECT}"),
+            _steps(f"watch:watch explore:explore {_CODE} milestone:milestone:milestone {_REFLECT}"),
             part_fields=("project",),
         ),
         Strategy(
             "mastery",
             "Mastery learning",
-            _steps("predict:predict:prediction? watch:watch explore:explore mastery:master:mastery"),
+            _steps(f"predict:predict:prediction? watch:watch explore:explore {_CODE} mastery:master:mastery"),
             gated=True,
         ),
     )
@@ -137,7 +145,14 @@ SHAPES = {
     "(at least 2), remediation}`",
     "driving_problem": "`{scenario, question, model_answer}`",
     "project": "`{title, brief, deliverable, rubric: [{criterion, description}] (at least 1)}`",
+    "exercises": "list of `{id, title, prompt, starter, solution, tests, hints?, data?, packages?}` (at least 1)",
 }
+# Coding exercises: ``tests`` defines ``test_*`` functions run after the learner's code; ``data``
+# names files under ``data/`` copied next to the code; ``packages`` are extra Pyodide packages.
+EXERCISE_ID = r"^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+EXERCISE_DATA_DIR = "data"
+EXERCISE_DATA_LIMIT = 2_000_000  # bytes of data files per exercise (sent to the browser, embedded in notebooks)
+DEFAULT_PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
 
 
 def strategy(strategy_id: object) -> Strategy:
@@ -205,6 +220,14 @@ FIELDS: tuple[Field, ...] = (
     Field("course", "runtime_modules", "list[str]", "no", []),
     Field("course", "narration_preview", "object", "no", {}, '`{part, cues: ["CHAPTER/cue"]}`'),
     Field("course", "schema_version", "int", "no", SCHEMA_VERSION, "supported: 1"),
+    Field(
+        "course",
+        "pyodide_url",
+        "str",
+        "no",
+        DEFAULT_PYODIDE_URL,
+        "base URL of the Pyodide distribution that runs coding exercises in the browser (a local copy works offline)",
+    ),
     *_f("part", "part_id:str title:str short_title:str teaching_sequence:list[str]"),
     Field("part", "chapters", "list[object]"),
     Field("part", "activities", "map[object]", note="activity id -> activity; ids equal the chapters' activity ids"),
@@ -257,6 +280,14 @@ FIELDS: tuple[Field, ...] = (
             ("milestone", "project_based"),
             ("mastery", "mastery"),
         )
+    ),
+    Field(
+        "chapter",
+        "exercises",
+        "list[object]",
+        "strategy",
+        [],
+        f"{SHAPES['exercises']}; required by no strategy: the optional `code` step of every strategy shows them",
     ),
     *_f("activity", "title:str try_this:list[str] teacher_notes:str", required="validate"),
     Field("narration", "chapter_id", "str", note="equals the file's chapter id"),
@@ -322,6 +353,15 @@ def resolve_source(root: Path, ref: str) -> Path:
     links or junctions that lead outside ``sources/`` raise ``ValueError``. The path is not read;
     it may not exist.
     """
+    return _resolve_inside(root, ref, SOURCES_DIR, "sources/md/notes.md.md")
+
+
+def resolve_exercise_data(root: Path, ref: str) -> Path:
+    """The file an exercise ``data`` entry names, never outside ``<root>/data`` (same rules as sources)."""
+    return _resolve_inside(root, ref, EXERCISE_DATA_DIR, "data/part01/step.csv")
+
+
+def _resolve_inside(root: Path, ref: str, folder: str, example: str) -> Path:
     if not isinstance(ref, str) or not ref.strip():
         raise ValueError("must be a non-empty path")
     win = PureWindowsPath(ref)
@@ -332,10 +372,10 @@ def resolve_source(root: Path, ref: str) -> Path:
         raise ValueError("must not contain '..'")
     if any(":" in p for p in parts):
         raise ValueError("must not contain ':'")
-    if len(parts) < 2 or parts[0] != SOURCES_DIR:
-        raise ValueError(f"must name a file or folder inside {SOURCES_DIR}/ (for example sources/md/notes.md.md)")
-    base = (Path(root) / SOURCES_DIR).resolve()
+    if len(parts) < 2 or parts[0] != folder:
+        raise ValueError(f"must name a file or folder inside {folder}/ (for example {example})")
+    base = (Path(root) / folder).resolve()
     path = base.joinpath(*parts[1:]).resolve()
     if not path.is_relative_to(base):
-        raise ValueError(f"leads outside {SOURCES_DIR}/ through a link or junction")
+        raise ValueError(f"leads outside {folder}/ through a link or junction")
     return path

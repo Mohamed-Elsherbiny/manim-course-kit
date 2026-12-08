@@ -10,6 +10,7 @@ check. Every answer stays in the browser session; nothing is graded by an AI or 
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 import streamlit as st
 
@@ -17,7 +18,7 @@ from course_kit.content_schema import DEFAULT_MASTERY_THRESHOLD, Step, Strategy
 from course_kit.registry import ChapterSpec, PartSpec
 
 from . import state
-from .i18n import t
+from .i18n import t, table
 
 ss = st.session_state
 RATINGS = ("yes", "partly", "no")
@@ -42,6 +43,7 @@ ICONS = {
     "practice": ":material/fitness_center:",
     "milestone": ":material/flag:",
     "master": ":material/workspace_premium:",
+    "code": ":material/code:",
 }
 # The overview texts of the original four steps keep their keys.
 _HOW = {"predict": "step_predict", "watch": "step_watch", "present": "step_present", "explore": "step_explore",
@@ -257,6 +259,121 @@ def _retry_mastery(ch: ChapterSpec) -> None:
     state.clear_prefix(key(ch, "mastery_"))
 
 
+# --------------------------------------------------------------------------- coding exercises
+
+
+def code_generation_key(ch: ChapterSpec) -> str:
+    """Bumped by a chapter reset so the editors start again from the starter code."""
+    return f"code_gen_{ch.id}"
+
+
+def code_passed(ch: ChapterSpec) -> int:
+    return sum(bool(ss.get(key(ch, f"code_{ex['id']}_passed"))) for ex in ch.exercises)
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def _encoded_files(root: str, refs: tuple[str, ...], stamp: tuple[int, ...]) -> dict[str, str]:
+    import base64
+
+    from course_kit.exercises import data_files
+
+    files = data_files(Path(root), {"data": list(refs)})
+    return {name: base64.b64encode(content).decode("ascii") for name, content in files.items()}
+
+
+def _files(root: Path, ex: dict) -> dict[str, str]:
+    from course_kit.content_schema import resolve_exercise_data
+
+    refs = tuple(ex.get("data", ()))
+    stamp = tuple(resolve_exercise_data(root, r).stat().st_mtime_ns for r in refs)
+    return _encoded_files(str(root), refs, stamp)
+
+
+def _runner_labels() -> dict[str, str]:
+    names = ("run", "check", "stop", "reset", "loading", "packages", "running", "output", "error", "passed",
+             "failed", "stopped", "load_failed", "figure")  # fmt: skip
+    return {name: t(f"code_{name}") for name in names}
+
+
+def _exercise(course, ch: ChapterSpec, ex: dict) -> None:
+    from course_kit.exercises import RUNNER, check_names
+
+    from .code_runner import code_runner
+
+    base = key(ch, f"code_{ex['id']}")
+    ss.setdefault(f"{base}_code", ex["starter"])
+    st.markdown(f"**{ex['title']}**")
+    st.markdown(ex["prompt"])
+    ui_key = f"{base}_ui{ss.get(code_generation_key(ch), 0)}"
+    value = code_runner(
+        key=ui_key,
+        storage_key=f"{course.course_id}:{ui_key}",
+        code=ss[f"{base}_code"],
+        starter=ex["starter"],
+        tests=ex["tests"],
+        names=check_names(ex["tests"]),
+        runner=RUNNER,
+        files=_files(course.root, ex),
+        packages=list(ex.get("packages", ())),
+        pyodide_url=course.pyodide_url,
+        labels=_runner_labels(),
+    )
+    if isinstance(value, dict) and value.get("event") and value["event"] != ss.get(f"{base}_event"):
+        record_code_event(ch, ex, value)
+    attempts = ss.get(f"{base}_attempts", 0)
+    status = st.empty()  # always present, so the editors below keep their positions (no remount)
+    if ss.get(f"{base}_passed"):
+        status.success(t("code_status_passed"), icon=":material/check_circle:")
+    elif attempts:
+        status.warning(t("code_status_progress", score=ss.get(f"{base}_score", 0), total=ss.get(f"{base}_total", 0)))
+    if ex.get("hints"):
+        with st.expander(t("code_hints", n=len(ex["hints"])), icon=":material/tips_and_updates:"):
+            st.markdown("\n".join(f"{i}. {h}" for i, h in enumerate(ex["hints"], start=1)))
+    if attempts or state.teacher_mode():
+        with st.expander(t("code_solution"), icon=":material/key:"):
+            st.code(ex["solution"], language="python")
+    else:
+        st.caption(t("code_solution_locked"))
+
+
+def record_code_event(ch: ChapterSpec, ex: dict, value: dict) -> None:
+    """Keep a code-runner event in the session: the code, and for a check its score."""
+    base = key(ch, f"code_{ex['id']}")
+    ss[f"{base}_event"] = value["event"]
+    if isinstance(value.get("code"), str):
+        ss[f"{base}_code"] = value["code"]
+    if value.get("action") == "check":
+        ss[f"{base}_attempts"] = ss.get(f"{base}_attempts", 0) + 1
+        ss[f"{base}_score"] = int(value.get("score") or 0)
+        ss[f"{base}_total"] = int(value.get("total") or 0)
+        if value.get("passed"):
+            ss[f"{base}_passed"] = True
+
+
+def code(part: PartSpec, ch: ChapterSpec, step: Step, title: str) -> None:
+    from course_kit.exercises import notebook_text
+    from course_kit.registry import load_course
+
+    course = load_course()
+    with st.container(border=True):
+        st.subheader(title)
+        st.caption(t("code_intro"))
+        for i, ex in enumerate(ch.exercises):
+            if i:
+                st.divider()
+            _exercise(course, ch, ex)
+        st.divider()
+        c1, c2 = st.columns(2)
+        c1.download_button(t("code_download"), notebook_text(course.root, ch, table()),
+                           file_name=f"{ch.id}_exercises.ipynb", mime="application/x-ipynb+json",
+                           key=key(ch, "code_notebook"), on_click="ignore", icon=":material/download:")  # fmt: skip
+        if state.teacher_mode():
+            solutions = notebook_text(course.root, ch, table(), solutions=True)
+            c2.download_button(t("code_download_solutions"), solutions, file_name=f"{ch.id}_solutions.ipynb",
+                               mime="application/x-ipynb+json", key=key(ch, "code_solutions"), on_click="ignore",
+                               icon=":material/download:")  # fmt: skip
+
+
 RENDERERS: dict[str, Callable[[PartSpec, ChapterSpec, Step, str], None]] = {
     "respond": respond,
     "ask": ask,
@@ -265,6 +382,7 @@ RENDERERS: dict[str, Callable[[PartSpec, ChapterSpec, Step, str], None]] = {
     "problem": problem,
     "milestone": milestone,
     "mastery": mastery,
+    "code": code,
 }
 
 
@@ -301,6 +419,8 @@ def summary_lines(step: Step, ch: ChapterSpec) -> list[str]:
             return [t("pm_mastery_none")]
         status = t("pm_mastered") if ss.get(mastered_key(ch)) else t("pm_not_mastered")
         return [t("pm_mastery", score=f"{(score or 0):.0%}" if score is not None else "—", status=status)]
+    if step.renderer == "code":
+        return [t("pm_code", done=code_passed(ch), total=len(ch.exercises))]
     return []
 
 
@@ -325,6 +445,8 @@ def guide_lines(step: Step, ch: ChapterSpec) -> list[str]:
     if step.renderer == "mastery":
         return [t("ig_mastery", percent=f"{threshold(ch):.0%}", answers=_answers(ch.mastery["questions"]),
                   remediation=ch.mastery["remediation"])]  # fmt: skip
+    if step.renderer == "code":
+        return [t("ig_code", items=" · ".join(ex["title"] for ex in ch.exercises))]
     return []
 
 

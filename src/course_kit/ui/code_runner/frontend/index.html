@@ -1,0 +1,378 @@
+<!doctype html>
+<!--
+  course-kit code runner: a Streamlit component without a build step.
+  The learner's code and the exercise's tests run in a Web Worker with Pyodide (Python in WebAssembly),
+  so the Streamlit server never executes learner code. Only the code and the test summary go back to
+  the app session. CodeMirror is optional: without network access to it, a plain text area is used.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --primary: #ff4b4b; --bg: #ffffff; --bg2: #f0f2f6; --text: #31333f; --ok: #177233; --bad: #a3141c; }
+  html, body { margin: 0; padding: 0; background: transparent; color: var(--text);
+               font-family: "Source Sans Pro", "Source Sans 3", system-ui, sans-serif; font-size: 15px; }
+  #root { padding: 2px 2px 6px; }
+  #editor, .CodeMirror { width: 100%; box-sizing: border-box; border: 1px solid rgba(128,128,128,.35);
+                         border-radius: 6px; font: 14px/1.45 "Source Code Pro", ui-monospace, Menlo, Consolas, monospace; }
+  #editor { min-height: 12em; padding: 8px; resize: vertical; background: var(--bg); color: var(--text); tab-size: 4; }
+  .CodeMirror { height: auto; min-height: 12em; background: var(--bg); color: var(--text); }
+  .CodeMirror-gutters { background: var(--bg2); border-right: 1px solid rgba(128,128,128,.25); }
+  .CodeMirror-cursor { border-left-color: var(--text); }
+  #bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  button { font: inherit; padding: 5px 14px; border-radius: 8px; cursor: pointer; color: var(--text);
+           border: 1px solid rgba(128,128,128,.45); background: var(--bg); }
+  button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.primary:hover:not(:disabled) { color: #fff; filter: brightness(1.08); }
+  button:disabled { opacity: .5; cursor: default; }
+  #status { opacity: .8; font-size: 14px; }
+  .box { border-radius: 6px; padding: 8px 12px; margin: 6px 0; white-space: pre-wrap; overflow-x: auto; }
+  .ok { background: rgba(33,195,84,.12); color: var(--ok); }
+  .bad { background: rgba(255,43,43,.10); color: var(--bad); }
+  pre { margin: 0; font: 13px/1.4 "Source Code Pro", ui-monospace, Menlo, Consolas, monospace; }
+  #output:not(:empty) { background: var(--bg2); border-radius: 6px; padding: 8px 12px; margin: 6px 0;
+                        max-height: 22em; overflow: auto; white-space: pre-wrap; }
+  .label { font-size: 13px; opacity: .75; margin-top: 8px; }
+  ul { margin: 4px 0; padding-left: 1.3em; }
+  img { max-width: 100%; display: block; margin: 6px 0; background: #fff; border-radius: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div id="root">
+  <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+  <div id="bar">
+    <button id="run" type="button"></button>
+    <button id="check" type="button" class="primary"></button>
+    <button id="stop" type="button" hidden></button>
+    <button id="reset" type="button"></button>
+    <span id="status" role="status" aria-live="polite"></span>
+  </div>
+  <div id="verdict" class="box" hidden></div>
+  <ul id="tests" hidden></ul>
+  <pre id="error" class="box bad" hidden></pre>
+  <div id="output-label" class="label" hidden></div>
+  <pre id="output"></pre>
+  <div id="figures"></div>
+</div>
+<script>
+(function () {
+  "use strict";
+  var CODEMIRROR = "https://cdn.jsdelivr.net/npm/codemirror@5.65.21/";
+  // Runs in Pyodide inside the worker; no backslashes here (this is a JavaScript string).
+  var HARNESS = [
+    "import base64, io, json, os, sys, traceback, warnings",
+    "os.environ.setdefault('MPLBACKEND', 'AGG')",
+    "warnings.filterwarnings('ignore', message='.*non-interactive.*')",
+    "def _course_kit_main(code, tests, names, runner, check):",
+    "    namespace = {'__name__': '__main__'}",
+    "    result = {'error': '', 'results': [], 'figures': []}",
+    "    try:",
+    "        exec(compile(code, '<your code>', 'exec'), namespace)",
+    "        if check:",
+    "            exec(compile(tests, '<tests>', 'exec'), namespace)",
+    "            scope = {}",
+    "            exec(runner, scope)",
+    "            result['results'] = scope['_course_kit_run_tests'](namespace, list(names))",
+    "    except BaseException:",
+    "        etype, value, tb = sys.exc_info()",
+    "        frames = [f for f in traceback.extract_tb(tb) if f.filename in ('<your code>', '<tests>')]",
+    "        lines = traceback.format_list(frames) + traceback.format_exception_only(etype, value)",
+    "        result['error'] = ''.join(lines).rstrip()",
+    "    plt = sys.modules.get('matplotlib.pyplot')",
+    "    if plt is not None:",
+    "        for number in plt.get_fignums():",
+    "            buffer = io.BytesIO()",
+    "            plt.figure(number).savefig(buffer, format='png', dpi=96, bbox_inches='tight')",
+    "            result['figures'].append(base64.b64encode(buffer.getvalue()).decode('ascii'))",
+    "        plt.close('all')",
+    "    return json.dumps(result)",
+  ].join("\n");
+
+  // The worker's code (serialized with toString, so it must not use variables from this scope).
+  function workerMain(harness) {
+    var ready = null;
+    self.onmessage = async function (event) {
+      var m = event.data;
+      var py = null;
+      try {
+        if (!ready) {
+          self.postMessage({ type: "status", status: "loading" });
+          // Pyodide is an ES module (pyodide.mjs) and needs a module worker.
+          var pyodide = await import(m.url + "pyodide.mjs");
+          ready = pyodide.loadPyodide({ indexURL: m.url }).then(async function (p) {
+            await p.runPythonAsync(harness);
+            return p;
+          });
+        }
+        py = await ready;
+      } catch (error) {
+        ready = null;
+        self.postMessage({ type: "failed", error: String((error && error.message) || error) });
+        return;
+      }
+      try {
+        py.setStdout({ batched: function (text) { self.postMessage({ type: "out", text: text }); } });
+        py.setStderr({ batched: function (text) { self.postMessage({ type: "out", text: text }); } });
+        Object.keys(m.files || {}).forEach(function (name) {
+          var raw = atob(m.files[name]);
+          var bytes = new Uint8Array(raw.length);
+          for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+          py.FS.writeFile(name, bytes);
+        });
+        self.postMessage({ type: "status", status: "packages" });
+        if (m.packages && m.packages.length) {
+          await py.loadPackage("micropip");
+          await py.pyimport("micropip").install(m.packages);
+        }
+        try {
+          await py.loadPackagesFromImports(m.code + "\n" + (m.check ? m.tests : ""));
+        } catch (ignored) { /* a syntax error is reported by the run itself */ }
+        self.postMessage({ type: "status", status: "running" });
+        var main = py.globals.get("_course_kit_main");
+        var names = py.toPy(m.names);
+        var text = main(m.code, m.check ? m.tests : "", names, m.runner, m.check);
+        names.destroy();
+        main.destroy();
+        self.postMessage({ type: "done", result: JSON.parse(text) });
+      } catch (error) {
+        self.postMessage({ type: "done", result: { error: String((error && error.message) || error), results: [], figures: [] } });
+      }
+    };
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var args = null, editor = null, worker = null, action = null, lastHeight = 0;
+
+  function send(type, data) {
+    window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data || {}), "*");
+  }
+  function setHeight() {
+    var height = Math.ceil(document.documentElement.getBoundingClientRect().height) + 4;
+    if (height !== lastHeight) {
+      lastHeight = height;
+      send("streamlit:setFrameHeight", { height: height });
+    }
+  }
+  new ResizeObserver(setHeight).observe(document.body);
+
+  function label(name) { return (args && args.labels && args.labels[name]) || name; }
+  // The tab's sessionStorage keeps unsaved edits and the last result, so a remounted editor
+  // (Streamlit recreates it when elements above it change) shows the same state again.
+  function storageKey() { return "course-kit-code:" + args.storage_key; }
+  function recall() {
+    try { return JSON.parse(window.sessionStorage.getItem(storageKey()) || "null"); } catch (e) { return null; }
+  }
+  function remember(values) {
+    try {
+      var entry = Object.assign(recall() || {}, values);
+      window.sessionStorage.setItem(storageKey(), JSON.stringify(entry));
+    } catch (e) { /* storage unavailable: nothing is kept */ }
+  }
+  function getCode() { return editor ? editor.getValue() : $("editor").value; }
+  function setCode(code) { if (editor) editor.setValue(code); else $("editor").value = code; fitTextarea(); }
+  function fitTextarea() {
+    if (!editor) $("editor").rows = Math.max(10, $("editor").value.split("\n").length + 1);
+  }
+
+  function load(tag, attrs) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement(tag);
+      Object.keys(attrs).forEach(function (k) { el[k] = attrs[k]; });
+      el.onload = resolve;
+      el.onerror = reject;
+      document.head.appendChild(el);
+    });
+  }
+  async function setupEditor() {
+    var area = $("editor");
+    area.addEventListener("keydown", keys);
+    area.addEventListener("input", function () { remember({ code: getCode() }); fitTextarea(); });
+    try {
+      await load("link", { rel: "stylesheet", href: CODEMIRROR + "lib/codemirror.css" });
+      await load("script", { src: CODEMIRROR + "lib/codemirror.js" });
+      await load("script", { src: CODEMIRROR + "mode/python/python.js" });
+    } catch (unavailable) {
+      return; // the plain text area stays
+    }
+    editor = window.CodeMirror.fromTextArea(area, {
+      mode: "python", lineNumbers: true, indentUnit: 4, tabSize: 4, viewportMargin: Infinity,
+      extraKeys: {
+        "Ctrl-Enter": function () { start("run"); }, "Cmd-Enter": function () { start("run"); },
+        "Shift-Enter": function () { start("check"); },
+        Tab: function (cm) { if (cm.somethingSelected()) cm.indentSelection("add"); else cm.replaceSelection("    "); },
+      },
+    });
+    editor.on("change", function () { remember({ code: getCode() }); setHeight(); });
+    setHeight();
+  }
+  function keys(event) {
+    if (event.key === "Tab") {
+      event.preventDefault();
+      var a = event.target, s = a.selectionStart;
+      a.value = a.value.slice(0, s) + "    " + a.value.slice(a.selectionEnd);
+      a.selectionStart = a.selectionEnd = s + 4;
+    } else if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      start("run");
+    } else if (event.key === "Enter" && event.shiftKey) {
+      event.preventDefault();
+      start("check");
+    }
+  }
+
+  function busy(on) {
+    $("run").disabled = $("check").disabled = $("reset").disabled = on;
+    $("stop").hidden = !on;
+  }
+  function clearResults() {
+    ["verdict", "tests", "error", "output-label"].forEach(function (id) { $(id).hidden = true; });
+    $("tests").textContent = "";
+    $("output").textContent = "";
+    $("figures").textContent = "";
+    $("status").textContent = "";
+  }
+  function newWorker() {
+    var source = "(" + workerMain.toString() + ")(" + JSON.stringify(HARNESS) + ");";
+    var w = new Worker(URL.createObjectURL(new Blob([source], { type: "text/javascript" })), { type: "module" });
+    w.onmessage = onWorker;
+    return w;
+  }
+
+  function start(kind) {
+    if (action || !args) return;
+    action = kind;
+    clearResults();
+    busy(true);
+    worker = worker || newWorker();
+    worker.postMessage({
+      url: args.pyodide_url, code: getCode(), tests: args.tests, names: args.names, runner: args.runner,
+      files: args.files, packages: args.packages, check: kind === "check",
+    });
+  }
+  function stop() {
+    if (worker) worker.terminate();
+    worker = null;
+    action = null;
+    busy(false);
+    $("status").textContent = label("stopped");
+  }
+  function reset() {
+    setCode(args.starter);
+    clearResults();
+    report("reset", null);
+  }
+
+  function onWorker(event) {
+    var m = event.data;
+    if (m.type === "status") {
+      $("status").textContent = label(m.status);
+    } else if (m.type === "out") {
+      $("output-label").textContent = label("output");
+      $("output-label").hidden = false;
+      $("output").textContent += m.text + "\n";
+    } else if (m.type === "failed") {
+      action = null;
+      busy(false);
+      $("status").textContent = "";
+      showError(label("load_failed").replace("{url}", args.pyodide_url) + "\n" + m.error);
+    } else if (m.type === "done") {
+      var kind = action;
+      action = null;
+      busy(false);
+      $("status").textContent = "";
+      m.result.output = $("output").textContent;
+      show(kind, m.result);
+      report(kind, m.result);
+    }
+    setHeight();
+  }
+  function showError(text) {
+    $("error").textContent = text;
+    $("error").hidden = false;
+  }
+  function show(kind, result) {
+    if (result.output) {
+      $("output-label").textContent = label("output");
+      $("output-label").hidden = false;
+      $("output").textContent = result.output;
+    }
+    if (result.error) showError(label("error") + "\n" + result.error);
+    (result.figures || []).forEach(function (png) {
+      var img = document.createElement("img");
+      img.alt = label("figure");
+      img.src = "data:image/png;base64," + png;
+      img.onload = setHeight;
+      $("figures").appendChild(img);
+    });
+    if (kind !== "check" || result.error) return;
+    var results = result.results || [];
+    var score = results.filter(function (r) { return r[1]; }).length;
+    results.forEach(function (r) {
+      var li = document.createElement("li");
+      li.textContent = (r[1] ? "✔ " : "✘ ") + r[0] + (r[1] ? "" : ": " + r[2]);
+      li.className = r[1] ? "ok" : "bad";
+      $("tests").appendChild(li);
+    });
+    $("tests").hidden = !results.length;
+    var passed = results.length > 0 && score === results.length;
+    var verdict = $("verdict");
+    verdict.textContent = (passed ? label("passed") : label("failed"))
+      .replace("{score}", score).replace("{total}", results.length);
+    verdict.className = "box " + (passed ? "ok" : "bad");
+    verdict.hidden = false;
+  }
+  function report(kind, result) {
+    var value = { event: Date.now() + "-" + Math.random().toString(36).slice(2), action: kind, code: getCode() };
+    remember({ base: value.code, code: value.code, kind: kind === "reset" ? null : kind, result: result });
+    if (kind === "check") {
+      var results = (result && !result.error && result.results) || [];
+      value.total = args.names.length;
+      value.score = results.filter(function (r) { return r[1]; }).length;
+      value.passed = results.length > 0 && value.score === value.total;
+    }
+    send("streamlit:setComponentValue", { value: value, dataType: "json" });
+  }
+
+  function applyTheme(theme) {
+    if (!theme) return;
+    var root = document.documentElement.style;
+    if (theme.primaryColor) root.setProperty("--primary", theme.primaryColor);
+    if (theme.backgroundColor) root.setProperty("--bg", theme.backgroundColor);
+    if (theme.secondaryBackgroundColor) root.setProperty("--bg2", theme.secondaryBackgroundColor);
+    if (theme.textColor) root.setProperty("--text", theme.textColor);
+    if (theme.base === "dark") { root.setProperty("--ok", "#7ee2a0"); root.setProperty("--bad", "#ff9a9a"); }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data || event.data.type !== "streamlit:render") return;
+    var first = args === null;
+    args = event.data.args;
+    applyTheme(event.data.theme);
+    ["run", "check", "stop", "reset"].forEach(function (id) { $(id).textContent = label(id); });
+    $("run").title = "Ctrl/⌘ + Enter";
+    $("check").title = "Shift + Enter";
+    if (first) {
+      var entry = recall();
+      if (entry && entry.base === args.code) {
+        setCode(typeof entry.code === "string" ? entry.code : args.code);
+        if (entry.kind && entry.result) show(entry.kind, entry.result);
+      } else {
+        setCode(args.code);
+        try { window.sessionStorage.removeItem(storageKey()); } catch (e) { /* unavailable */ }
+        remember({ base: args.code, code: args.code });
+      }
+      setupEditor();
+    }
+    setHeight();
+  });
+  $("run").addEventListener("click", function () { start("run"); });
+  $("check").addEventListener("click", function () { start("check"); });
+  $("stop").addEventListener("click", stop);
+  $("reset").addEventListener("click", reset);
+  send("streamlit:componentReady", { apiVersion: 1 });
+})();
+</script>
+</body>
+</html>

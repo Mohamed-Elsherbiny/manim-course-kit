@@ -283,7 +283,9 @@ How it works and what to expect:
   (silent captioned videos), `--no-review-frames`, `--model`, `--agent`, `--agent-command`,
   `--agent-timeout` (minutes per agent call), `--parts-hint "two parts of about eight chapters"`,
   `--strategy` (the [pedagogical strategy](#pedagogical-strategies) of every part, default `pwer`;
-  `auto` lets the outline choose one per part and record why).
+  `auto` lets the outline choose one per part and record why), `--exercises auto|always|never`
+  ([coding exercises](#coding-exercises): `auto`, the default, adds them to chapters that teach a
+  method learners should implement; `always` to every chapter; `never` to none).
   Options given once are remembered for later `build`/`revise` runs (and prefill Course Studio).
 - **Choosing the agent and its model.** `--model NAME` picks the Copilot model (names depend on your
   Copilot plan; empty = the CLI's or your organization's default). `--agent command` runs any other
@@ -405,6 +407,7 @@ directory that contains `content/course.json`.
 | `runtime_modules` | extra modules `course-kit check` must find |
 | `narration_preview` | `{"part": ..., "cues": ["CHAPTER/cue", ...]}` for `course-kit narrate preview` |
 | `schema_version` | optional content schema version (integer; absent = 1, the only version so far); not the course-kit version |
+| `pyodide_url` | optional base URL of the Pyodide distribution that runs [coding exercises](#coding-exercises) in the browser (default: jsDelivr CDN; point it at a local copy to work offline) |
 
 ### `content/<part>/lesson.json`
 
@@ -419,7 +422,8 @@ Optional metadata, checked by `course-kit validate` when present: a part's `stra
 [Pedagogical strategies](#pedagogical-strategies); `"pwer"`, Predict → Watch → Explore → Reflect, is
 the default) and per chapter `sources` (files under `sources/`,
 for example `sources/md/notes.md.md`; never outside that folder), `prerequisites` (ids of earlier
-chapters) and `experiments` (the course's own experiment keys, opaque to course-kit). Every field,
+chapters), `experiments` (the course's own experiment keys, opaque to course-kit) and `exercises`
+(see [Coding exercises](#coding-exercises)). Every field,
 its type and its default are listed in `docs/COMPATIBILITY_CONTRACT.md` (from `course_kit.content_schema`).
 
 Narration text is plain speakable prose: equations and markup belong in `equations` / `labels`
@@ -434,13 +438,13 @@ their field.
 
 | `strategy` | Name | Chapter steps (optional in brackets) | Required fields |
 |---|---|---|---|
-| `pwer` | Predict → Watch → Explore → Reflect | predict → watch → explore → reflect | `prediction`, `reflection` |
-| `poe` | Predict → Observe → Explain | predict → observe → test → explain → [reflect] | `prediction`, `explanation` |
-| `inquiry` | Inquiry-based learning | ask → investigate → compare → conclude → [reflect] | `inquiry`, `prediction`, `conclusion` |
-| `worked_examples` | Worked examples, then independent practice | watch → study → practice → apply → [reflect] | `worked_example`, `practice` |
-| `problem_based` | Problem-based learning | problem → learn → investigate → solve → [reflect] | `problem`, `solution`, part `driving_problem` |
-| `project_based` | Project-based learning | watch → explore → milestone → [reflect] | `milestone`, part `project` |
-| `mastery` | Mastery learning | [predict] → watch → explore → master | `mastery` · chapters gated by mastery |
+| `pwer` | Predict → Watch → Explore → Reflect | predict → watch → explore → [code] → reflect | `prediction`, `reflection` |
+| `poe` | Predict → Observe → Explain | predict → observe → test → [code] → explain → [reflect] | `prediction`, `explanation` |
+| `inquiry` | Inquiry-based learning | ask → investigate → [code] → compare → conclude → [reflect] | `inquiry`, `prediction`, `conclusion` |
+| `worked_examples` | Worked examples, then independent practice | watch → study → practice → apply → [code] → [reflect] | `worked_example`, `practice` |
+| `problem_based` | Problem-based learning | problem → learn → investigate → [code] → solve → [reflect] | `problem`, `solution`, part `driving_problem` |
+| `project_based` | Project-based learning | watch → explore → [code] → milestone → [reflect] | `milestone`, part `project` |
+| `mastery` | Mastery learning | [predict] → watch → explore → [code] → master | `mastery` · chapters gated by mastery |
 
 ```mermaid
 flowchart TB
@@ -513,6 +517,45 @@ Studio's Assistant "Convert this part to a strategy" prepare everything as a rev
 `course-kit new --strategy` picks the strategy for a new course; the template asks for it too, and
 generated courses describe the strategies in `docs/pedagogical_strategies.md`.
 
+### Coding exercises
+
+Any chapter, whatever the strategy, can ask learners to **implement the method in Python**: its
+optional `exercises` add a **Code it** step after the activity. Learners edit the starter code in a
+code editor, **Run** it (printed output, errors with line numbers and Matplotlib figures are shown)
+and **Check** it against exercise tests, whose assertion messages are the feedback. Hints are always
+available; the solution unlocks after the first check (teacher mode shows it at once). The code
+runs **in the learner's browser** with [Pyodide](https://pyodide.org) (Python in WebAssembly, in a
+Web Worker with a Stop button): the Streamlit server never executes learner code. The standard
+library, NumPy, SciPy, Matplotlib and pandas are available; extra pure-Python packages are installed
+with micropip. The chapter's exercises also download as a Jupyter notebook (for Jupyter, JupyterLite
+or Colab), with a solutions notebook in teacher mode.
+
+```json
+"exercises": [{
+  "id": "gain",
+  "title": "Estimate the gain from a step response",
+  "prompt": "Write `estimate_gain(t, y, step)`: the steady-state gain $K$ of a step response.",
+  "starter": "import numpy as np\n\ndef estimate_gain(t, y, step=1.0):\n    return 0.0  # TODO\n",
+  "solution": "import numpy as np\n\ndef estimate_gain(t, y, step=1.0):\n    return float(np.mean(y[-20:])) / step\n",
+  "tests": "import numpy as np\n\ndef test_gain():\n    t = np.linspace(0, 10, 201)\n    K = estimate_gain(t, 2 * (1 - np.exp(-t / 1.5)))\n    assert abs(K - 2) < 0.02, f'The gain is 2 (got {K:.3f}).'\n",
+  "hints": ["Average the last samples of y."],
+  "data": ["data/part01/step.csv"],
+  "packages": []
+}]
+```
+
+- `tests` defines top-level `test_*` functions, run after the learner's code in the same namespace;
+  `data` lists small files under `data/` (at most 2 MB per exercise) copied next to the code;
+- `course-kit validate` checks the shape, parses (never runs) the code and checks the data files;
+  `course-kit exercises check` runs every solution (it must pass) and starter (it must fail a
+  test) in the course environment, and generated courses run the same check in
+  `tests/test_exercises.py`;
+- `course-kit exercises notebooks [--solutions]` writes `notebooks/<part>/<chapter>.ipynb`;
+- the first Run downloads Pyodide (about 10 to 20 MB, then cached by the browser). Set
+  `pyodide_url` in `course.json` to a copy served next to the app for offline classrooms. Tests are
+  visible in the page source: exercises are practice, not exams. The code and the check results
+  stay in the browser session, like every other answer.
+
 ### `content/tools.json` (optional)
 
 Course-declared tools for `course-kit tools` and the authoring services: each binds a read-only
@@ -535,6 +578,8 @@ Run from the course root:
 uv run course-kit check                                       # packages, LaTeX, codecs, fonts, narration assets
 uv run course-kit validate                                    # content checks: lessons, questions, cues, scenes, outline
 uv run course-kit scripts                                     # regenerate readable *_script.md files
+uv run course-kit exercises check                             # coding exercises: solutions pass, starters fail
+uv run course-kit exercises notebooks --solutions             # the exercises as Jupyter notebooks (notebooks/<part>/)
 uv run course-kit narrate status --part part01                # current / stale / missing per cue
 uv run --group narration course-kit narrate setup             # once: download + verify Kokoro model and voice
 uv run --group narration course-kit narrate preview           # 30-60 s preview with a quality report
@@ -572,6 +617,11 @@ folder is shared per machine (see Installation).
 - `course_kit.ui.state`: `init` (create widget keys before the widget, no `value=`), `register`,
   `clear_prefix`, `keep_widget_state`, `teacher_mode`.
 - `course_kit.ui.i18n`: `t(key, **values)` and the `en`/`fr` tables of every app-shell text.
+- `course_kit.exercises` (standard library on import): `check(root, chapter)` runs each exercise's
+  solution and starter in this process (`ExerciseCheck.ok`, `.problems()`); `run(root, exercise,
+  code)`; `notebook(root, chapter, texts, solutions=False)` / `notebook_text(...)` build the Jupyter
+  notebook; `RUNNER` is the test runner shared by the browser, the notebooks and `check`.
+- `course_kit.ui.code_runner.code_runner(...)`: the browser code editor (Streamlit component, Pyodide).
 - `course_kit.narration.tts`: settings, pronunciation lexicon, cache keys, manifests, audio levelling.
 - `course_kit.validate.validate_course(root)`: the content problems reported by `course-kit validate`;
   `course_problems(root)` returns the same problems as `Problem` records (file, part, chapter, field).
@@ -777,8 +827,8 @@ Releases are built and published by `.github/workflows/release.yml` with PyPI tr
 (no API tokens). Bump `version` in `pyproject.toml`, add a `CHANGELOG.md` entry, then:
 
 ```bash
-git tag v0.2.0 && git push origin v0.2.0      # builds and publishes to TestPyPI
-gh release create v0.2.0 --generate-notes     # publishes the same build to PyPI
+git tag v0.3.0 && git push origin v0.3.0      # builds and publishes to TestPyPI
+gh release create v0.3.0 --generate-notes     # builds the tag and publishes to PyPI
 ```
 
 The tag must match the version in `pyproject.toml`; the workflow checks it.

@@ -175,6 +175,7 @@ class LessonInfo(LessonSummary):
     milestone: dict = field(default_factory=dict)
     mastery: dict = field(default_factory=dict)
     practice: tuple[dict, ...] = ()
+    exercises: tuple[dict, ...] = ()
 
 
 # --------------------------------------------------------------------------- artifacts

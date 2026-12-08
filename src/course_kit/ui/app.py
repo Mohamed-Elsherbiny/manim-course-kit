@@ -79,6 +79,7 @@ def _reset_chapter(ch: ChapterSpec) -> None:
     state.clear_prefix(f"refl_{ch.id}")
     state.clear_prefix(f"step_{ch.id}_")
     ss.pop(steps.mastered_key(ch), None)
+    ss[steps.code_generation_key(ch)] = ss.get(steps.code_generation_key(ch), 0) + 1
 
 
 def has_project(part: PartSpec) -> bool:
@@ -196,11 +197,14 @@ def sidebar() -> tuple[PartSpec, str]:
 
 
 def _scroll_to_top_on_change(page_id: str) -> None:
+    # The slot exists on every run, so the elements below keep their positions and embedded
+    # components (the code runner) are not remounted by the first rerun after a page change.
+    slot = st.empty()
     if ss.get("_last_page") != page_id:
         ss["_last_page"] = page_id
-        st.html(
-            "<script>const m = window.parent.document.querySelector('[data-testid=\"stMain\"]');"
-            "if (m) { m.scrollTo({top: 0}); } window.scrollTo(0, 0);</script>",
+        slot.html(
+            "<script>{ const m = window.parent.document.querySelector('[data-testid=\"stMain\"]');"
+            "if (m) { m.scrollTo({top: 0}); } window.scrollTo(0, 0); }</script>",
             unsafe_allow_javascript=True,
         )
 

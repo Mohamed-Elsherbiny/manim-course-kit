@@ -24,7 +24,8 @@ details it. Do not start code before the specification exists and the user has r
    next preview.
 5. **Scenes** (skill `author-manim-scene`): one `NarratedScene` subclass per chapter.
 6. **Activities** (skill `build-activity`): one lab function per activity, registered in
-   `render_lab`, with AppTest tests in `tests/test_app_<part>.py`.
+   `render_lab`, with AppTest tests in `tests/test_app_<part>.py`. Chapters that teach a method
+   learners should implement get coding `exercises` (skill `build-exercise`).
 7. **Media** (skill `render-and-package`): generate narration, render drafts, inspect frames,
    render finals, package, run the media tests.
 8. **Review** (skill `review-course-part`): learner and teacher walkthrough, status document.

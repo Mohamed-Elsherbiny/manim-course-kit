@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0
+
+- Coding exercises (ADR 0010): an optional chapter field `exercises`, available in every strategy,
+  adds a **Code it** step. Learners write Python that runs in their browser (Pyodide), see its
+  output and plots, and check it against exercise tests, with hints and a solution after the first
+  check. Each chapter's exercises also download as a Jupyter notebook.
+- New commands: `course-kit exercises check` (every solution passes, every starter fails) and
+  `course-kit exercises notebooks`.
+- `course.json` gains an optional `pyodide_url`; `validate` checks exercises without running them.
+- Factory: `--exercises auto|always|never`. The template has a `build-exercise` skill, an example
+  exercise and `tests/test_exercises.py`, and its `dev` group adds Matplotlib and pandas.
+- The app shell's scroll-to-top script no longer shifts the page's elements, which recreated
+  embedded components on the first rerun after a page change, and no longer fails when it runs a
+  second time.
+
 ## 0.2.0
 
 First public release, on PyPI as `manim-course-kit` (import `course_kit`, command `course-kit`).

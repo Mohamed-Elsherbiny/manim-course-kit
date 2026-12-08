@@ -59,6 +59,9 @@ src/course_kit/
   ui/state.py          Session State helpers shared with course activities
   ui/i18n.py           every app-shell string in en and fr
   ui/slides.py + slide_player.html   teacher slides from the packaged video and cue timings
+  ui/steps.py          chapter steps beyond the default shell (strategies, ADR 0009; Code it, ADR 0010)
+  ui/code_runner/      browser code editor: Streamlit component running Pyodide in a Web Worker
+  exercises.py + exercises_cli.py   coding exercises: shared test runner, CPython check, notebooks
   factory/ingest.py    author material → sources/md (markitdown, Office COM, notebooks, CSV, ZIP)
   factory/agent.py     Agent protocol, CopilotAgent (headless `copilot -p`), ScriptedAgent (tests)
   factory/pipeline.py  resumable Factory: steps, gate (validate/ruff/pytest), Media, Git commits, report

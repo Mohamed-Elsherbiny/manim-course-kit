@@ -15,6 +15,9 @@ requires. Learner answers stay in the browser session (no grading service, nothi
 | `project_based` | Watch → Explore → Project milestone → [Reflect]; a Project page after the chapters | `milestone`; part `project` |
 | `mastery` | [Predict] → Watch → Explore → Mastery check; later chapters unlock when mastered | `mastery` |
 
+Any strategy can also give a chapter coding `exercises`: a **Code it** step after the activity
+(see below).
+
 ## Field shapes
 
 - Written answer (`explanation`, `conclusion`, `solution`): `{prompt, model_answer, criteria?}`.
@@ -29,6 +32,18 @@ requires. Learner answers stay in the browser session (no grading service, nothi
   deliverable, rubric: [{criterion, description}]}`.
 - `mastery`: `{threshold? (0 < t ≤ 1, default 0.8), questions (at least 2 graded), remediation}`;
   teacher mode opens the locks.
+
+## Coding exercises (every strategy)
+
+`exercises`: `[{id, title, prompt, starter, solution, tests, hints?, data?, packages?}]`. The
+learner edits `starter` in the browser, runs it (output and Matplotlib figures are shown) and
+checks it: `tests` defines `test_*` functions whose `assert` messages are the feedback. The
+solution unlocks after the first check (teacher mode shows it at once), and the exercises download
+as a Jupyter notebook. Code runs in the learner's browser with Pyodide (standard library, NumPy,
+SciPy, Matplotlib, pandas; extra pure-Python packages in `packages`); `data` lists small files
+under `data/` that the code opens by name. `uv run course-kit exercises check` proves that every
+solution passes and every starter fails; `course-kit exercises notebooks` writes the notebooks.
+The skill `build-exercise` has the rules.
 
 ## Example (worked examples)
 

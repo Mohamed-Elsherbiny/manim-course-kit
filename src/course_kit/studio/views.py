@@ -256,6 +256,16 @@ def _strategy_value(name: str, value) -> None:
     elif name == "practice" and isinstance(value, list | tuple):
         for q in value:
             _question(q)
+    elif name == "exercises" and isinstance(value, list | tuple):
+        for ex in value:
+            if not isinstance(ex, dict):
+                st.write(ex)
+                continue
+            st.markdown(f"**{ex.get('title', '')}** (`{ex.get('id', '')}`)")
+            st.markdown(ex.get("prompt", ""))
+            for name_ in ("starter", "solution", "tests"):
+                st.caption(name_)
+                st.code(ex.get(name_, ""), language="python")
     elif name == "mastery" and isinstance(value, dict):
         st.caption(f"pass mark {value.get('threshold', 0.8):.0%} · remediation: {value.get('remediation', '')}")
         for q in value.get("questions", []):
@@ -299,7 +309,7 @@ def tab_content(root: str, lesson) -> None:
             st.caption(f"shape: {schema.SHAPES[name]}")
             if value not in ({}, ()):
                 _strategy_value(name, value)
-            kind = "list" if name == "practice" else "object"
+            kind = "list" if name in ("practice", "exercises") else "object"
             _field_editor(root, target(name), list(value) if kind == "list" else value, kind=kind, label=name)
     if lesson.equations:
         st.markdown("**Equations**")

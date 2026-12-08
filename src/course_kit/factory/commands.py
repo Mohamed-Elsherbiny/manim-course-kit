@@ -1,9 +1,11 @@
 """``course-kit new | build | revise | progress``: build a course from the author's material.
 
     course-kit new MATERIALS [COURSE_DIR] [--title T] [--lang en|fr] [--strategy S|auto]
+                   [--exercises auto|always|never]
         scaffold the course, convert the material, then let the agent write the outline, the
         Part 1 specification and the first chapter; narrate, render and review it; open the app.
-        ``--strategy`` sets the pedagogical strategy of every part (``auto``: chosen per part).
+        ``--strategy`` sets the pedagogical strategy of every part (``auto``: chosen per part);
+        ``--exercises`` decides which chapters get coding exercises (default ``auto``).
     course-kit revise "feedback" | --file FEEDBACK.md
         apply the author's feedback to the outline, specifications and built chapters.
     course-kit build [--limit N] [--quality final]
@@ -34,6 +36,7 @@ from pathlib import Path
 from course_kit.content_schema import STRATEGIES
 from course_kit.factory.agent import AGENTS, FACTORY_DIR, CopilotAgent, make_agent
 from course_kit.factory.pipeline import (
+    EXERCISE_MODES,
     STATE_FILE,
     STRATEGY_AUTO,
     Factory,
@@ -56,6 +59,7 @@ CONFIG_KEYS = (
     "agent",
     "agent_command",
     "strategy",
+    "exercises",
 )
 
 
@@ -183,7 +187,7 @@ def _settings(args, state: State) -> Settings:
     values = {k: getattr(args, k, None) for k in CONFIG_KEYS}
     values = {k: (v if v is not None else stored.get(k)) for k, v in values.items()}
     settings = Settings()
-    for key in ("media", "narration", "review_frames", "max_fix_rounds", "strategy"):
+    for key in ("media", "narration", "review_frames", "max_fix_rounds", "strategy", "exercises"):
         if values[key] is not None:
             setattr(settings, key, values[key])
     if getattr(args, "parts_hint", None):
@@ -387,6 +391,12 @@ def _common(p) -> None:
         "--review-frames", action=argparse.BooleanOptionalAction, default=None, help="agent review of video frames"
     )
     p.add_argument("--max-fix-rounds", type=int, default=None, help="agent fix attempts per failing check (default 2)")
+    p.add_argument(
+        "--exercises",
+        choices=EXERCISE_MODES,
+        default=None,
+        help="coding exercises: in chapters that teach a method (auto, the default), in every chapter, or never",
+    )
 
 
 def add_parsers(sub) -> None:

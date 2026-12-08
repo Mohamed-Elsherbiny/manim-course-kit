@@ -289,6 +289,42 @@ TEXTS: dict[str, dict[str, str]] = {
         "ig_driving": "**Driving problem.** {scenario} {question} — model answer: {answer}",
         "ig_project": "**Project: {title}.** {brief} Deliverable: {deliverable}",
         "ig_rubric": "Rubric: {items}",
+        "step_name_code": "Code it",
+        "how_code": "**Code it** — implement the method in Python and check it, right in your browser",
+        "code_intro": (
+            "Write Python in the editor. It runs in your browser (the first run loads Python, which can take a "
+            "minute); your code is kept only in this session. Run tries your code, Check runs the tests."
+        ),
+        "code_run": "Run",
+        "code_check": "Check",
+        "code_stop": "Stop",
+        "code_reset": "Reset to the starter code",
+        "code_loading": "Loading Python in your browser…",
+        "code_packages": "Loading packages…",
+        "code_running": "Running…",
+        "code_output": "Output",
+        "code_error": "Your code stopped with an error:",
+        "code_passed": "All {total} checks passed.",
+        "code_failed": "{score} of {total} checks passed. Read the messages, change your code and check again.",
+        "code_stopped": "Stopped.",
+        "code_load_failed": "Python could not be loaded from {url}. Check the network connection or ask your teacher.",
+        "code_figure": "Figure produced by your code",
+        "code_status_passed": "Exercise solved: every check passed.",
+        "code_status_progress": "Last check: {score} of {total} passed.",
+        "code_hints": "Hints ({n})",
+        "code_hint": "Hint",
+        "code_solution": "Show the solution",
+        "code_solution_locked": "The solution becomes available after your first check.",
+        "code_download": "Download the exercises as a Jupyter notebook",
+        "code_download_solutions": "Download the notebook with solutions",
+        "pm_code": "Coding exercises: {done} / {total} solved",
+        "ig_code": "**Coding exercises.** {items} — solutions are on the chapter page in teacher mode",
+        "nb_intro": (
+            "Write your code in the cell under each exercise and run it, then run the check cell below it. "
+            "Run the cells in order."
+        ),
+        "nb_summary": "{score} / {total} checks passed",
+        "nb_packages": "Packages needed: {packages} (install them with pip if they are missing).",
     },
     "fr": {
         "role_learner": "Apprenant",
@@ -579,6 +615,48 @@ TEXTS: dict[str, dict[str, str]] = {
         "ig_driving": "**Problème central.** {scenario} {question} — réponse modèle : {answer}",
         "ig_project": "**Projet : {title}.** {brief} Livrable : {deliverable}",
         "ig_rubric": "Grille d'évaluation : {items}",
+        "step_name_code": "Codez",
+        "how_code": "**Codez** — implémentez la méthode en Python et vérifiez-la, directement dans le navigateur",
+        "code_intro": (
+            "Écrivez du Python dans l'éditeur. Il s'exécute dans votre navigateur (la première exécution charge "
+            "Python, ce qui peut prendre une minute) ; votre code n'est conservé que dans cette session. "
+            "Exécuter essaie votre code, Vérifier lance les tests."
+        ),
+        "code_run": "Exécuter",
+        "code_check": "Vérifier",
+        "code_stop": "Arrêter",
+        "code_reset": "Revenir au code de départ",
+        "code_loading": "Chargement de Python dans le navigateur…",
+        "code_packages": "Chargement des bibliothèques…",
+        "code_running": "Exécution…",
+        "code_output": "Sortie",
+        "code_error": "Votre code s'est arrêté sur une erreur :",
+        "code_passed": "Les {total} vérifications sont réussies.",
+        "code_failed": (
+            "{score} vérification(s) réussie(s) sur {total}. Lisez les messages, modifiez votre code et vérifiez "
+            "à nouveau."
+        ),
+        "code_stopped": "Arrêté.",
+        "code_load_failed": (
+            "Python n'a pas pu être chargé depuis {url}. Vérifiez la connexion réseau ou demandez à l'enseignant."
+        ),
+        "code_figure": "Figure produite par votre code",
+        "code_status_passed": "Exercice résolu : toutes les vérifications sont réussies.",
+        "code_status_progress": "Dernière vérification : {score} sur {total} réussie(s).",
+        "code_hints": "Indices ({n})",
+        "code_hint": "Indice",
+        "code_solution": "Afficher la solution",
+        "code_solution_locked": "La solution sera disponible après votre première vérification.",
+        "code_download": "Télécharger les exercices (notebook Jupyter)",
+        "code_download_solutions": "Télécharger le notebook avec les solutions",
+        "pm_code": "Exercices de code : {done} / {total} résolus",
+        "ig_code": "**Exercices de code.** {items} — les solutions sont sur la page du chapitre en mode enseignant",
+        "nb_intro": (
+            "Écrivez votre code dans la cellule sous chaque exercice et exécutez-la, puis exécutez la cellule de "
+            "vérification qui la suit. Exécutez les cellules dans l'ordre."
+        ),
+        "nb_summary": "{score} / {total} vérifications réussies",
+        "nb_packages": "Bibliothèques nécessaires : {packages} (installez-les avec pip si elles manquent).",
     },
 }
 

@@ -11,6 +11,10 @@ description: "Rules for the shared course engine (course-kit), its Copier templa
   library, NumPy and SciPy; Streamlit only in `ui/` and `studio/` (not `studio/launch.py`), Manim only in `video/scene.py`, PyAV only
   inside functions of `video/package.py`, torch/Kokoro only in `narration/kokoro_engine.py`,
   Copier and markitdown only inside `factory/` functions (extra `factory`).
+- Coding exercises (ADR 0010): learner code runs only in the learner's browser (Pyodide in
+  `ui/code_runner/`, a static component without a build step); the server never executes it.
+  `exercises.py` is standard library on import and runs only course content (solutions and
+  starters) when `check`/`run` are called; `validate` parses exercise code, never runs it.
 - `authoring/` is framework-independent: standard-library imports only (`narration.tts` inside
   functions), an explicit course root at every entry point (never `$COURSE_ROOT` or the working
   folder), fresh reads, no subprocesses. Inspection, artifact and validation services are read-only;

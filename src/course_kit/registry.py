@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
-from course_kit.content_schema import DEFAULT_STRATEGY, SCHEMA_VERSION
+from course_kit.content_schema import DEFAULT_PYODIDE_URL, DEFAULT_STRATEGY, SCHEMA_VERSION
 from course_kit.content_schema import strategy as schema_strategy
 
 ROOT_ENV = "COURSE_ROOT"
@@ -66,6 +66,7 @@ class CourseSpec:
     narration_preview: dict = field(default_factory=dict)
     language: str = "en"
     schema_version: int = SCHEMA_VERSION
+    pyodide_url: str = DEFAULT_PYODIDE_URL
 
 
 def _optional_list(value):
@@ -100,6 +101,7 @@ def _read_course(root: str, text: str | None = None) -> CourseSpec:
         narration_preview=data.get("narration_preview", {}),
         language=data.get("language", "en"),
         schema_version=data.get("schema_version", SCHEMA_VERSION),
+        pyodide_url=data.get("pyodide_url", DEFAULT_PYODIDE_URL),
     )
 
 
@@ -163,6 +165,8 @@ class ChapterSpec:
     solution: dict = field(default_factory=dict)
     milestone: dict = field(default_factory=dict)
     mastery: dict = field(default_factory=dict)
+    # Coding exercises (the optional ``code`` step of every strategy); empty when absent.
+    exercises: tuple[dict, ...] = ()
 
     @property
     def transcript_text(self) -> str:
@@ -262,6 +266,7 @@ def _read_part(part_id: str, root: str, course: CourseSpec, texts: dict[Path, st
                 experiments=_optional_list(ch.get("experiments", ())),
                 **{name: ch.get(name, {}) for name in STRATEGY_OBJECTS},
                 practice=_optional_list(ch.get("practice", ())),
+                exercises=_optional_list(ch.get("exercises", ())),
             )
         )
     return PartSpec(

@@ -28,7 +28,11 @@ SRC = Path(course_kit.__file__).resolve().parent
 PUBLIC_NAMES = {
     "content_schema": "SCHEMA_VERSION SUPPORTED_SCHEMA_VERSIONS DEFAULT_STRATEGY STRATEGIES SOURCES_DIR LEVELS KINDS "
     "Field FIELDS fields check_type markdown_table resolve_source Step Strategy STRATEGY_SPECS strategy "
-    "needed_by strategy_table SHAPES DEFAULT_MASTERY_THRESHOLD",
+    "needed_by strategy_table SHAPES DEFAULT_MASTERY_THRESHOLD resolve_exercise_data EXERCISE_DATA_DIR "
+    "EXERCISE_DATA_LIMIT DEFAULT_PYODIDE_URL",
+    "exercises": "RUNNER check_names data_files run check notebook notebook_text CheckResult RunResult ExerciseCheck",
+    "exercises_cli": "cmd_check cmd_notebooks add_parsers",
+    "ui/code_runner/__init__": "code_runner",
     "registry": "ROOT_ENV COURSE_FILE WORDS_PER_SECOND CUE_PAD project_root CourseSpec load_course available_parts "
     "parts_if_in_course NarrationCue ChapterSpec PartSpec load_part cache_clear",
     "validate": "validate_course validate_outline cmd_validate add_parsers Problem course_problems",
@@ -73,7 +77,7 @@ PUBLIC_NAMES = {
     "factory/agent": "FACTORY_DIR DENIED_TOOLS AgentResult Agent CopilotAgent ScriptedAgent ProcessAgent CommandAgent "
     "make_agent AGENTS split_command",
     "factory/pipeline": "STATE_FILE OUTLINE_FILE REPORT_FILE StepFailed State Media Settings Factory default_gate run "
-    "STRATEGY_AUTO strategy_guide duration say",
+    "STRATEGY_AUTO strategy_guide duration say EXERCISE_MODES exercise_guide",
     "factory/ingest": "SourceFile ingest find_brief write_digest",
     "factory/commands": "scaffold slugify guess_title template_source add_parsers",
 }
@@ -139,6 +143,11 @@ DOCUMENTED_COMMANDS = [
     ("new materials my_course --lang fr --title T --parts-hint h --no-open", "cmd_new"),
     ("new materials my_course --strategy worked_examples", "cmd_new"),
     ("new materials my_course --strategy auto", "cmd_new"),
+    ("new materials my_course --exercises never", "cmd_new"),
+    ("build --exercises always", "cmd_build"),
+    ("exercises check", "cmd_check"),
+    ("exercises check --part demo --chapter D01", "cmd_check"),
+    ("exercises notebooks --part demo --out nb --solutions", "cmd_notebooks"),
     ("new m --no-media --no-narration --no-review-frames --model x --agent-timeout 5 --max-fix-rounds 1", "cmd_new"),
     ("revise 'Shorter intro'", "cmd_revise"),
     ("revise --file feedback.md --course c --no-open", "cmd_revise"),
@@ -419,6 +428,11 @@ def test_command_line_and_content_modules_stay_light():
     imports = "import course_kit.cli, course_kit.registry, course_kit.scripts_md, course_kit.validate"
     imports += ", course_kit.narration.tts, course_kit.video.package"
     assert _loaded_after(imports, HEAVY | {"streamlit"}) == []
+
+
+def test_exercise_services_import_only_the_standard_library():
+    loaded = _loaded_after("import course_kit.exercises", HEAVY | {"streamlit", "numpy", "scipy"}, ("course_kit.ui",))
+    assert loaded == []
 
 
 def test_authoring_services_import_only_the_standard_library_and_light_engine_modules():

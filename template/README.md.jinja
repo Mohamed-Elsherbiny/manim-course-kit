@@ -49,6 +49,8 @@ Git (`factory: ...`). Prompts, transcripts and state are in `build/factory/`.
 uv sync --all-groups --no-group narration          # runtime + render + dev
 uv run course-kit check                            # packages, LaTeX, codecs, fonts, narration assets
 uv run course-kit validate                         # content checks (lessons, questions, narration, scenes)
+uv run course-kit exercises check                  # every coding exercise: solution passes, starter fails
+uv run course-kit exercises notebooks              # the exercises as Jupyter notebooks (notebooks/<part>/)
 uv run python scripts/generate_part01_data.py      # example data files + readable narration scripts
 uv run pytest                                      # core, app, content and media checks
 uv run ruff check . ; uv run ruff format --check . # lint

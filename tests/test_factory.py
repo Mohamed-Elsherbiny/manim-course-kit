@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import base64
 import json
 import subprocess
@@ -14,7 +15,7 @@ from course_kit.content_schema import STRATEGIES
 from course_kit.factory import ingest as ing
 from course_kit.factory.agent import ScriptedAgent
 from course_kit.factory.pipeline import Factory, Settings, StepFailed
-from course_kit.registry import cache_clear
+from course_kit.registry import cache_clear, load_part
 from course_kit.validate import validate_course, validate_outline
 
 PNG = bytes.fromhex(
@@ -556,6 +557,47 @@ def test_strategies_reach_the_prompts_and_every_step_reports_its_time(tmp_path):
     assert (
         pinned.part_strategy({"id": "part02"}) == "poe" and pinned.part_strategy({"strategy": "mastery"}) == "mastery"
     )
+
+
+def test_exercise_setting_reaches_the_chapter_prompt_and_is_kept(tmp_path):
+    from course_kit.factory.commands import _settings
+    from course_kit.factory.pipeline import State
+
+    def script(step_id: str, prompt: str, course: Path) -> str:
+        if step_id == "outline":
+            (course / "docs").mkdir(exist_ok=True)
+            (course / "docs" / "course_outline.json").write_text(json.dumps(OUTLINE), encoding="utf-8")
+        return f"did {step_id}"
+
+    prompts = {}
+    for mode in ("auto", "never"):
+        course = _course(tmp_path / mode)
+        Factory(course, ScriptedAgent(script), Settings(media=False, exercises=mode), gate=lambda _: [],
+                log=lambda _: None).build(limit=1)  # fmt: skip
+        prompts[mode] = (course / "build" / "factory" / "prompts" / "chapter_part01_S01.md").read_text(encoding="utf-8")
+    assert "`build-exercise`" in prompts["auto"] and "$exercise_guide" not in prompts["auto"]
+    assert "leave them out of purely conceptual chapters" in prompts["auto"]
+    assert "Do not add coding `exercises` to this chapter." in prompts["never"]
+    assert "build-exercise" not in prompts["never"]
+    course = tmp_path / "auto" / "course"
+    assert _settings(argparse.Namespace(exercises="always"), State(course)).exercises == "always"
+    assert _settings(argparse.Namespace(), State(course)).exercises == "always"  # kept for the next build
+
+
+def test_scaffolded_example_exercise_is_sound(tmp_path, monkeypatch):
+    from course_kit.exercises import check
+    from course_kit.factory.commands import scaffold
+
+    course = tmp_path / "course"
+    scaffold(course, "Heater Models", "en", log=lambda _: None)
+    monkeypatch.setenv("COURSE_ROOT", str(course))
+    cache_clear()
+    try:
+        (chapter,) = load_part("part01").chapters
+        results = check(course, chapter)
+    finally:
+        cache_clear()
+    assert results and all(r.ok for r in results), [p for r in results for p in r.problems()]
 
 
 def test_progress_lines_carry_the_time_and_durations_read_well(capsys):

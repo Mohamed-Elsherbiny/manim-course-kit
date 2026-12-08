@@ -41,6 +41,20 @@
       "objective": "Relate the gain and the time constant of a first-order model to its step response.",
       "activity_id": "A01",
       "target_duration_s": 40,
+      "exercises": [
+        {
+          "id": "fit",
+          "title": "Estimate K and tau from a step record",
+          "prompt": "Implement `estimate_gain(t, y, step)` and `estimate_tau(t, y, gain, step)` for a first-order step response: $K$ is the final output change divided by the step, $\\tau$ the time at which the output first reaches 63.2 % of that change. Run your code on the noisy record, then check it.",
+          "starter": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef estimate_gain(t, y, step=1.0):\n    \"\"\"Steady-state gain K: the final output change divided by the input step.\"\"\"\n    # TODO: average the last samples of y and divide by the step size\n    return 0.0\n\n\ndef estimate_tau(t, y, gain, step=1.0):\n    \"\"\"Time constant tau: the first time y reaches 63.2 % of its final change.\"\"\"\n    # TODO: find the first index where y >= 0.632 * gain * step\n    return 0.0\n\n\nt = np.linspace(0, 10, 201)\ny = 2.0 * (1 - np.exp(-t / 1.5)) + np.random.default_rng(101).normal(0, 0.02, t.size)\nK = estimate_gain(t, y)\nprint(f\"K = {K:.3f}, tau = {estimate_tau(t, y, K):.3f} s\")\nplt.plot(t, y, \".\", label=\"measured y\")\nplt.xlabel(\"t [s]\")\nplt.legend()\nplt.show()\n",
+          "solution": "import numpy as np\nimport matplotlib.pyplot as plt\n\n\ndef estimate_gain(t, y, step=1.0):\n    \"\"\"Steady-state gain K: the final output change divided by the input step.\"\"\"\n    return float(np.mean(y[-20:])) / step\n\n\ndef estimate_tau(t, y, gain, step=1.0):\n    \"\"\"Time constant tau: the first time y reaches 63.2 % of its final change.\"\"\"\n    index = int(np.argmax(y >= 0.632 * gain * step))\n    return float(t[index])\n\n\nt = np.linspace(0, 10, 201)\ny = 2.0 * (1 - np.exp(-t / 1.5)) + np.random.default_rng(101).normal(0, 0.02, t.size)\nK = estimate_gain(t, y)\nprint(f\"K = {K:.3f}, tau = {estimate_tau(t, y, K):.3f} s\")\nplt.plot(t, y, \".\", label=\"measured y\")\nplt.xlabel(\"t [s]\")\nplt.legend()\nplt.show()\n",
+          "tests": "import numpy as np\n\nT = np.linspace(0, 10, 201)\nCLEAN = 2.0 * (1 - np.exp(-T / 1.5))\n\n\ndef test_gain():\n    K = estimate_gain(T, CLEAN)\n    assert abs(K - 2.0) < 0.02, f\"For y = 2 (1 - exp(-t / 1.5)) the gain is 2 (got {K:.3f}): average the last samples.\"\n\n\ndef test_gain_with_a_larger_step():\n    K = estimate_gain(T, 3 * CLEAN, step=3.0)\n    assert abs(K - 2.0) < 0.02, f\"Divide the final change by the step size (got {K:.3f} for a step of 3).\"\n\n\ndef test_tau():\n    tau = estimate_tau(T, CLEAN, 2.0)\n    assert abs(tau - 1.5) < 0.06, f\"tau is where y first reaches 63.2 % of its change, about 1.5 s here (got {tau:.3f}).\"\n",
+          "hints": [
+            "The output settles at K times the step: average the last samples rather than taking one.",
+            "`np.argmax(y >= level)` is the index of the first sample at or above `level`."
+          ]
+        }
+      ],
 {%- if strategy in ['pwer', 'poe', 'inquiry', 'mastery'] %}
       "prediction": {
         "question": "If the time constant doubles, what happens to the response?",

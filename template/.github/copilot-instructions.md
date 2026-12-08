@@ -13,7 +13,7 @@ which every chapter follows *Predict → Watch → Explore → Reflect*. Subject
 - **Kokoro-82M** offline narration through `course-kit narrate`; no cloud TTS, no paid services.
 - **pytest** and **ruff** for checks; Streamlit `AppTest` for app tests.
 - The `course-kit` command runs every authoring step: `check`, `scripts`, `narrate`, `render`,
-  `package`, `probe`, `frames`; the factory commands `new`, `revise`, `build` and `progress` drive
+  `package`, `probe`, `frames`, `exercises`; the factory commands `new`, `revise`, `build` and `progress` drive
   Copilot through the skills below.
 
 ## Architecture
@@ -41,6 +41,10 @@ which every chapter follows *Predict → Watch → Explore → Reflect*. Subject
 - A part's `strategy` (`pwer` by default, or `poe`, `inquiry`, `worked_examples`, `problem_based`,
   `project_based`, `mastery`) decides the steps of its chapter pages and the fields each chapter
   needs; see `docs/pedagogical_strategies.md`. `course-kit validate` reports missing fields.
+- Optional chapter `exercises` (any strategy) add a *Code it* step: learners write Python that runs
+  in their browser (Pyodide) and is checked by hidden tests; see the skill `build-exercise`.
+  `uv run course-kit exercises check` (and `tests/test_exercises.py`) runs every solution and
+  starter; exercise code uses only the standard library, NumPy, SciPy, Matplotlib or pandas.
 - Optional chapter metadata, checked by `course-kit validate` when present: `sources` (files under
   `sources/` the chapter uses, for example `sources/md/notes.md.md`), `prerequisites` (ids of
   earlier chapters) and `experiments` (the course's own experiment keys, as recorded by the scenes).
