@@ -40,3 +40,22 @@ Database(st.secrets["classroom"]["database_url"]).migrate()
 ```
 
 This applies versioned DDL in a single transaction and can be repeated. For rollback after a committed upgrade restore the backup to a separate database, verify its version with the previous kit, then point the app to the restored database. The kit tables use the kit_ prefix. Existing course-specific submission tables need a separate data migration.
+
+## Submitting work
+
+With classroom hooks installed and migrations applied, authenticated learners can select Submit in the editor. It captures the current text independently of Run and Check. Confirm saves exactly the previewed text. A new preview creates another attempt. Repeating the same confirmation cannot insert a duplicate. My submissions lists saved attempts and the question version.
+
+For written responses, add content/submissions.json with a chapter map. Example:
+
+```json
+{
+  "chapters": {
+    "S01": {
+      "prompt": "Explain how measurement noise affects the gain.",
+      "criteria": ["Describe the change in gain", "Connect it to the updated estimate"]
+    }
+  }
+}
+```
+
+Preview the response again after editing to replace an earlier preview. Only confirmed work persists across sessions.

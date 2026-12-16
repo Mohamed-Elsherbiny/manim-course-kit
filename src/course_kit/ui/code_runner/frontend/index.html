@@ -46,6 +46,7 @@
     <button id="run" type="button"></button>
     <button id="check" type="button" class="primary"></button>
     <button id="stop" type="button" hidden></button>
+    <button id="snapshot" type="button" hidden></button>
     <button id="reset" type="button"></button>
     <span id="status" role="status" aria-live="polite"></span>
   </div>
@@ -351,6 +352,8 @@
     args = event.data.args;
     applyTheme(event.data.theme);
     ["run", "check", "stop", "reset"].forEach(function (id) { $(id).textContent = label(id); });
+    $("snapshot").hidden = !args.labels.snapshot;
+    $("snapshot").textContent = args.labels.snapshot || "";
     $("run").title = "Ctrl/⌘ + Enter";
     $("check").title = "Shift + Enter";
     if (first) {
@@ -370,6 +373,7 @@
   $("run").addEventListener("click", function () { start("run"); });
   $("check").addEventListener("click", function () { start("check"); });
   $("stop").addEventListener("click", stop);
+  $("snapshot").addEventListener("click", function () { report("submit", null); });
   $("reset").addEventListener("click", reset);
   send("streamlit:componentReady", { apiVersion: 1 });
 })();

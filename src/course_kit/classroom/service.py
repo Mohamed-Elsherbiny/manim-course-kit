@@ -4,6 +4,7 @@ import sqlite3
 from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 MIGRATIONS = (
@@ -120,3 +121,30 @@ class Classroom:
                 "WHERE course=? ORDER BY created DESC,work_id",
                 (self.course,),
             ).fetchall()
+
+    def submit(self, viewer: Identity, work_id: str, item: str, version: str, answer: str) -> bool:
+        """Insert once. Repeat confirmations must match the complete original snapshot."""
+        if viewer is None:
+            raise PermissionError("Sign in to submit.")
+        if not all(isinstance(value, str) and value.strip() for value in (work_id, item, version, answer)):
+            raise ValueError("A submission needs an ID, question, version and answer.")
+        key = (self.course, viewer.issuer, viewer.subject, work_id)
+        snapshot = (item, version, answer)
+        db = self.database
+        with db.transaction() as conn:
+            result = db.execute(
+                conn,
+                "INSERT INTO kit_work(course,issuer,subject,work_id,item,version,answer,created) "
+                "VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(course,issuer,subject,work_id) DO NOTHING",
+                (*key, *snapshot, datetime.now(UTC).isoformat()),
+            )
+            if result.rowcount:
+                return True
+            saved = db.execute(
+                conn,
+                "SELECT item,version,answer FROM kit_work WHERE course=? AND issuer=? AND subject=? AND work_id=?",
+                key,
+            ).fetchone()
+            if saved != snapshot:
+                raise ValueError("Conflicting submission ID")
+            return False

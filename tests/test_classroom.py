@@ -75,3 +75,84 @@ def test_unconfigured_course(monkeypatch):
 
     monkeypatch.setattr(ui.st, "secrets", {})
     assert ui.classroom_hooks(None) == AppHooks()
+
+
+def test_retry_and_concurrent_confirmation(database):
+    from concurrent.futures import ThreadPoolExecutor
+
+    database.migrate()
+    student = Identity("issuer", "student")
+    room = Classroom(database, "demo")
+    args = ("same-id", "item", "v1", "after check\n")
+    with ThreadPoolExecutor(4) as executor:
+        assert sum(executor.map(lambda _: room.submit(student, *args), range(4))) == 1
+    assert Classroom(database, "demo").mine(student)[0][3] == args[-1]
+    with pytest.raises(ValueError):
+        room.submit(student, *args[:-1], "changed")
+    with pytest.raises(PermissionError):
+        room.submit(None, *args)
+    assert room.submit(student, "second", *args[1:])
+    assert len(room.mine(student)) == 2
+
+
+def test_snapshot_survives_failed_save(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    from course_kit.classroom import ui
+
+    session = {}
+    monkeypatch.setattr(ui.st, "session_state", session)
+    for name in ("code", "caption", "success"):
+        monkeypatch.setattr(ui.st, name, lambda *a, **kw: None)
+    monkeypatch.setattr(ui.st, "button", lambda *a, **kw: True)
+    event = {"action": "submit", "event": "event", "code": "current editor text\n"}
+    monkeypatch.setattr(ui, "code_runner", lambda **kw: event)
+    room = Classroom(Database(tmp_path / "work.db"), "demo")
+    learner = Identity("issuer", "student")
+    controls = ui.SubmissionControls(room, learner)
+    args = (None, SimpleNamespace(part_id="part", id="S01"), {"id": "task"})
+    controls.editor(*args, labels={})
+    import sqlite3
+
+    with pytest.raises(sqlite3.OperationalError):
+        controls.exercise(*args)
+    room.database.migrate()
+    controls.exercise(*args)
+    controls.editor(*args, labels={})
+    controls.exercise(*args)
+    assert [row[3] for row in room.mine(learner)] == [event["code"]]
+
+
+def test_reflection_preview_and_reload(course_root, monkeypatch):
+    import json
+
+    import streamlit as st
+    from streamlit.testing.v1 import AppTest
+
+    monkeypatch.setattr(st, "user", st.user)
+    path = course_root / "work.sqlite"
+    Database(path).migrate()
+    questions = {"chapters": {"D01": {"prompt": "Interpret the result", "criteria": ["Use units"]}}}
+    (course_root / "content/submissions.json").write_text(json.dumps(questions), encoding="utf-8")
+    script = f"""
+from types import SimpleNamespace
+from course_kit.classroom import ui
+from course_kit.classroom.service import Database, Classroom, Identity
+from course_kit.registry import load_course
+course = load_course()
+room = Classroom(Database({str(path)!r}),course.course_id)
+student = Identity("issuer","student")
+ui.st.user = SimpleNamespace(to_dict=lambda:dict(iss="issuer",sub="student",is_logged_in=True))
+if not ui.account_page(room, course):
+    ui.SubmissionControls(room,student).reflection(SimpleNamespace(part_id="demo"),SimpleNamespace(id="D01"))
+"""
+    app = AppTest.from_string(script).run()
+    app.text_area[0].set_value("2 m")
+    app.button[0].click().run()
+    assert app.code[0].value == "2 m"
+    app.text_area[0].set_value("3 m")
+    app.button[1].click().run()
+    assert not app.exception
+    again = AppTest.from_string(script).run()
+    again.sidebar.checkbox[0].check().run()
+    assert [c.value for c in again.code] == ["2 m"]
