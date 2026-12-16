@@ -1,5 +1,7 @@
 """Course-scoped authorization and transactional storage for learner work."""
 
+import csv
+import io
 import sqlite3
 from collections.abc import Mapping
 from contextlib import contextmanager
@@ -13,6 +15,17 @@ MIGRATIONS = (
         work_id TEXT NOT NULL, item TEXT NOT NULL, version TEXT NOT NULL,
         answer TEXT NOT NULL, created TEXT NOT NULL,
         PRIMARY KEY (course, issuer, subject, work_id)
+    )""",
+    """CREATE TABLE kit_feedback (
+        course TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
+        work_id TEXT NOT NULL, reviewer_issuer TEXT NOT NULL, reviewer_subject TEXT NOT NULL,
+        grade TEXT NOT NULL, comment TEXT NOT NULL, created TEXT NOT NULL,
+        FOREIGN KEY(course,issuer,subject,work_id) REFERENCES kit_work(course,issuer,subject,work_id)
+    )""",
+    """CREATE TABLE kit_progress (
+        course TEXT NOT NULL, issuer TEXT NOT NULL, subject TEXT NOT NULL,
+        chapter TEXT NOT NULL, done INTEGER NOT NULL,
+        PRIMARY KEY(course,issuer,subject,chapter)
     )""",
 )
 
@@ -84,6 +97,8 @@ class Database:
                     conn.execute(f"INSERT INTO kit_versions VALUES ({version})")
             if self.postgres:
                 conn.execute("ALTER TABLE kit_work ENABLE ROW LEVEL SECURITY")
+                conn.execute("ALTER TABLE kit_feedback ENABLE ROW LEVEL SECURITY")
+                conn.execute("ALTER TABLE kit_progress ENABLE ROW LEVEL SECURITY")
 
     def execute(self, conn, sql, params):
         return conn.execute(sql.replace("?", "%s") if self.postgres else sql, params)
@@ -94,6 +109,10 @@ class Classroom:
     database: Database
     course: str
     reviewers: frozenset[Identity] = frozenset()
+
+    cohorts: Mapping[Identity, str] = field(default_factory=dict)
+    deadlines: Mapping[str, datetime] = field(default_factory=dict)
+    rubrics: Mapping[str, list[str]] = field(default_factory=dict)
 
     def role(self, viewer: Identity | None) -> str:
         if viewer is None:
@@ -132,6 +151,16 @@ class Classroom:
         snapshot = (item, version, answer)
         db = self.database
         with db.transaction() as conn:
+            deadline = self.deadlines.get(item)
+            if deadline and datetime.now(UTC) > deadline:
+                previous = db.execute(
+                    conn,
+                    "SELECT item,version,answer FROM kit_work WHERE course=? AND issuer=? AND subject=? AND work_id=?",
+                    key,
+                ).fetchone()
+                if previous == snapshot:
+                    return False
+                raise TimeoutError("The submission deadline has passed.")
             result = db.execute(
                 conn,
                 "INSERT INTO kit_work(course,issuer,subject,work_id,item,version,answer,created) "
@@ -148,3 +177,81 @@ class Classroom:
             if saved != snapshot:
                 raise ValueError("Conflicting submission ID")
             return False
+
+    def add_feedback(self, viewer, owner, work_id, grade, comment):
+        if self.role(viewer) != "instructor":
+            raise PermissionError("Instructor access required.")
+        if not comment.strip():
+            raise ValueError("Please enter feedback.")
+        key = (self.course, owner.issuer, owner.subject, work_id)
+        db = self.database
+        with db.transaction() as conn:
+            row = db.execute(
+                conn, "SELECT item FROM kit_work WHERE course=? AND issuer=? AND subject=? AND work_id=?", key
+            ).fetchone()
+            if not row:
+                raise ValueError("Unknown submission.")
+            rubric = self.rubrics.get(row[0])
+            if rubric and grade not in rubric:
+                raise ValueError("Choose a grade from the rubric.")
+            db.execute(
+                conn,
+                "INSERT INTO kit_feedback VALUES (?,?,?,?,?,?,?,?,?)",
+                (*key, viewer.issuer, viewer.subject, grade, comment, datetime.now(UTC).isoformat()),
+            )
+
+    def feedback(self, viewer, *, all_students=False):
+        if viewer is None or (all_students and self.role(viewer) != "instructor"):
+            raise PermissionError("Access denied.")
+        query = "SELECT issuer,subject,work_id,grade,comment,created FROM kit_feedback WHERE course=?"
+        params = [self.course]
+        if not all_students:
+            query += " AND issuer=? AND subject=?"
+            params.extend([viewer.issuer, viewer.subject])
+        history = {}
+        with self.database.transaction() as conn:
+            for issuer, subject, work, grade, comment, created in self.database.execute(
+                conn, query + " ORDER BY created", params
+            ):
+                history.setdefault((Identity(issuer, subject), work), []).append((grade, comment, created))
+        return history
+
+    def gradebook(self, viewer):
+        history = self.feedback(viewer, all_students=True)
+        output = io.StringIO(newline="")
+        writer = csv.writer(output, quoting=csv.QUOTE_ALL)
+        writer.writerow(["issuer", "student", "cohort", "submission", "item", "version", "time", "grade", "feedback"])
+        for issuer, subject, work, item, version, _, created in self.review(viewer):
+            student = Identity(issuer, subject)
+            notes = history.get((student, work))
+            grade, comment = notes[-1][:2] if notes else ("", "")
+            fields = [issuer, subject, self.cohorts.get(student, ""), work, item, version, created, grade, comment]
+            writer.writerow(
+                [
+                    "'" + v if v.lstrip().startswith(("=", "+", "-", "@")) or v.startswith(("\t", "\r", "\n")) else v
+                    for v in fields
+                ]
+            )
+        return output.getvalue()
+
+    def progress(self, viewer):
+        if viewer is None:
+            raise PermissionError("Sign in to load progress.")
+        with self.database.transaction() as conn:
+            rows = self.database.execute(
+                conn,
+                "SELECT chapter,done FROM kit_progress WHERE course=? AND issuer=? AND subject=?",
+                (self.course, viewer.issuer, viewer.subject),
+            )
+            return {key: bool(done) for key, done in rows}
+
+    def save_progress(self, viewer, chapter, done):
+        if viewer is None:
+            raise PermissionError("Sign in to save progress.")
+        with self.database.transaction() as conn:
+            self.database.execute(
+                conn,
+                "INSERT INTO kit_progress VALUES(?,?,?,?,?) "
+                "ON CONFLICT(course,issuer,subject,chapter) DO UPDATE SET done=excluded.done",
+                (self.course, viewer.issuer, viewer.subject, chapter, int(done)),
+            )

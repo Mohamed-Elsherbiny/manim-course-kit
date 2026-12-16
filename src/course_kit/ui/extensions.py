@@ -17,6 +17,7 @@ class AppHooks:
     after_chapter runs after the steps of an accessible chapter, before completion controls.
     """
 
+    progress: Callable[[CourseSpec], None] | None = None
     account_page: Callable[[CourseSpec], bool] | None = None
     editor: Callable[..., dict | None] | None = None
     after_exercise: Callable[[CourseSpec, ChapterSpec, dict], None] | None = None

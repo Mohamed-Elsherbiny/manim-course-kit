@@ -733,6 +733,8 @@ def _render_app(hooks: AppHooks) -> None:
     course = load_course()
     st.set_page_config(page_title=course.page_title, page_icon=course.page_icon, layout="wide")
     state.keep_widget_state()
+    if hooks.progress:
+        hooks.progress(course)
     part, page = sidebar()
     if hooks.account_page and hooks.account_page(course):
         return

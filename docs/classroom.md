@@ -59,3 +59,25 @@ For written responses, add content/submissions.json with a chapter map. Example:
 ```
 
 Preview the response again after editing to replace an earlier preview. Only confirmed work persists across sessions.
+
+## Review and progress
+
+Run migrate() after upgrading. The instructor review page filters by student, cohort, question and pending feedback. Saving feedback appends a revision. The learner sees the full history. The course-wide CSV includes the latest grade and comment per attempt. Grades are free text unless an item has a rubric. Configure these optional policies under the same course ID used for reviewers.
+
+```toml
+[classroom.courses.example_course_id]
+save_progress = true
+
+[[classroom.courses.example_course_id.students]]
+issuer = "https://accounts.google.com"
+subject = "replace-with-learner-subject"
+cohort = "2026"
+
+[classroom.courses.example_course_id.rubrics]
+"part01/S01/reflection" = ["Revise", "Meets criteria", "Exceeds criteria"]
+
+[classroom.courses.example_course_id.deadlines]
+"part01/S01/code/fit" = "2027-03-01T17:00:00+01:00"
+```
+
+Deadlines use the server clock at confirmation and require an explicit time zone. Previously saved confirmations remain safe to retry. Course progress stores chapter completion checkboxes for signed-in accounts. Anonymous courses and classrooms with save_progress disabled use session state.

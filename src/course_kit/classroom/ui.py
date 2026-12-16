@@ -3,12 +3,14 @@
 import hashlib
 import json
 from collections import Counter
+from datetime import datetime
 from uuid import uuid4
 
 import streamlit as st
 
 from course_kit.ui.code_runner import code_runner
 
+from .review import instructor_page
 from .service import Classroom, Identity, identity
 
 
@@ -21,17 +23,23 @@ def account_page(room: Classroom, course) -> bool:
     else:
         st.sidebar.caption(f"Signed in as {room.role(viewer)}")
         st.sidebar.button("Sign out", on_click=st.logout)
+        if room.role(viewer) == "instructor" and st.sidebar.checkbox("Instructor review"):
+            instructor_page(room, viewer)
+            return True
         if st.sidebar.checkbox("My submissions", key=f"mine_{course.course_id}"):
             st.title("My submissions")
             rows = room.mine(viewer)
+            history = room.feedback(viewer)
             attempts = Counter(row[1] for row in rows)
             if not rows:
                 st.info("No submissions yet.")
-            for _, item, version, answer, created in rows:
+            for work, item, version, answer, created in rows:
                 st.subheader(f"{item} · Attempt {attempts[item]}")
                 attempts[item] -= 1
                 st.caption(f"{created} · Version {version[:10]}")
                 st.code(answer, language=None)
+                for grade, comment, date in history.get((viewer, work), []):
+                    st.text(f"{date} · {grade}\n{comment}")
             return True
     return False
 
@@ -57,7 +65,19 @@ def classroom_hooks(course):
     if not config or "auth" not in st.secrets:
         return AppHooks()
     db = Database(config["database_url"])
-    room = Classroom(db, course.course_id, reviewers(config.get("reviewers", {}), course.course_id))
+    policy = config.get("courses", {}).get(course.course_id, {})
+    cohorts = {Identity(row["issuer"], row["subject"]): row["cohort"] for row in policy.get("students", [])}
+    deadlines = {item: datetime.fromisoformat(value) for item, value in policy.get("deadlines", {}).items()}
+    if any(deadline.tzinfo is None for deadline in deadlines.values()):
+        raise ValueError("Classroom deadlines require a time zone.")
+    room = Classroom(
+        db,
+        course.course_id,
+        reviewers(config.get("reviewers", {}), course.course_id),
+        cohorts,
+        deadlines,
+        policy.get("rubrics", {}),
+    )
     viewer = identity(st.user.to_dict())
     account = partial(account_page, room)
     if viewer is None:
@@ -68,6 +88,7 @@ def classroom_hooks(course):
         editor=controls.editor,
         after_exercise=controls.exercise,
         after_chapter=controls.reflection,
+        progress=controls.progress if policy.get("save_progress", False) else None,
     )
 
 
@@ -75,6 +96,23 @@ class SubmissionControls:
     def __init__(self, room, viewer):
         self.room = room
         self.viewer = viewer
+
+    def progress(self, course):
+        from course_kit.registry import load_part
+        from course_kit.ui import state
+
+        cache = self.key("completion")
+        if cache not in st.session_state:
+            st.session_state[cache] = self.room.progress(self.viewer)
+        saved = st.session_state[cache]
+        for part in course.parts:
+            for chapter in load_part(part).chapters:
+                key = chapter.completion_key
+                state.init(key, saved.get(key, False))
+                done = st.session_state[key]
+                if done != saved.get(key, False):
+                    self.room.save_progress(self.viewer, key, done)
+                    saved[key] = done
 
     def key(self, item):
         return f"work:{self.room.course}:{self.viewer.issuer}:{self.viewer.subject}:{item}"
@@ -96,7 +134,11 @@ class SubmissionControls:
         st.caption("Review the exact answer that will be saved.")
         st.code(answer, language=None)
         if st.button("Confirm submission", key=f"confirm_{work_id}"):
-            self.room.submit(self.viewer, work_id, item, version, answer)
+            try:
+                self.room.submit(self.viewer, work_id, item, version, answer)
+            except TimeoutError as error:
+                st.warning(str(error))
+                return
             del st.session_state[key]
             st.success("Submission saved.")
         elif st.button("Cancel", key=f"cancel_{work_id}"):

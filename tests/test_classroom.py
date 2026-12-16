@@ -66,7 +66,7 @@ def test_failed_upgrade_rolls_back(database, monkeypatch):
         database.migrate()
     with database.transaction() as conn:
         conn.execute("CREATE TABLE probe (id INTEGER)")
-        assert conn.execute("SELECT COUNT(*) FROM kit_versions").fetchone()[0] == 1
+        assert conn.execute("SELECT COUNT(*) FROM kit_versions").fetchone()[0] == len(service.MIGRATIONS) - 2
 
 
 def test_unconfigured_course(monkeypatch):
@@ -156,3 +156,78 @@ if not ui.account_page(room, course):
     again = AppTest.from_string(script).run()
     again.sidebar.checkbox[0].check().run()
     assert [c.value for c in again.code] == ["2 m"]
+
+
+def test_review_and_progress(database):
+    import csv
+    import io
+    from datetime import UTC, datetime
+
+    database.migrate()
+    teacher = Identity("issuer", "teacher")
+    alice = Identity("issuer", "alice")
+    bob = Identity("issuer", "bob")
+    room = Classroom(database, "a", frozenset({teacher}), {alice: "2026"}, rubrics={"q": ["pass", "revise"]})
+    room.submit(alice, "work", "q", "version", "response")
+    with pytest.raises(PermissionError):
+        room.add_feedback(bob, alice, "work", "pass", "no")
+    with pytest.raises(PermissionError):
+        room.gradebook(bob)
+    with pytest.raises(ValueError):
+        room.add_feedback(teacher, alice, "work", "invalid", "no")
+    room.add_feedback(teacher, alice, "work", "revise", "first")
+    room.add_feedback(teacher, alice, "work", "pass", "=formula")
+    assert len(room.feedback(alice)[alice, "work"]) == 2
+    assert not room.feedback(bob)
+    assert not Classroom(database, "b").feedback(alice)
+    result = list(csv.reader(io.StringIO(room.gradebook(teacher))))
+    assert result[1][-2:] == ["pass", "'=formula"] and result[1][2] == "2026"
+    room.save_progress(alice, "c", True)
+    assert Classroom(database, "a").progress(alice) == {"c": True}
+    assert not room.progress(bob)
+    room.save_progress(alice, "c", False)
+    assert not room.progress(alice)["c"]
+    late = Classroom(database, "a", deadlines={"q": datetime(2020, 1, 1, tzinfo=UTC)})
+    with pytest.raises(TimeoutError):
+        late.submit(alice, "late", "q", "version", "response")
+    assert not late.submit(alice, "work", "q", "version", "response")
+
+
+def test_review_and_progress_ui(course_root):
+    from streamlit.testing.v1 import AppTest
+
+    path = course_root / "room.sqlite"
+    database = Database(path)
+    database.migrate()
+    student = Identity("test", "student")
+    room = Classroom(database, "demo")
+    room.submit(student, "id", "task", "v1", "text")
+    app = AppTest.from_string(f"""
+from course_kit.classroom.review import instructor_page
+from course_kit.classroom.service import Classroom, Database, Identity
+teacher=Identity("test","teacher")
+room=Classroom(Database({str(path)!r}),"demo",frozenset({{teacher}}))
+instructor_page(room,teacher)
+""").run()
+    assert not app.exception
+    app.text_area[0].set_value("Check units")
+    app.button[0].click().run()
+    assert not app.exception
+    assert room.feedback(student)[student, "id"][0][1] == "Check units"
+    assert not app.text_area
+    script = f"""
+from course_kit.classroom.service import Classroom, Database, Identity
+from course_kit.classroom.ui import SubmissionControls
+from course_kit.ui.app import run
+from course_kit.ui.extensions import AppHooks
+controls=SubmissionControls(Classroom(Database({str(path)!r}),"demo"),Identity("test","student"))
+run(lambda activity: None,hooks=AppHooks(progress=controls.progress))
+"""
+    app = AppTest.from_string(script).run()
+    app.sidebar.radio(key="nav_page_demo").set_value("D01").run()
+    assert not app.exception
+    app.checkbox[0].check().run()
+    assert any(room.progress(student).values())
+    fresh = AppTest.from_string(script).run()
+    fresh.sidebar.radio(key="nav_page_demo").set_value("D01").run()
+    assert fresh.checkbox[0].value
