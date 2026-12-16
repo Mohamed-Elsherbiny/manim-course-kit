@@ -616,6 +616,7 @@ folder is shared per machine (see Installation).
   `curve`, `step_curve`, `markers`, `legend`; the dark palette `BG FG MUTED PANEL` and Okabe-Ito
   accents `SKY_BLUE ORANGE BLUISH_GREEN REDDISH_PURPLE YELLOW VERMILLION BLUE`; `CAPTION_SAFE_Y`.
 - `course_kit.ui.app.run(render_lab)`: the whole app; `render_lab(activity_id)` draws one activity.
+  Optional `hooks=AppHooks(...)` adds [account and assessment callbacks](docs/ui-hooks.md).
 - `course_kit.ui.state`: `init` (create widget keys before the widget, no `value=`), `register`,
   `clear_prefix`, `keep_widget_state`, `teacher_mode`.
 - `course_kit.ui.i18n`: `t(key, **values)` and the `en`/`fr` tables of every app-shell text.
