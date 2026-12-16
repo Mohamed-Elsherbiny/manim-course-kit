@@ -1,0 +1,42 @@
+# Optional classroom setup
+
+Use the classroom extra of the kit on this branch. Leave the existing run(render_lab) call in anonymous courses. To enable account controls in a course entry point, import your existing activity renderer and call
+
+```python
+from course_kit.classroom.ui import classroom_hooks
+from course_kit.registry import load_course
+from course_kit.ui.app import run
+
+run(render_lab, hooks=classroom_hooks(load_course()))
+```
+
+Set the following in local .streamlit/secrets.toml or the hosting provider's secret settings. Replace all examples. Register the exact callback URI in Google Cloud. Use HTTPS on a deployed host. See [Streamlit authentication](https://docs.streamlit.io/develop/api-reference/user/st.login).
+
+```toml
+[auth]
+redirect_uri = "http://localhost:8501/oauth2callback"
+cookie_secret = "replace-with-a-random-secret"
+client_id = "replace-with-client-id"
+client_secret = "replace-with-client-secret"
+server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+
+[classroom]
+database_url = "/absolute/private/path/classroom.sqlite"
+
+[[classroom.reviewers.example_course_id]]
+issuer = "https://accounts.google.com"
+subject = "replace-with-reviewer-subject"
+```
+
+Replace example_course_id with the course_id from content/course.json. Use paired issuer and subject claims for each reviewer. The teacher display mode has no authority over the database. Missing auth or classroom settings leave the default app available.
+
+For hosted storage set database_url to the PostgreSQL connection URI in secret settings. Use a dedicated schema and a trusted server role. The app expects the table owner to access the tables when PostgreSQL row-level security is enabled. Keep the database outside the course checkout. Before using a new schema, back up existing data and run this from the configured course environment with the deployment's database settings.
+
+```python
+import streamlit as st
+from course_kit.classroom.service import Database
+
+Database(st.secrets["classroom"]["database_url"]).migrate()
+```
+
+This applies versioned DDL in a single transaction and can be repeated. For rollback after a committed upgrade restore the backup to a separate database, verify its version with the previous kit, then point the app to the restored database. The kit tables use the kit_ prefix. Existing course-specific submission tables need a separate data migration.

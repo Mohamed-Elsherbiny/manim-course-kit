@@ -30,6 +30,7 @@ Issues = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues"
 Changelog = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+classroom = ["streamlit[auth]>=1.45", "psycopg[binary]>=3.2"]
 # Manim Community Edition (bundles PyAV, used for packaging). Needs LaTeX for MathTex.
 render = [
     "manim>=0.19",
@@ -51,6 +52,8 @@ course-kit = "course_kit.cli:main"
 
 [dependency-groups]
 dev = [
+    "pgserver>=0.1.4; sys_platform == 'linux'",
+    "psycopg[binary]>=3.2",
     "pytest>=8",
     "ruff>=0.6",
     "manim-course-kit[factory]",
