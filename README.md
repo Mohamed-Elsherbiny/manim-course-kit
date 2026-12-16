@@ -574,7 +574,7 @@ are left out of the tool list.
 
 ## Command line
 
-See [Streamlit Community Cloud preparation](docs/streamlit-cloud.md) for `course-kit deploy init`, `prepare` and `check`.
+Run `course-kit deploy guide` from the generated course to [prepare a Streamlit deployment](docs/streamlit-cloud.md). Guest lessons need no Google login or database. Add `--classroom https://my-course.streamlit.app` for a sign-in configuration example.
 See [Canva PNG import](docs/canva.md) for offline assets and selective rendering.
 
 Run from the course root:

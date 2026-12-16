@@ -4,9 +4,11 @@
 
 ## Resume here
 
-**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). Obtain the staging URL and test sessions for two learners and a reviewer. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Then begin 05.1 with the storyboard schema and compatibility tests. No production migration or release has taken place.
+**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Then begin 05.1 with the storyboard schema and compatibility tests. No production migration or release has taken place.
 
 ## History
+
+- 2026-12-17 · 04.7 [guided deployment](streamlit-cloud.md). Added `course-kit deploy guide` for guest courses and `--classroom APP_URL` for a course-specific Google callback and settings example. Tested ignored videos, local commits, configuration parsing and invalid domains. Full suite passed with 313 tests, four PostgreSQL socket skips and ten Copier warnings. Ruff and formatting passed. The hosted access screen appeared before the course loaded, so playback and account flows remain unverified. No live changes.
 
 - 2026-12-16 · 04.7 local rehearsal. Six validated chapters, six passing exercise checks, six interactive lab runs, 59 matching cue IDs and six VTT headers. Added a transactional legacy importer with synthetic migration tests. Full suite including importer 311 passed, four PostgreSQL socket tests skipped, ten Copier warnings. Ruff, formatting and lock checks passed. Hosted URL absent from the deployment guide. GitHub binary download failed for the first MP4.
 - 2026-12-16 · 04.6 Added [offline Canva PNG import](canva.md). The Kalman pilot rendered through the importer in 30.733 s of video with four cues. The planner detected one affected chapter after a manifest edit. Tests verified same-file reuse, selective replacement, invalid PNGs and corruption.

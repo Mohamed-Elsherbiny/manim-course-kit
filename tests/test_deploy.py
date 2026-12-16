@@ -43,3 +43,42 @@ def test_cloud_rejects_authoring_or_local_packages(course_root, monkeypatch, lin
     monkeypatch.setattr(deploy_cli.subprocess, "run", lambda *a, **kw: CompletedProcess([], 0, line, ""))
     with pytest.raises(ValueError):
         deploy_cli._requirements(course_root)
+
+
+def test_guided_deployment(course_root, monkeypatch, capsys):
+    import subprocess
+    import tomllib
+
+    def git(*args):
+        subprocess.run(["git", *args], cwd=course_root, check=True, capture_output=True)
+
+    git("init", "-b", "course")
+    git("remote", "add", "origin", "git@github.com:example/demo.git")
+    monkeypatch.setattr(deploy_cli, "_requirements", lambda root: deploy_cli.HEADER + "psycopg==3.2\nauthlib==1.5\n")
+    (course_root / "streamlit_app.py").write_text("from course_kit.classroom.ui import classroom_hooks")
+    (course_root / "uv.lock").touch()
+    (course_root / ".gitignore").write_text("/assets/video/\n")
+    for part in available_parts(course_root):
+        for chapter in load_part(part, course_root).chapters:
+            for path in (chapter.video_path, chapter.caption_path, chapter.timing_path):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"fixture")
+    assert main(["deploy", "guide"]) == 1
+    assert "Guest lessons" in capsys.readouterr().out
+    git("add", ".")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "fixture")
+    assert main(["deploy", "guide"]) == 1
+    assert "Missing from HEAD — assets/video/" in capsys.readouterr().out
+    git("add", "-f", "assets/video")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-m", "videos")
+    assert main(["deploy", "guide", "--classroom", "https://example.streamlit.app/"]) == 0
+    out = capsys.readouterr().out
+    assert "Repository example/demo\nBranch course" in out
+    config = tomllib.loads(out[out.index("[auth]") : out.index("Apply the classroom")])
+    assert config["auth"]["redirect_uri"] == "https://example.streamlit.app/oauth2callback"
+    assert deploy_cli.load_course(course_root).course_id in config["classroom"]["reviewers"]
+
+
+def test_reject_invalid_callback():
+    with pytest.raises(SystemExit):
+        main(["deploy", "guide", "--classroom", "https://example.streamlit.app.evil.test/"])
