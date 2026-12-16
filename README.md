@@ -1,5 +1,7 @@
 # course-kit
 
+[Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md)
+
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
 - pre-rendered **Manim Community Edition** chapter videos, each beat timed to a narration cue;
