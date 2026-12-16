@@ -4,10 +4,11 @@
 
 ## Resume here
 
-Next **04.6**. Import exported Canva PNGs with per-asset metadata and render dependency tracking. Verify replacement and offline reuse with the pilot.
+Next **04.7**. Validate the reference course in a disposable copy. Verify the six chapters, submission paths and deployment using synthetic data, document migration and rollback, and record any hosted checks that still need test accounts.
 
 ## History
 
+- 2026-12-16 · 04.6 Added [offline Canva PNG import](canva.md). The Kalman pilot rendered through the importer in 30.733 s of video with four cues. The planner detected one affected chapter after a manifest edit. Tests verified same-file reuse, selective replacement, invalid PNGs and corruption.
 - 2026-12-16 · 04.5 Added instructor filters, feedback revisions, gradebook, cohorts, deadlines, rubrics and opt-in completion persistence. Classroom and shell tests passed (42 passed, 4 socket skips). AppTest verified feedback and completion across sessions. Apply database migrations before using this revision.
 - 2026-12-16 · 04.4 Added confirmed code and reflection snapshots, question hashes, retries and My submissions. Classroom, exercise and app tests passed (48 passed, 3 PostgreSQL socket skips). AppTest verified an edited reflection retained the preview on reload. Live browser editor and hosted account checks remain in 04.7.
 - 2026-12-16 · 04.3 Implemented [classroom identity and storage](classroom.md). Ruff and the suite passed with two PostgreSQL socket tests skipped by sandbox. SQLite isolation, rollback and guest tests passed. PostgreSQL single-user SQL verified the schema and rollback. Linux CI includes pgserver. Live Google login, Supabase and legacy data migration remain unverified.

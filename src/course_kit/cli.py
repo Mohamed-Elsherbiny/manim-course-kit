@@ -40,6 +40,7 @@ from course_kit import (
     render_cli,
     tools_cli,
     validate,
+    visuals,
 )
 from course_kit.factory import commands as factory_commands
 from course_kit.registry import available_parts, parts_if_in_course
@@ -63,6 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     factory_commands.add_parsers(sub)
     check_cli.add_parsers(sub)
     deploy_cli.add_parsers(sub)
+    visuals.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
     p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")

@@ -575,6 +575,7 @@ are left out of the tool list.
 ## Command line
 
 See [Streamlit Community Cloud preparation](docs/streamlit-cloud.md) for `course-kit deploy init`, `prepare` and `check`.
+See [Canva PNG import](docs/canva.md) for offline assets and selective rendering.
 
 Run from the course root:
 
