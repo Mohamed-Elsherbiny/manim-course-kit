@@ -231,3 +231,43 @@ run(lambda activity: None,hooks=AppHooks(progress=controls.progress))
     fresh = AppTest.from_string(script).run()
     fresh.sidebar.radio(key="nav_page_demo").set_value("D01").run()
     assert fresh.checkbox[0].value
+
+
+def test_reference_migration(tmp_path):
+    from course_kit.classroom.migration import import_course
+
+    old = Database(tmp_path / "snapshot.db")
+    new = Database(tmp_path / "target.db")
+    new.migrate()
+    date = "2026-01-01T10:00:00+01:00"
+    with old.transaction() as conn:
+        conn.execute("""CREATE TABLE submissions(student_issuer,student_subject,submission_id,part_id,chapter_id,
+             item_kind,item_id,activity_version,answer_text,source_code,submitted_at,course_id)""")
+        conn.execute("CREATE TABLE feedback(submission_id,comment,reviewer,reviewed_at)")
+        for course in ("demo", "other"):
+            conn.execute(
+                "INSERT INTO submissions VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+                ("issuer", "id", course, "part", "ch", "code", "code:task", "v", None, "x = 2\n", date, course),
+            )
+        conn.execute("INSERT INTO feedback VALUES(?,?,?,?)", ("demo", "Good", "reviewer", date))
+        conn.execute(
+            "INSERT INTO submissions VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            ("issuer", "id", "r", "part", "ch", "reflection", "r1", "v", "answer", None, "bad", "demo"),
+        )
+    room = Classroom(new, "demo")
+    student = Identity("issuer", "id")
+    with pytest.raises(ValueError):
+        import_course(old, new, "demo", dry_run=False)
+    assert not room.mine(student)
+    with old.transaction() as conn:
+        conn.execute("UPDATE submissions SET submitted_at=?", (date,))
+    assert import_course(old, new, "demo") == (2, 1)
+    assert not room.mine(student)
+    assert import_course(old, new, "demo", dry_run=False) == (2, 1)
+    assert {row[1]: row[3] for row in room.mine(student)} == {
+        "part/ch/code/task": "x = 2\n",
+        "part/ch/reflection": "answer",
+    }
+    assert room.feedback(student)[student, "demo"][0][1] == "Good"
+    with pytest.raises(ValueError, match="empty target"):
+        import_course(old, new, "demo", dry_run=False)
