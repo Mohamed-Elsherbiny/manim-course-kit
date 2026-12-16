@@ -574,6 +574,8 @@ are left out of the tool list.
 
 ## Command line
 
+See [Streamlit Community Cloud preparation](docs/streamlit-cloud.md) for `course-kit deploy init`, `prepare` and `check`.
+
 Run from the course root:
 
 ```powershell
