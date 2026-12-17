@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**v1 readiness, unreleased**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, run the keyboard player test with Chromium, finish the paired language renders and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before tagging.
+
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or release has taken place.
 
 **Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
@@ -11,6 +13,8 @@
 **Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · 10.1–10.4 Manifest dry run, backup, guarded restore, extension and CLI contract checks, wheel smoke script and operator guide. 96 isolated tests passed with one browser skip. Chromium download returned 403. A clean Python 3.12.16 install of the development wheel passed the fixture in 1.24 s, restored synthetic SQLite progress, loaded Kalman metrics (0.69, 28.15 m, 1.66 m) and passed deploy check. GitHub CI passed Windows, Linux and build on 85cf185. No stable freeze, production changes or tag.
 
 - 2026-12-17 · 09.1 Added [guest smoke and SQLite recovery](streamlit-cloud.md#verify-a-guest-revision-and-rehearse-recovery). Verified recovery to a separate file and rejection of wrong hashes and existing targets. 136 targeted checks passed after fixing an import-order dependency. No known-good hosted revision recorded.
 

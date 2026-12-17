@@ -1,6 +1,6 @@
 # course-kit
 
-[Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md)
+[Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 

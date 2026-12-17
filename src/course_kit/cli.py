@@ -41,6 +41,7 @@ from course_kit import (
     handouts,
     jobs_cli,
     media_cli,
+    migrate,
     narrate_cli,
     quality,
     recovery,
@@ -78,6 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
     benchmark.add_parsers(sub)
     quality.add_parsers(sub)
     recovery.add_parsers(sub)
+    migrate.add_parsers(sub)
     handouts.add_parsers(sub)
     editions.add_parsers(sub)
     distribution.add_parsers(sub)

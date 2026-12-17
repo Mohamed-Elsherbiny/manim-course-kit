@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Optional classroom and catalog support, deployment planning and recovery.
+- Canva and Manim storyboards, scientific figures, frame review and Studio controls.
+- Learner predictions, transcript evidence, instructor metrics and distribution tools.
+- See the [release guide](docs/release.md) for migration steps and outstanding verification.
+
 ## 0.3.0
 
 - Coding exercises (ADR 0010): an optional chapter field `exercises`, available in every strategy,
