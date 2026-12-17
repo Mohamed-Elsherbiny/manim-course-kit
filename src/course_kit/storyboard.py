@@ -84,6 +84,7 @@ def validate_style(style):
 class Storyboard:
     style: dict
     cues: dict[str, dict]
+    assets: dict[tuple[str, str], Path | None]
 
 
 def validate_board(data, style, chapter: ChapterSpec):
@@ -128,7 +129,7 @@ def validate_board(data, style, chapter: ChapterSpec):
             _require(layer["anchor"] in ("center", "left", "right", "top", "bottom"), f"{key}: invalid anchor")
             _require(layer["motion"] in ("still", "fade"), f"{key}: invalid motion")
             _require(layer["fallback"] in ("native", "error"), f"{key}: invalid fallback")
-    return Storyboard(style, {c["cue"]: c for c in cues})
+    return Storyboard(style, {c["cue"]: c for c in cues}, {})
 
 
 def read_json(path):
@@ -148,6 +149,11 @@ def load_storyboard(root, chapter, record=None):
         return None
     style = root / STYLE
     result = validate_board(read_json(board), read_json(style), chapter)
+    from course_kit.visuals import resolve_layer
+
+    for key, cue in result.cues.items():
+        for layer in cue["layers"]:
+            result.assets[key, layer["id"]] = resolve_layer(root, layer, record or (lambda path: None))
     if record:
         record(style)
         record(board)

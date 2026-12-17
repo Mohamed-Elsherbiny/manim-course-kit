@@ -31,6 +31,7 @@ import argparse
 import sys
 
 from course_kit import (
+    canva_sync,
     check_cli,
     deploy_cli,
     exercises_cli,
@@ -66,6 +67,7 @@ def build_parser() -> argparse.ArgumentParser:
     check_cli.add_parsers(sub)
     deploy_cli.add_parsers(sub)
     visuals.add_parsers(sub)
+    canva_sync.add_parsers(sub)
     storyboard.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")

@@ -8,9 +8,11 @@
 
 **Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
 
-**Hybrid production**. Continue 05.2 with verified offline providers and authenticated Canva jobs. Preserve manual export and native courses.
+**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue offline composition in 05.3. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · 05.2 [Provider sync](canva.md) and offline resolution for Canva, local and generated art. Canva connector confirmed the pilot page dimensions. Validated the cached 596 × 336 PNG with one hybrid and three native cues. Tested bounded polling, denied access, corrupt downloads, revision caching, template fields and offline replay with simulated API responses. No REST token available for live jobs. Ruff passed. Full suite 344 passed, four socket skips and ten Copier warnings.
 
 - 2026-12-17 · 05.1 [Storyboards](storyboards.md) and style version 1. Validated the four-cue Kalman copy before and after initialization. Tests cover compatibility, preserved edits, cue order, dimensions, data sources and caption clearance. Full suite 341 passed, four socket skips and ten Copier warnings. Ruff passed. Prior publication CI passed both platforms and wheel build.
 

@@ -29,7 +29,7 @@ def _publish(path, data):
         temp.unlink(missing_ok=True)
 
 
-def import_canva(root, name, source, design_id, page, rights):
+def import_canva(root, name, source, design_id, page, rights, *, revision=None):
     """Write immutable image bytes before atomically switching the asset manifest."""
     from PIL import Image
 
@@ -54,6 +54,8 @@ def import_canva(root, name, source, design_id, page, rights):
         "rights": rights,
         "source": source.name,
     }
+    if revision is not None:
+        metadata["revision"] = revision
     _publish(directory / f"{digest}.png", data)
     manifest = directory / "manifest.json"
     _publish(manifest, (json.dumps(metadata, indent=2) + "\n").encode())
@@ -62,17 +64,21 @@ def import_canva(root, name, source, design_id, page, rights):
 
 def canva_png(scene, name):
     """Verify the selected PNG and track only this design's inputs."""
-    directory = _directory(project_root(), name)
+    return cached_canva(project_root(), name, scene.record_input)
+
+
+def cached_canva(root, name, record):
+    directory = _directory(root, name)
     manifest = directory / "manifest.json"
     metadata = json.loads(manifest.read_text(encoding="utf-8"))
-    digest = metadata.get("sha256", "")
-    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+    digest = metadata.get("sha256", "") if isinstance(metadata, dict) else ""
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError(f"Invalid digest for {name}")
     path = directory / f"{digest}.png"
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Damaged Canva asset {name}. Import the export again.")
-    scene.record_input(manifest)
-    scene.record_input(path)
+    record(manifest)
+    record(path)
     return path
 
 
@@ -93,3 +99,29 @@ def add_parsers(sub):
     parser.add_argument("--page", type=int, default=1)
     parser.add_argument("--rights", required=True, help="Record the permitted reuse or license reference")
     parser.set_defaults(func=cmd_import)
+
+
+def resolve_layer(root, layer, record):
+    """Resolve one validated layer offline. A corrupt file must never silently disappear."""
+    from PIL import Image
+
+    name, provider = layer["asset"], layer["provider"]
+    if provider == "canva":
+        source = _directory(root, name) / "manifest.json"
+    elif provider in ("local", "generated"):
+        source = root / "assets" / "visuals" / provider / f"{name}.png"
+    else:
+        raise ValueError(f"Unknown visual provider {provider}")
+    if not source.resolve().is_relative_to(root.resolve()):
+        raise ValueError("Visual asset must stay inside the course.")
+    if not source.exists() and layer["fallback"] == "native":
+        return None
+    if provider == "canva":
+        source = cached_canva(root, name, record)
+    else:
+        record(source)
+    with Image.open(source, formats=["PNG"]) as image:
+        if list(image.size) != layer["size"]:
+            raise ValueError(f"{name}: actual dimensions {image.size} differ from storyboard {layer['size']}")
+        image.verify()
+    return source
