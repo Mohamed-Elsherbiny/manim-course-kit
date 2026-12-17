@@ -85,3 +85,15 @@ def test_review_alignment():
     assert baseline_frame(prior, second) == images[1]
     assert baseline_frame(prior, dict(cue="new", phase="start")) is None
     assert baseline_frame({"frames": images}, first) is None
+
+
+def test_caption_boundary_matches_storyboard():
+    from course_kit.quality import caption_bounds, geometry
+    from course_kit.storyboard import DEFAULT_STYLE
+
+    text = dict(box=[0.1, 0.8, 0.4, 930.5 / 1080], size=20, color="#ffffff")
+    assert caption_bounds() == caption_bounds(DEFAULT_STYLE) == [0, 930 / 1080, 1, 1]
+    assert list(geometry([text], "#000000")) == [("captions", "0")]
+    text["box"][3] = 930 / 1080
+    assert not list(geometry([text], "#000000"))
+    assert caption_bounds({"canvas": [100, 200], "captions": [5, 150, 90, 40]}) == [0.05, 0.75, 0.95, 0.95]

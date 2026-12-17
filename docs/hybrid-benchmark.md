@@ -27,4 +27,23 @@ These are durations from existing timing metadata. All 59 cue IDs and texts, reg
 | P03S01 | 10 | 139.333 | Radar with range and Jacobian |
 | P03S02 | 10 | 148.933 | Robot with landmark dropout |
 
-**05.5 remains open.** The working copy lacks packaged videos and narration audio. Some source hashes differ from the saved timing records. A fresh S01 render stopped at MathTex because LaTeX could not produce a log. The environment also lacks dvisvgm. Use a complete matching checkout, verify a minimal MathTex render, restore or synthesize the audio and prepare six approved designs. Rerender both variants before recording paired performance and visual results. Keep the reference course assets and runs in its own workspace.
+## Paired draft renders, 2026-12-17
+
+The private rehearsal used the checksum-verified RC1 wheel, Python 3.12 and the course render lock on three Ubuntu runners, one per part. Each lesson reused one original local SVG at its opening and at the scientific beat in the table above. This tests the same local asset path available to exported designs. No Canva API was called.
+
+Each pair used identical silent draft timing because the original narration tracks were unavailable as separate files. The packaged narrated videos were checked separately. Do not compare these draft durations with the narrated baseline above. Scene times include warm-cache effects because native ran first. Use repeated trials in alternating order before drawing conclusions about speed.
+
+| Chapter | Draft seconds per variant | Native scene seconds | Hybrid scene seconds | Native / hybrid warnings |
+| --- | ---: | ---: | ---: | --- |
+| S01 | 163.467 | 46.210 | 40.957 | 108 / 108 small type, 9 / 9 overlap, 0 / 22 captions |
+| S02 | 175.667 | 51.251 | 48.921 | 128 / 128 small type |
+| P02S01 | 183.600 | 34.663 | 29.439 | 6 / 6 small type |
+| P02S02 | 182.600 | 34.038 | 29.820 | 11 / 11 small type, 1 / 1 overlap |
+| P03S01 | 166.333 | 37.318 | 29.246 | 18 / 18 small type, 2 / 2 captions |
+| P03S02 | 180.667 | 37.818 | 33.934 | 97 / 97 small type |
+
+Check both introductory lessons and the robot lesson at learner playback size. Inspect caption clearance in the radar lesson and overlap in the fusion lesson. Counts are automated findings across sampled frames and may repeat the same issue. Production approval still requires reviewing the artwork with narration at final resolution.
+
+All 12 renders matched the original experiment fingerprints. Each pair matched playback duration, with WebVTT verified against the corresponding draft and three sampled frames per cue (354 frames in total). The first lesson exposed a measurement discrepancy. Native RC1 uses a caption boundary at 86.2% of the canvas height. The default storyboard uses 930/1080, roughly 86.11%. The working branch now derives both from the same style, retaining custom caption zones.
+
+Repeating part one with identical boundaries produced 22 caption warnings in each S01 variant and zero in both S02 variants. The discrepancy was a measurement effect. Inspect the 22 shared S01 findings before publishing that lesson.

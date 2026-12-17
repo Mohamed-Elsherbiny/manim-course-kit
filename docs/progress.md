@@ -10,15 +10,18 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## Resume here
 
-**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify external provider permissions and gather repeated reference timings. Do not mark the stable release complete on local evidence alone. 06.4 is verified with live loopback OCR endpoints. Keep 06.2 open for general vision teaching review. Verify 10.4 from a new course through two-course staging before stable tagging.
+**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify external provider permissions and arrange hosted staging. Do not mark the stable release complete on local evidence alone. 06.4 is verified with live loopback OCR endpoints. Keep 06.2 open for general vision teaching review. Verify 10.4 from a new course through two-course staging before stable tagging.
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or stable release has taken place.
 
-**Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
+**Deployment follow-up**. The wizard and database commands are implemented. 07.5 passed on disposable Supabase staging. Verify sender delivery and identity mapping separately before enabling it in production. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
 
-**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
+**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. The [paired benchmark](hybrid-benchmark.md) passed for six silent drafts with test SVGs. Review the shared legibility findings with final artwork and narration before publishing course media.
 
 ## History
+
+- 2026-12-17 · 05.5 Verified 12 draft renders and 354 samples. Repeating the first pair at the same caption boundary showed 22 findings on each side. Unified the default geometry and added a regression test. Local tests passed 36 with four PostgreSQL tests reserved for CI. 07.5 [Seven CI jobs passed](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50168018468), including real Supabase Auth delivery to a temporary mailbox, expiry, logout and reviewer isolation.
+
 
 - 2026-12-17 · 07.5 The stack started, but the mailbox reader failed on an unexpected message. Match the configured subject and read both MIME alternatives. Pin CLI 2.75.0 with its inbucket setting after latest resolution hit a rate limit.
 

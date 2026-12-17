@@ -6,6 +6,7 @@ from itertools import combinations
 from course_kit._atomic import write_text_atomic
 from course_kit.authoring.artifacts import captions_match, read_timing, timing_mismatches
 from course_kit.registry import load_part, project_root
+from course_kit.storyboard import DEFAULT_STYLE
 
 
 def luminance(color):
@@ -14,7 +15,19 @@ def luminance(color):
     return sum(a * b for a, b in zip(values, (0.2126, 0.7152, 0.0722), strict=True))
 
 
-def geometry(objects, background, captions=(0, 0.862, 1, 1)):
+def caption_bounds(style=None):
+    """Use the same exact caption rectangle with or without a storyboard."""
+    if style is None:
+        style = DEFAULT_STYLE
+    width, height = style["canvas"]
+    x, y, w, h = style["captions"]
+    return [x / width, y / height, (x + w) / width, (y + h) / height]
+
+
+def geometry(objects, background, captions=None):
+    if captions is None:
+        captions = caption_bounds()
+
     def intersection(a, b):
         return max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
 

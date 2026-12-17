@@ -208,13 +208,9 @@ class NarratedScene(Scene):
     def _measure(self):
         from manim import ManimColor
 
-        from course_kit.quality import capture
+        from course_kit.quality import caption_bounds, capture
 
-        captions = [0, 0.862, 1, 1]
-        if self.storyboard:
-            w, h = self.storyboard.style["canvas"]
-            x, y, cw, ch = self.storyboard.style["captions"]
-            captions = [x / w, y / h, (x + cw) / w, (y + ch) / h]
+        captions = caption_bounds(self.storyboard.style if self.storyboard else None)
         self._layout.append(
             dict(
                 time=round(self.now(), 3),
