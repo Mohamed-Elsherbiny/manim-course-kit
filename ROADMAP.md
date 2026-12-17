@@ -54,7 +54,7 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 - [ ] 08.2 Build parallel English and French editions with stable cue IDs, terminology, independent audio/timings, translated visual labels and shared numerical data. Flag stale translations and verify both editions after a source edit.
 - [ ] 08.3 Add local, GitHub Releases, Supabase, S3-compatible and external media adapters with checksums, captions and range playback checks. Validate an LMS export against a selected target platform and document supported interactions.
 
-- [ ] 08.4 Host a catalog of courses under one login and database. Scope navigation, media, sessions, enrollment, submissions, feedback and reviewer grants by course. Test switching between two courses with identical chapter IDs.
+- [x] 08.4 Host a catalog of courses under one login and database. Scope navigation, media, sessions, enrollment, submissions, feedback and reviewer grants by course. Test switching between two courses with identical chapter IDs.
 
 ## 0.9 · Deployment automation
 

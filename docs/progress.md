@@ -6,9 +6,11 @@
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Then begin 05.1 with the storyboard schema and compatibility tests. No production migration or release has taken place.
 
-**Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. Next deployment item after that is 08.4.
+**Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. Continue with 09.1 publication planning and staging verification.
 
 ## History
+
+- 2026-12-17 · 08.4 [Shared catalog](catalog.md) with manifest, guest, signed-in and enrolled access, a shared login and per-course reviewer checks. AppTest covered duplicate chapter IDs, feedback, submissions, revocation, navigation and email session expiry. Concurrent contexts resolved independent media paths. Ruff passed. Full suite 323 passed, four socket skips and ten Copier warnings. The preceding email commit passed both CI platforms and wheel build. No hosted catalog deployed.
 
 - 2026-12-17 · 07.5 Experimental Supabase email provider, CLI and Studio settings. Simulated Streamlit sign-in, failed code, expiry, logout, learner and reviewer tests passed. Full suite 318 passed, four socket skips and ten Copier warnings. Ruff passed. No messages sent or live services changed. Wizard commit passed both CI platforms and wheel build. Database commit passed Ubuntu and wheel build. Check Windows and the newest CI run.
 

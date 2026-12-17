@@ -572,6 +572,10 @@ engine tool (`validate`, `narration_status`) with fixed arguments. It never runs
 Names start with `course_`. `course-kit validate` reports invalid or duplicated declarations; they
 are left out of the tool list.
 
+## Multi-course hosting
+
+Use the [shared Streamlit catalog](docs/catalog.md) to host several courses with one login and database. Add a folder and manifest entry per course. Access defaults to enrolled students and course reviewers.
+
 ## Command line
 
 Run `course-kit deploy guide` from the generated course to [prepare a Streamlit deployment](docs/streamlit-cloud.md). Guest lessons need no Google login or database. Add `--classroom https://my-course.streamlit.app` for a sign-in configuration example.

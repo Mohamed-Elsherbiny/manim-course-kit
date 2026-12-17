@@ -52,20 +52,14 @@ def reviewers(config: dict, course_id: str) -> frozenset[Identity]:
     return frozenset(Identity(entry["issuer"], entry["subject"]) for entry in config.get(course_id, []))
 
 
-def classroom_hooks(course):
-    """Call from the course entry point before run(). Missing configuration keeps guest mode."""
-    from functools import partial
-
+def classroom_session():
+    """Resolve one authenticated identity per render, including catalog access checks."""
     from streamlit.errors import StreamlitSecretNotFoundError
-
-    from course_kit.ui.extensions import AppHooks
-
-    from .service import Database
 
     try:
         config = st.secrets.get("classroom", {})
     except StreamlitSecretNotFoundError:
-        return AppHooks()
+        return {}, None, None
     provider = None
     if config and "email_codes" in config:
         from .email_codes import EmailCodes
@@ -73,6 +67,21 @@ def classroom_hooks(course):
         settings = config["email_codes"]
         provider = EmailCodes(settings["project"], settings["publishable_key"])
     if not config or (not provider and "auth" not in st.secrets):
+        return {}, None, None
+    viewer = provider.viewer() if provider else identity(st.user.to_dict())
+    return config, provider, viewer
+
+
+def classroom_hooks(course, *, session=None):
+    """Call from the course entry point before run(). Missing configuration keeps guest mode."""
+    from functools import partial
+
+    from course_kit.ui.extensions import AppHooks
+
+    from .service import Database
+
+    config, provider, viewer = classroom_session() if session is None else session
+    if not config:
         return AppHooks()
     db = Database(config["database_url"])
     policy = config.get("courses", {}).get(course.course_id, {})
@@ -88,7 +97,6 @@ def classroom_hooks(course):
         deadlines,
         policy.get("rubrics", {}),
     )
-    viewer = provider.viewer() if provider else identity(st.user.to_dict())
     account = partial(account_page, room, provider=provider, viewer=viewer)
     if viewer is None:
         return AppHooks(account_page=account)
