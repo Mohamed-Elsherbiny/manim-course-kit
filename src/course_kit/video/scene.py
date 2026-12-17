@@ -16,6 +16,7 @@ from __future__ import annotations
 import inspect
 import json
 import sys
+import time
 from contextlib import ExitStack, contextmanager
 
 import numpy as np
@@ -142,6 +143,7 @@ class NarratedScene(Scene):
     part_id = "part01"
 
     def setup(self) -> None:
+        self._scene_start = time.perf_counter()
         self.camera.background_color = BG
         part = load_part(self.part_id)
         self.chapter = part.chapter(self.chapter_id)
@@ -248,6 +250,7 @@ class NarratedScene(Scene):
             "part_id": self.part_id,
             "scene_class": type(self).__name__,
             "duration": self.now(),
+            "scene_seconds": round(time.perf_counter() - self._scene_start, 3),
             "narrated": self.used_audio,
             "audio_sources": sorted(self.audio_sources),
             "pixel_width": config.pixel_width,

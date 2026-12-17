@@ -31,6 +31,7 @@ import argparse
 import sys
 
 from course_kit import (
+    benchmark,
     canva_sync,
     check_cli,
     deploy_cli,
@@ -69,6 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     visuals.add_parsers(sub)
     canva_sync.add_parsers(sub)
     storyboard.add_parsers(sub)
+    benchmark.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
     p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")
