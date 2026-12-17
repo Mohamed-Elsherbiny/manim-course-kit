@@ -1,6 +1,6 @@
 # From 0.3 to the v1 candidate
 
-This branch targets [1.0.0rc1](rc1.md) for GitHub prerelease testing. Use Python 3.12 in a separate environment. Stable publication remains gated by the open roadmap checks.
+[1.0.0rc1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0rc1) is available for [GitHub prerelease testing](rc1.md). Use Python 3.12 in a separate environment. Stable publication remains gated by the open roadmap checks.
 
 ## Instructor walkthrough
 

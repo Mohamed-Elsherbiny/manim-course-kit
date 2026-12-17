@@ -2,6 +2,8 @@
 
 [Resume work](docs/progress.md) · [Reference course](https://github.com/Mohamed-Elsherbiny/rls-to-kalman-course) · [Current capabilities](README.md)
 
+Published for testing on 2026-12-17 · [v1.0.0rc1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0rc1). Stable 1.0 remains open. See [verified release artifacts and outstanding checks](docs/progress.md).
+
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
 ## Working through a milestone

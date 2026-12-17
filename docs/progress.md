@@ -2,17 +2,25 @@
 
 [Roadmap](../ROADMAP.md) · Working branch `development/roadmap-v04` · Baseline 0.3.0
 
+## Published candidate
+
+[1.0.0rc1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0rc1) · 2026-12-17 · [17d7203](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/17d720380ddaff4f679b1b8b1285c88da47aaa27) · [Release CI](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50157903169)
+
+GitHub prerelease only. The stable PyPI channel and production course remain unchanged. The tag points to the tested commit. Use the wheel and SHA256SUMS attached to that release. Wheel SHA256 is `58addc0d0b3f8a77c7f54cf82d0afebf25d9f0dcd9e1452016a31ddf3bf412d4`.
+
 ## Resume here
 
 **v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify storage adapters and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before stable tagging.
 
-**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or release has taken place.
+**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or stable release has taken place.
 
 **Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
 
 **Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · Published GitHub prerelease v1.0.0rc1. Release run passed Ubuntu (372 passed, one skipped), Windows (368 passed, five skipped), Chrome keyboard playback, clean wheel, SQLite recovery and two generated courses. Both suites reported 11 warnings. Verified tag and three assets. Clean local wheel rehearsal took 1.30 s then 0.83, 0.78 and 0.80 s on repeated runs. No paid calls. The reference app still redirected signed-out viewers to an access screen. Resume at 04.7 with authorized staging access. Do not republish the same tag.
 
 - 2026-12-17 · Prepared [1.0.0rc1](rc1.md) with public storage profiles, a handouts extra and generated courses pinned to the candidate tag. The release branch runs both OS suites, wheel, browser and catalog checks before GitHub prerelease publication. Verify the release assets and tag on GitHub. Leave the stable channel and production unchanged until the open checks pass.
 
