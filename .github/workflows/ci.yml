@@ -36,3 +36,17 @@ jobs:
       - run: uv build
       - name: Wheel ships the Copier template
         run: python -m zipfile -l dist/*.whl | grep -q "course_kit/_template/copier.yml"
+      - name: Exercise a clean wheel installation
+        run: |
+          uv venv --python 3.12 .wheel-test
+          uv pip install --python .wheel-test/bin/python dist/*.whl
+          .wheel-test/bin/python scripts/check_wheel.py
+      - name: Check learner keyboard controls and captions in Chrome
+        env:
+          KIT_BROWSER_CHANNEL: chrome
+          KIT_BROWSER_VIDEO: ${{ runner.temp }}/prediction.mp4
+        run: |
+          uv pip install --python .wheel-test/bin/python pytest playwright imageio-ffmpeg
+          FFMPEG=$(.wheel-test/bin/python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
+          "$FFMPEG" -f lavfi -i color=size=320x180:duration=4 -c:v libx264 -pix_fmt yuv420p "$KIT_BROWSER_VIDEO"
+          .wheel-test/bin/python -m pytest tests/test_learning.py -k keyboard_player

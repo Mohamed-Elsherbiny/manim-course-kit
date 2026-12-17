@@ -78,7 +78,7 @@ def test_keyboard_player():
 
     video = Path(os.environ["KIT_BROWSER_VIDEO"]).resolve().as_uri()
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(channel=os.getenv("KIT_BROWSER_CHANNEL"))
         page = browser.new_page(offline=True)
         page.set_default_timeout(6000)
         import tempfile
