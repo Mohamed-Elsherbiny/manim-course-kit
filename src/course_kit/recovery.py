@@ -44,7 +44,11 @@ def smoke(page, url, revision, chapter):
     page.get_by_text(chapter, exact=True).first.click()
     video = page.locator("video:visible").first
     video.wait_for()
-    video.evaluate("v => {v.muted=true;return v.play()}")
+    video.evaluate("""v => {
+        v.muted=true;
+        if(v.textTracks.length) v.textTracks[0].mode='showing';
+        return v.play();
+    }""")
     page.wait_for_function("""() => [...document.querySelectorAll('video')].some(v =>
       v.offsetWidth && v.currentTime>0.25 && v.textTracks.length && v.textTracks[0].cues?.length)""")
     video.evaluate("v => {v.pause(); v.currentTime=v.duration/2}")

@@ -56,3 +56,9 @@ uv pip install --python .wheel-test/bin/python copier plotly
 ```
 
 The check creates two disposable courses from the installed template, initializes their Cloud profiles, confirms that incomplete courses fail the publication checks and visits S01 in each guest course. No hosting account is used. Repeat with real packaged media, reviewer grants and staging accounts for the hosted test.
+
+### Automated regression budgets
+
+The Ubuntu upgrade job starts at v0.3.0, edits a disposable course and applies the current template with Copier. It checks retained local edits and renders the first chapter with Manim and LaTeX. The first run took 11.06 seconds including verification of 12 sample frames. The 60-second limit allows roughly five times that baseline on shared runners. Dependency installation is timed separately. Caption drift, missing experiment fingerprints or missing samples fail the job. Inspect each visual warning before approving a course.
+
+The first candidate wheel rehearsal took 1.30 seconds and three repeats took 0.83, 0.78 and 0.80 seconds. Keep the 20-second AppTest timeout for cold runners. The separate browser job checks keyboard interaction, captions and seeking. Use `scripts/check_guest.py` with KIT_BROWSER_VIDEO to run a temporary guest app with a known Git revision. For hosted evidence use the [staging command](streamlit-cloud.md#verify-a-guest-revision-and-rehearse-recovery). CI uses synthetic records, public packages and loopback review servers with a zero external model budget.

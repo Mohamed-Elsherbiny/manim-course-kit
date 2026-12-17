@@ -20,6 +20,8 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## History
 
+- 2026-12-17 · 09.1 and 10.2. [Upgraded Manim template](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50164427961) rendered in 11.06 seconds including checks, 12 frames and three warnings. Added detailed findings, a 60-second draft budget and a guest browser rehearsal against a real temporary Streamlit server. Hosted identity, provider and rollback tests still need staging.
+
 - 2026-12-17 · 08.3 Added a disposable Moodle 4.5 File resource import check with synthetic video, captions and checksums. Local ZIP integrity passed. Confirm the Moodle CI result before closing the export check.
 
 - 2026-12-17 · 10.1 [v1 compatibility baseline](COMPATIBILITY_CONTRACT.md#frozen-v1-entry-points) pinned 359 command, schema and Python interface records. 121 targeted tests passed. A real Copier upgrade from v0.3.0 retained a customized README, lesson and local notes. Added the upgraded reference render to Linux CI for 10.2. Verify CI before relying on the render.

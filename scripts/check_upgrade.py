@@ -59,15 +59,19 @@ def check():
                 assert timing["experiments"]
                 result = audit(root, ch)
                 assert len(result["frames"]) == 3 * len(ch.narration)
+                elapsed = time.monotonic() - start
+                for item in result["findings"]:
+                    print("Reference review", item)
                 print(
                     "Reference render",
-                    round(time.monotonic() - start, 2),
+                    round(elapsed, 2),
                     "seconds",
                     len(result["frames"]),
                     "frames",
                     len(result["findings"]),
                     "review flags",
                 )
+                assert elapsed <= 60, "Draft render exceeded the one-minute CI budget"
         print("Copier upgrade preserved customized README, instructor notes and lesson")
 
 
