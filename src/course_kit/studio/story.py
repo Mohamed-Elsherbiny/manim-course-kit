@@ -34,10 +34,14 @@ def preview(root: Path, lesson, editing: bool):
                 for layer in cue["layers"]:
                     asset = board.assets[segment.cue, layer["id"]]
                     if asset:
+                        if asset.suffix == ".mp4":
+                            st.video(str(asset), muted=True)
+                            continue
                         st.image(str(asset), caption=f"{layer['asset']} · {layer['slot']} · {layer['motion']}")
                     else:
                         st.warning(f"{layer['asset']} missing. Native fallback selected.")
-            if receipt.exists() and json.loads(receipt.read_text(encoding="utf-8")).get("digest") == digest:
+            previous = json.loads(receipt.read_text(encoding="utf-8")) if receipt.exists() else {}
+            if isinstance(previous, dict) and previous.get("digest") == digest:
                 st.success("Storyboard approved for these inputs.")
             elif editing:
                 if st.button(f"Approve storyboard · {digest[:12]}", key=f"approve_story_{digest}"):

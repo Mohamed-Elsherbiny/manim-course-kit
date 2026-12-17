@@ -16,7 +16,7 @@ from __future__ import annotations
 import inspect
 import json
 import sys
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 
 import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Axes, Dot, MathTex, Scene, Text, VGroup, VMobject, config
@@ -156,25 +156,37 @@ class NarratedScene(Scene):
         if self.storyboard:
             self.camera.background_color = self.storyboard.style["palette"]["background"]
 
-    def _enter_art(self, cue_id):
-        from manim import FadeIn, ImageMobject
+    def _enter_art(self, cue_id, stack):
+        from manim import FadeIn, ImageMobject, SVGMobject
+
+        from course_kit.video.clip import clip_image
 
         fades = []
+        minimum = 0.0
         for layer in self.storyboard.cues[cue_id]["layers"]:
             source = self.storyboard.assets[cue_id, layer["id"]]
             if source is None:
                 continue
-            width, _, center = placement(
+            width, height, center = placement(
                 self.storyboard.style, layer, self.camera.frame_width, self.camera.frame_height
             )
-            image = ImageMobject(str(source)).scale_to_fit_width(width).move_to(center)
+            if source.suffix == ".svg":
+                image = SVGMobject(str(source), use_svg_cache=False)
+                image.scale(min(width / image.width, height / image.height))
+            elif source.suffix == ".mp4":
+                minimum = max(minimum, layer["duration"])
+                image = stack.enter_context(clip_image(source, layer["duration"]))
+                image.scale_to_fit_width(width)
+            else:
+                image = ImageMobject(str(source)).scale_to_fit_width(width)
+            image.move_to(center)
             self.story_art[layer["id"]] = image
+            self.add(image)
             if layer["motion"] == "fade":
                 fades.append(FadeIn(image))
-            else:
-                self.add(image)
         if fades:
             self.play(*fades, run_time=0.4)
+        return minimum
 
     def record_input(self, path) -> None:
         """Record a data file the scene reads (for example a generated dataset): editing it makes the
@@ -206,14 +218,15 @@ class NarratedScene(Scene):
             self.audio_sources.add(info["source"])
         else:
             target = c.words / WORDS_PER_SECOND + CUE_PAD
-        if self.storyboard:
-            self._enter_art(cue_id)
-        yield
-        remaining = target - (self.now() - start)
-        self.wait(max(remaining, min_tail))
-        if self.story_art:
-            self.remove(*self.story_art.values())
-            self.story_art.clear()
+        with ExitStack() as stack:
+            if self.storyboard:
+                target = max(target, self._enter_art(cue_id, stack))
+            yield
+            remaining = target - (self.now() - start)
+            self.wait(max(remaining, min_tail))
+            if self.story_art:
+                self.remove(*self.story_art.values())
+                self.story_art.clear()
         self.timings.append(
             {
                 "cue": cue_id,

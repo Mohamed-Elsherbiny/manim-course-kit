@@ -1,6 +1,7 @@
 """Versioned, optional visual directions keyed to the existing narration script."""
 
 import json
+import math
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -117,7 +118,23 @@ def validate_board(data, style, chapter: ChapterSpec):
         )
         seen = set()
         for layer in layers:
-            _fields(layer, "id provider asset size slot anchor motion fallback", key)
+            _require(isinstance(layer, dict), f"{key}: expected a layer object")
+            fmt = layer.get("format", "png")
+            _require(fmt in ("png", "svg", "mp4"), f"{key}: unsupported layer format")
+            fields = "id provider asset size slot anchor motion fallback"
+            if "format" in layer:
+                fields += " format"
+            if fmt == "mp4":
+                fields += " duration"
+            _fields(layer, fields, key)
+            _require(fmt == "png" or layer["provider"] == "local", f"{key}: SVG and MP4 require local art")
+            if fmt == "mp4":
+                duration = layer["duration"]
+                _require(
+                    type(duration) in (float, int) and 0 < duration <= 600 and math.isfinite(duration),
+                    f"{key}: expected clip duration in seconds (0, 600]",
+                )
+                _require(layer["motion"] == "still", f"{key}: clip playback requires still placement")
             _require(
                 _name(layer["id"]) and layer["id"] not in seen and _name(layer["asset"]),
                 f"{key}: invalid layer ID or asset",

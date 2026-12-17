@@ -106,10 +106,11 @@ def resolve_layer(root, layer, record):
     from PIL import Image
 
     name, provider = layer["asset"], layer["provider"]
+    fmt = layer.get("format", "png")
     if provider == "canva":
         source = _directory(root, name) / "manifest.json"
     elif provider in ("local", "generated"):
-        source = root / "assets" / "visuals" / provider / f"{name}.png"
+        source = root / "assets" / "visuals" / provider / f"{name}.{fmt}"
     else:
         raise ValueError(f"Unknown visual provider {provider}")
     if not source.resolve().is_relative_to(root.resolve()):
@@ -120,8 +121,38 @@ def resolve_layer(root, layer, record):
         source = cached_canva(root, name, record)
     else:
         record(source)
+    if fmt == "svg":
+        _svg(source, layer["size"])
+        return source
+    if fmt == "mp4":
+        from course_kit.video.clip import check_clip
+
+        check_clip(source, layer["size"])
+        return source
     with Image.open(source, formats=["PNG"]) as image:
         if list(image.size) != layer["size"]:
             raise ValueError(f"{name}: actual dimensions {image.size} differ from storyboard {layer['size']}")
         image.verify()
     return source
+
+
+def _svg(source, size):
+    """Only self-contained vector geometry, with explicit integer viewport dimensions."""
+    from xml.etree import ElementTree
+
+    text = source.read_text(encoding="utf-8")
+    if "<!" in text or "<?" in text:
+        raise ValueError("Use a plain SVG without declarations or external resources.")
+    try:
+        svg = ElementTree.fromstring(text)
+    except ElementTree.ParseError as error:
+        raise ValueError(f"Invalid SVG: {source.name}") from error
+    if svg.tag.split("}")[-1] != "svg" or [svg.get(k) for k in ("width", "height")] != list(map(str, size)):
+        raise ValueError("SVG dimensions differ from storyboard.")
+    tags = {"svg", "g", "path", "rect", "circle", "ellipse", "line", "polygon", "polyline"}
+    for node in svg.iter():
+        if node.tag.split("}")[-1] not in tags:
+            raise ValueError("Unsupported SVG element. Convert text to paths and flatten external resources.")
+        for key, value in node.attrib.items():
+            if key.lower().split("}")[-1].startswith(("on", "href", "style")) or "url(" in value.lower():
+                raise ValueError("Use plain SVG shapes with inline colors.")

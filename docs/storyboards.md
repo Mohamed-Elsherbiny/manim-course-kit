@@ -65,3 +65,26 @@ course-kit render --part part01 --chapter S01 --quality final
 ```
 
 Rendering measures cue timing again. Packaging builds WebVTT and the teacher player reads the same cue intervals. The media planner detects a new storyboard, modified dependencies and newly available optional artwork. Check the rendered result for overlaps with native objects, since the layout checker only knows about declared slots.
+
+## Local SVG and timed video
+
+Layer order is back to front. For local art you may also specify `"format": "svg"` or `"format": "mp4"`. Store these next to local PNGs under assets/visuals/local. Use simple self-contained SVG shapes and paths with integer width and height, inline colors and no declarations, external files, text, scripts or CSS. Convert text to paths in your authoring application. Use tightly cropped, nonempty geometry and inspect the draft render.
+
+For a muted local video, install the render extra. Set the exact frame dimensions and playback duration in seconds. This example starts a short demonstration at the beginning of a cue.
+
+```json
+{
+  "id": "sensor-demo",
+  "provider": "local",
+  "asset": "sensor",
+  "format": "mp4",
+  "duration": 6,
+  "size": [1280, 720],
+  "slot": "right",
+  "anchor": "center",
+  "motion": "still",
+  "fallback": "error"
+}
+```
+
+The example reads sensor.mp4. The placement stays fixed while video frames advance according to their timestamps. The clip plays from its start up to the requested duration, at most 600 seconds. The cue lasts at least that long. Shorter footage holds its last frame. Audio comes from the narration track. Use trusted course assets. Review the chapter after adding a clip because all following cue times can change.

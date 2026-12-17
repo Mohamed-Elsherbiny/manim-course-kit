@@ -120,3 +120,31 @@ def test_studio_review(tmp_path, monkeypatch):
     sb.write_text_atomic(root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE, indent=2))
     app.run()
     assert any(b.key.startswith("approve_story_") and b.key != key for b in app.button)
+
+
+def test_local_svg(course_root):
+    chapter = load_part("demo").chapter("D01")
+    board = hybrid(chapter)
+    layer = board["cues"][0]["layers"][0]
+    layer.update(format="svg", provider="local", size=[100, 100])
+    sb.write_text_atomic(course_root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE))
+    sb.write_text_atomic(course_root / sb.board_path(chapter), json.dumps(board))
+    svg = course_root / "assets/visuals/local/opener.svg"
+    svg.parent.mkdir(parents=True)
+    svg.write_text('<svg width="100" height="100"><circle cx="50" cy="50" r="44"/></svg>')
+    assert sb.load_storyboard(course_root, chapter).assets["c01", "title"] == svg
+    svg.write_text('<svg width="100" height="100"><image href="outside.png"/></svg>')
+    with pytest.raises(ValueError, match="Unsupported SVG"):
+        sb.load_storyboard(course_root, chapter)
+
+
+def test_clip_schema(course_root):
+    chapter = load_part("demo").chapter("D01")
+    board = hybrid(chapter)
+    layer = board["cues"][0]["layers"][0]
+    layer.update(format="mp4", provider="local", duration=6, motion="still")
+    sb.validate_board(board, sb.DEFAULT_STYLE, chapter)
+    for value in [False, -1, 0, 601, "2"]:
+        layer.update(duration=value)
+        with pytest.raises(ValueError, match="duration"):
+            sb.validate_board(board, sb.DEFAULT_STYLE, chapter)
