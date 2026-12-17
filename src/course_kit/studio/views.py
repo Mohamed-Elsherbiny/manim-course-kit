@@ -334,6 +334,9 @@ def tab_content(root: str, lesson) -> None:
 
 
 def tab_narration(root: str, lesson, chapter) -> None:
+    from course_kit.studio.inspection import voice
+
+    voice(Path(root), lesson, editing(root))
     rows = []
     audio = {a.cue: a for a in chapter.audio} if chapter else {}
     for cue in lesson.narration:
@@ -372,9 +375,11 @@ def tab_video(root: str, lesson, chapter) -> None:
     if chapter is None:
         st.info("The artifacts of this chapter cannot be computed.")
         return
+    from course_kit.studio.inspection import evidence
     from course_kit.studio.story import preview
 
     preview(Path(root), lesson, editing(root))
+    evidence(Path(root), lesson)
     for a in (chapter.video, chapter.timing, chapter.captions):
         st.markdown(f"{ICONS.get(a.status, '')} **{a.kind}** `{a.path.name}`: {a.status} ({a.evidence})"
                     + (f" — {a.detail}" if a.detail else ""))  # fmt: skip
@@ -705,6 +710,17 @@ def panel_build(root: str, chapter_id: str, part_id: str) -> None:
     )  # fmt: skip
     if plan.up_to_date:
         st.success("Everything in scope is up to date.")
+    renders = [c for c in plan.chapters if "render_chapters" in c.actions]
+    if renders:
+        estimates = []
+        for c in renders:
+            stats = data.timing(c.artifacts.timing.path) if c.artifacts.timing.path.exists() else {}
+            if stats and stats.get("quality") == c.quality and stats.get("scene_seconds"):
+                estimates.append(stats["scene_seconds"])
+        st.caption(
+            f"{len(renders)} renders. Prior scene time for {len(estimates)} at matching quality "
+            f"was {sum(estimates):.1f} s, excluding packaging."
+        )
     for line in plan.lines():
         st.caption(line)
     if plan.actions and st.button("Prepare build job", key="b_prepare", disabled=not editing(root)):

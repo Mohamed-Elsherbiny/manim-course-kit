@@ -152,11 +152,29 @@ def audit(root, chapter):
 def command(args):
     try:
         chapter = load_part(args.part).chapter(args.chapter)
+        if args.reviewer:
+            from course_kit.factory.teaching import review
+
+            if not args.model:
+                raise ValueError("Choose a vision model with --model.")
+            print(
+                review(
+                    project_root(),
+                    chapter,
+                    args.reviewer,
+                    args.model,
+                    args.endpoint,
+                    rounds=args.rounds,
+                    ceiling=args.call_cents,
+                    budget=args.budget_cents,
+                )
+            )
+            return 0
         report = audit(project_root(), chapter)
         count = sum(not r["exception"] for r in report["findings"])
         print(f"{len(report['frames'])} frames, {count} open findings in build/quality/{args.part}/{args.chapter}")
         return int(bool(count))
-    except (OSError, ValueError, KeyError, ImportError) as error:
+    except (OSError, ValueError, KeyError, ImportError, RuntimeError) as error:
         print(f"Quality check failed. Install the render extra and package the chapter. {error}")
         return 1
 
@@ -165,4 +183,10 @@ def add_parsers(sub):
     p = sub.add_parser("quality", help="Sample packaged video and check recorded scene geometry")
     p.add_argument("--part", required=True)
     p.add_argument("--chapter", required=True)
+    p.add_argument("--reviewer", choices=["local", "compatible"], help="Send sampled frames and narration for review")
+    p.add_argument("--model")
+    p.add_argument("--endpoint")
+    p.add_argument("--rounds", type=int, default=1)
+    p.add_argument("--call-cents", type=int, default=0)
+    p.add_argument("--budget-cents", type=int, default=0)
     p.set_defaults(func=command)

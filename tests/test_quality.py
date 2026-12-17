@@ -24,3 +24,52 @@ def test_layout_evidence():
         inspect(timing, {"c01/overlap/0,1": ""})
     cue.pop("layout")
     assert "unmeasured" in [i["issue"] for i in inspect(timing)]
+
+
+def test_review_limits_and_presets(course_root, monkeypatch):
+    import json
+    from unittest.mock import Mock
+
+    from course_kit.factory import teaching
+    from course_kit.registry import load_part
+
+    chapter = load_part("demo").chapter("D01")
+
+    def audit(root, chapter):
+        path = root / "build/quality/demo/D01/frame.png"
+        path.write_bytes(b"fixture")
+        return {"frames": [{"file": "frame.png"}], "findings": [{"issue": "clipping"}]}
+
+    monkeypatch.setattr(teaching, "audit", audit)
+    client = Mock()
+    monkeypatch.setattr(teaching, "HTTPConnection", client)
+    monkeypatch.setattr(teaching, "HTTPSConnection", client)
+    response = client.return_value.getresponse.return_value
+    response.status = 200
+    response.read.return_value = json.dumps(
+        {"choices": [{"message": {"content": "Check the 3 m label against 2 m."}}], "usage": {"total_tokens": 25}}
+    )
+    a = teaching.review(course_root, chapter, "local", "vision")
+    assert json.loads(a.read_text())["usage"]["total_tokens"] == 25
+    args = (course_root, chapter, "compatible", "vision", "https://example.org/v1/chat/completions")
+    with pytest.raises(ValueError):
+        teaching.review(*args, rounds=2, ceiling=10, budget=5)
+    b = teaching.review(*args, rounds=2, ceiling=10, budget=10)
+    assert "3 m" in json.loads(b.read_text())["advice"]
+    response.status = 403
+    with pytest.raises(teaching.StepFailed):
+        teaching.review(*args, rounds=3, ceiling=10, budget=20)
+    assert json.loads((b.parent / "review-3.json").read_text())["status"] == "failed"
+
+
+def test_voice_change(tmp_path, monkeypatch):
+    import json
+
+    from test_authoring import _course
+    from test_studio import _click, _enable_editing, _studio
+
+    root = _course(tmp_path)
+    app = _enable_editing(_studio(monkeypatch, root, edit=True))
+    next(n for n in app.number_input if n.label == "Speech speed").set_value(1.1).run()
+    _click(app, next(b.key for b in app.button if (b.key or "").startswith("speech_")))
+    assert json.loads((root / "content/narration_tts.json").read_text())["speech"]["speed"] == 1.1
