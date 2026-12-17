@@ -73,3 +73,15 @@ def test_voice_change(tmp_path, monkeypatch):
     next(n for n in app.number_input if n.label == "Speech speed").set_value(1.1).run()
     _click(app, next(b.key for b in app.button if (b.key or "").startswith("speech_")))
     assert json.loads((root / "content/narration_tts.json").read_text())["speech"]["speed"] == 1.1
+
+
+def test_review_alignment():
+    from course_kit.studio.inspection import baseline_frame
+
+    images = ["a" * 64 + ".png", "b" * 64 + ".png"]
+    first = dict(cue="c01", phase="start")
+    second = dict(cue="c02", phase="motion")
+    prior = dict(samples=[first, second], frames=images)
+    assert baseline_frame(prior, second) == images[1]
+    assert baseline_frame(prior, dict(cue="new", phase="start")) is None
+    assert baseline_frame({"frames": images}, first) is None

@@ -10,6 +10,16 @@ from course_kit._atomic import write_text_atomic
 from course_kit.narration.tts import LEXICON_FILE, SETTINGS_FILE, Lexicon
 
 
+def baseline_frame(prior, current):
+    """Match stable cue/phase IDs even after the author inserts or reorders cues."""
+    for sample, filename in zip(prior.get("samples", []), prior["frames"], strict=False):
+        if (sample["cue"], sample["phase"]) == (current["cue"], current["phase"]) and re.fullmatch(
+            r"[a-f0-9]{64}\.png", filename
+        ):
+            return filename
+    return None
+
+
 def evidence(root, lesson):
     folder = root / "build/quality" / lesson.part_id / lesson.chapter_id
     with st.expander("Quality review"):
@@ -30,8 +40,11 @@ def evidence(root, lesson):
         columns = st.columns(2 if logs else 1)
         if logs:
             prior = json.loads(logs[0].read_text(encoding="utf-8"))
-            if index < len(prior["frames"]) and re.fullmatch("[a-f0-9]{64}.png", prior["frames"][index]):
-                columns[0].image(str(folder / prior["frames"][index]), caption="First review")
+            previous = baseline_frame(prior, frames[index])
+            if previous and (folder / previous).is_file():
+                columns[0].image(str(folder / previous), caption="First review")
+            else:
+                columns[0].caption("No matching baseline for this cue and phase.")
         if re.fullmatch(r"[0-9]+-(start|motion|end)\.png", frames[index]["file"]):
             columns[-1].image(str(folder / frames[index]["file"]), caption="Latest check")
         for log in logs:

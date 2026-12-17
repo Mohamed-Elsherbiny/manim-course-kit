@@ -89,3 +89,13 @@ jobs:
             --title "Manim Course Kit 1.0.0rc1" --notes-file rc1.md \
             manim_course_kit-1.0.0rc1-py3-none-any.whl manim_course_kit-1.0.0rc1.tar.gz SHA256SUMS
           gh release view v1.0.0rc1 --json url,isPrerelease,assets,targetCommitish
+
+  teaching-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core
+      - run: uv run --locked --with av --with pillow python scripts/check_teaching.py
