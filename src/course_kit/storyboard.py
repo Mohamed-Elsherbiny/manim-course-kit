@@ -188,3 +188,19 @@ def add_parsers(sub):
     parser.add_argument("--part", required=True)
     parser.add_argument("--chapter", required=True)
     parser.set_defaults(func=command)
+
+
+def placement(style, layer, frame_width, frame_height):
+    """Fit without stretching. Return width, height and center in Manim coordinates."""
+    cw, ch = style["canvas"]
+    x, y, w, h = style["layout"][layer["slot"]]
+    iw, ih = layer["size"]
+    sx, sy = frame_width / cw, frame_height / ch
+    scale = min(w * sx / iw, h * sy / ih)
+    width, height = iw * scale, ih * scale
+    anchor = layer["anchor"]
+    u = {"left": 0, "right": 1}.get(anchor, 0.5)
+    v = {"top": 0, "bottom": 1}.get(anchor, 0.5)
+    center_x = x * sx + width / 2 + u * (w * sx - width) - frame_width / 2
+    center_y = frame_height / 2 - (y * sy + height / 2 + v * (h * sy - height))
+    return width, height, (center_x, center_y, 0)

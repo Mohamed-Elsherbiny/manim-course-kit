@@ -74,3 +74,49 @@ def test_invalid_visual_specs(course_root, mutate):
     mutate(style, board)
     with pytest.raises(ValueError):
         sb.validate_board(board, style, chapter)
+
+
+def test_placement_and_fallback_appearance(course_root):
+    from PIL import Image
+
+    from course_kit.authoring.artifacts import render_inputs_changed
+    from course_kit.video.inputs import render_inputs
+
+    chapter = load_part("demo").chapter("D01")
+    board = hybrid(chapter)
+    layer = board["cues"][0]["layers"][0]
+    layer.update(slot="right", anchor="left", provider="local")
+    w, h, (x, y, _) = sb.placement(sb.DEFAULT_STYLE, layer, 16, 9)
+    assert w / h == pytest.approx(596 / 336)
+    assert x - w / 2 == pytest.approx(984 / 120 - 8)
+    assert y - h / 2 > 4.5 - 930 / 120
+    timing = {"inputs": render_inputs(course_root, [])}
+    files = []
+    sb.write_text_atomic(course_root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE))
+    sb.write_text_atomic(course_root / sb.board_path(chapter), json.dumps(board))
+    assert render_inputs_changed(chapter, timing)
+    assert sb.load_storyboard(course_root, chapter, files.append).assets["c01", "title"] is None
+    timing["inputs"] = render_inputs(course_root, [], files)
+    assert render_inputs_changed(chapter, timing) == []
+    png = course_root / "assets/visuals/local/opener.png"
+    png.parent.mkdir(parents=True)
+    Image.new("RGB", (596, 336), "navy").save(png)
+    assert render_inputs_changed(chapter, timing) == ["assets/visuals/local/opener.png"]
+
+
+def test_studio_review(tmp_path, monkeypatch):
+    from test_studio import _click, _enable_editing, _studio
+
+    root = _course(tmp_path)
+    chapter = load_part("demo", root).chapter("D01")
+    sb.write_text_atomic(root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE))
+    sb.write_text_atomic(root / sb.board_path(chapter), json.dumps(hybrid(chapter)))
+    app = _studio(monkeypatch, root, edit=True)
+    assert not any(b.key.startswith("approve_story_") for b in app.button)
+    _enable_editing(app)
+    key = next(b.key for b in app.button if b.key.startswith("approve_story_"))
+    _click(app, key)
+    assert any("Storyboard approved" in s.value for s in app.success)
+    sb.write_text_atomic(root / sb.STYLE, json.dumps(sb.DEFAULT_STYLE, indent=2))
+    app.run()
+    assert any(b.key.startswith("approve_story_") and b.key != key for b in app.button)

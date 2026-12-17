@@ -372,6 +372,9 @@ def tab_video(root: str, lesson, chapter) -> None:
     if chapter is None:
         st.info("The artifacts of this chapter cannot be computed.")
         return
+    from course_kit.studio.story import preview
+
+    preview(Path(root), lesson, editing(root))
     for a in (chapter.video, chapter.timing, chapter.captions):
         st.markdown(f"{ICONS.get(a.status, '')} **{a.kind}** `{a.path.name}`: {a.status} ({a.evidence})"
                     + (f" — {a.detail}" if a.detail else ""))  # fmt: skip

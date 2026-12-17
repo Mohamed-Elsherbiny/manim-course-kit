@@ -23,6 +23,7 @@ from manim import DOWN, LEFT, RIGHT, UP, Axes, Dot, MathTex, Scene, Text, VGroup
 
 from course_kit.narration.tts import cue_audio_info
 from course_kit.registry import CUE_PAD, WORDS_PER_SECOND, load_part, project_root
+from course_kit.storyboard import load_storyboard, placement
 from course_kit.video.inputs import render_inputs
 
 # Dark slide palette plus the Okabe-Ito colour-blind-safe accents. Courses map meanings onto
@@ -150,6 +151,30 @@ class NarratedScene(Scene):
         self.audio_sources: set[str] = set()
         self.used_experiments: dict[str, str] = {}
         self.recorded_inputs: list[str] = []
+        self.storyboard = load_storyboard(project_root(), self.chapter, self.record_input)
+        self.story_art = {}
+        if self.storyboard:
+            self.camera.background_color = self.storyboard.style["palette"]["background"]
+
+    def _enter_art(self, cue_id):
+        from manim import FadeIn, ImageMobject
+
+        fades = []
+        for layer in self.storyboard.cues[cue_id]["layers"]:
+            source = self.storyboard.assets[cue_id, layer["id"]]
+            if source is None:
+                continue
+            width, _, center = placement(
+                self.storyboard.style, layer, self.camera.frame_width, self.camera.frame_height
+            )
+            image = ImageMobject(str(source)).scale_to_fit_width(width).move_to(center)
+            self.story_art[layer["id"]] = image
+            if layer["motion"] == "fade":
+                fades.append(FadeIn(image))
+            else:
+                self.add(image)
+        if fades:
+            self.play(*fades, run_time=0.4)
 
     def record_input(self, path) -> None:
         """Record a data file the scene reads (for example a generated dataset): editing it makes the
@@ -181,9 +206,14 @@ class NarratedScene(Scene):
             self.audio_sources.add(info["source"])
         else:
             target = c.words / WORDS_PER_SECOND + CUE_PAD
+        if self.storyboard:
+            self._enter_art(cue_id)
         yield
         remaining = target - (self.now() - start)
         self.wait(max(remaining, min_tail))
+        if self.story_art:
+            self.remove(*self.story_art.values())
+            self.story_art.clear()
         self.timings.append(
             {
                 "cue": cue_id,

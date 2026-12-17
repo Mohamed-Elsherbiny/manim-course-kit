@@ -112,9 +112,24 @@ def timing_mismatches(ch: ChapterSpec, timing: dict) -> list[Mismatch]:
 
 def render_inputs_changed(ch: ChapterSpec, timing: dict) -> list[str] | None:
     """Recorded render inputs (scene, course modules, data) that changed; ``None`` when not recorded."""
+    from course_kit.storyboard import board_path, load_storyboard
     from course_kit.video.inputs import changed_inputs
 
-    return changed_inputs(ch.video_path.parents[3], timing.get("inputs"))
+    root = ch.video_path.parents[3]
+    inputs = timing.get("inputs")
+    changes = changed_inputs(root, inputs)
+    board = board_path(ch)
+    if not (root / board).exists() or changes:
+        return changes
+    if changes is None or board.as_posix() not in inputs["files"]:
+        return [board.as_posix()]
+    # A formerly missing optional layer is now available.
+    assets = []
+    try:
+        load_storyboard(root, ch, assets.append)
+    except (ValueError, OSError):
+        return [board.as_posix()]
+    return [p.relative_to(root).as_posix() for p in assets if p.relative_to(root).as_posix() not in inputs["files"]]
 
 
 def rebuilt_captions(timing: dict) -> str | None:
