@@ -6,7 +6,11 @@
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Then begin 05.1 with the storyboard schema and compatibility tests. No production migration or release has taken place.
 
+**Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. Next deployment item after that is 08.4.
+
 ## History
+
+- 2026-12-17 · 07.5 Experimental Supabase email provider, CLI and Studio settings. Simulated Streamlit sign-in, failed code, expiry, logout, learner and reviewer tests passed. Full suite 318 passed, four socket skips and ten Copier warnings. Ruff passed. No messages sent or live services changed. Wizard commit passed both CI platforms and wheel build. Database commit passed Ubuntu and wheel build. Check Windows and the newest CI run.
 
 - 2026-12-17 · 06.5 Added [database preview and initialization](classroom.md) to the deployment workstream. Tested callback and placeholder rejection, redacted errors, SQLite preview, repeat application and rollback. Full suite 315 passed, four socket skips and ten Copier warnings. Ruff passed. The preceding wizard commit passed Ubuntu CI and wheel build. Check this commit on both platforms. Hosted database verification still belongs to 04.7. Next deployment item is 07.5 with synthetic accounts and a staging email provider.
 

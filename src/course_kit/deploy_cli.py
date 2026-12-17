@@ -115,7 +115,7 @@ def _git(root: Path, *args: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
-def guide(root: Path, url: str | None, *, emit=print, action="prepare") -> list[str]:
+def guide(root: Path, url: str | None, *, emit=print, action="prepare", email_codes=False) -> list[str]:
     problems = profile(root, action)
     if not (root / "streamlit_app.py").is_file():
         return problems
@@ -131,7 +131,22 @@ def guide(root: Path, url: str | None, *, emit=print, action="prepare") -> list[
     emit("Python      3.12 in Advanced settings")
     if url:
         course_id = json.dumps(load_course(root).course_id)
-        emit(f"""Classroom setup · register {url}/oauth2callback with your identity provider.
+        if email_codes:
+            emit(f"""Classroom setup · replace PROJECT_REF in both places. Use only a publishable key.
+
+[classroom]
+database_url = "REPLACE_WITH_POSTGRES_URI"
+
+[classroom.email_codes]
+project = "PROJECT_REF"
+publishable_key = "REPLACE_WITH_PUBLISHABLE_KEY"
+
+[[classroom.reviewers.{course_id}]]
+issuer = "https://PROJECT_REF.supabase.co/auth/v1"
+subject = "REPLACE_WITH_INSTRUCTOR_USER_ID"
+""")
+        else:
+            emit(f"""Classroom setup · register {url}/oauth2callback with your identity provider.
 For Google, replace placeholders in Streamlit Advanced settings → Secrets.
 
 [auth]
@@ -179,6 +194,9 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 
 def cmd_deploy(args) -> int:
     try:
+        if args.email_codes and (args.action != "guide" or not args.classroom):
+            print("Use --email-codes with deploy guide --classroom APP_URL.")
+            return 1
         if args.action == "database":
             from course_kit.classroom.setup import configure
 
@@ -186,7 +204,7 @@ def cmd_deploy(args) -> int:
         if args.apply:
             problems = ["Use --apply only with deploy database."]
         elif args.action == "guide":
-            problems = guide(project_root(), args.classroom)
+            problems = guide(project_root(), args.classroom, email_codes=args.email_codes)
         elif args.classroom:
             problems = ["Use --classroom with deploy guide."]
         else:
@@ -208,4 +226,5 @@ def add_parsers(sub) -> None:
     parser.add_argument("--target", choices=["streamlit-cloud"], default="streamlit-cloud")
     parser.add_argument("--classroom", type=app_url, metavar="APP_URL", help="Streamlit address for guide or database")
     parser.add_argument("--apply", action="store_true", help="Apply pending classroom database migrations")
+    parser.add_argument("--email-codes", action="store_true", help="Show Supabase email settings instead of Google")
     parser.set_defaults(func=cmd_deploy)

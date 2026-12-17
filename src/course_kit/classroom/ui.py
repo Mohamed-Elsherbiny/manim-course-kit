@@ -1,4 +1,4 @@
-"""Optional OIDC controls for the Streamlit application."""
+"""Optional OIDC and email sign-in controls for the Streamlit application."""
 
 import hashlib
 import json
@@ -14,15 +14,19 @@ from .review import instructor_page
 from .service import Classroom, Identity, identity
 
 
-def account_page(room: Classroom, course) -> bool:
+def account_page(room: Classroom, course, *, provider=None, viewer=None) -> bool:
     if room.course != course.course_id:
         raise ValueError("Classroom configuration belongs to a different course.")
-    viewer = identity(st.user.to_dict())
+    if provider is None:
+        viewer = identity(st.user.to_dict())
     if viewer is None:
-        st.sidebar.button("Sign in", on_click=st.login)
+        if provider:
+            provider.login()
+        else:
+            st.sidebar.button("Sign in", on_click=st.login)
     else:
         st.sidebar.caption(f"Signed in as {room.role(viewer)}")
-        st.sidebar.button("Sign out", on_click=st.logout)
+        st.sidebar.button("Sign out", on_click=provider.logout if provider else st.logout)
         if room.role(viewer) == "instructor" and st.sidebar.checkbox("Instructor review"):
             instructor_page(room, viewer)
             return True
@@ -62,7 +66,13 @@ def classroom_hooks(course):
         config = st.secrets.get("classroom", {})
     except StreamlitSecretNotFoundError:
         return AppHooks()
-    if not config or "auth" not in st.secrets:
+    provider = None
+    if config and "email_codes" in config:
+        from .email_codes import EmailCodes
+
+        settings = config["email_codes"]
+        provider = EmailCodes(settings["project"], settings["publishable_key"])
+    if not config or (not provider and "auth" not in st.secrets):
         return AppHooks()
     db = Database(config["database_url"])
     policy = config.get("courses", {}).get(course.course_id, {})
@@ -78,8 +88,8 @@ def classroom_hooks(course):
         deadlines,
         policy.get("rubrics", {}),
     )
-    viewer = identity(st.user.to_dict())
-    account = partial(account_page, room)
+    viewer = provider.viewer() if provider else identity(st.user.to_dict())
+    account = partial(account_page, room, provider=provider, viewer=viewer)
     if viewer is None:
         return AppHooks(account_page=account)
     controls = SubmissionControls(room, viewer)

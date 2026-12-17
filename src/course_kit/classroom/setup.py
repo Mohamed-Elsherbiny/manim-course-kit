@@ -21,23 +21,33 @@ def _required(section, key):
 
 
 def settings(root: Path, url: str | None) -> Database:
-    """Validate the kit's OIDC configuration for this course without authenticating."""
+    """Validate the kit's classroom configuration for this course without authenticating."""
     with (root / ".streamlit/secrets.toml").open("rb") as stream:
         config = tomllib.load(stream)
-    auth, room = config["auth"], config["classroom"]
-    for field in ("client_id", "client_secret", "cookie_secret"):
-        _required(auth, field)
-    if not _required(auth, "server_metadata_url").startswith("https://"):
-        raise SettingError("server_metadata_url")
-    callback = _required(auth, "redirect_uri")
-    if callback != (url or "http://localhost:8501") + "/oauth2callback":
-        raise SettingError("redirect_uri")
+    room = config["classroom"]
+    provider = None
+    if "email_codes" in room:
+        from .email_codes import EmailCodes
+
+        codes = room["email_codes"]
+        provider = EmailCodes(_required(codes, "project"), _required(codes, "publishable_key"))
+    else:
+        auth = config["auth"]
+        for field in ("client_id", "client_secret", "cookie_secret"):
+            _required(auth, field)
+        if not _required(auth, "server_metadata_url").startswith("https://"):
+            raise SettingError("server_metadata_url")
+        callback = _required(auth, "redirect_uri")
+        if callback != (url or "http://localhost:8501") + "/oauth2callback":
+            raise SettingError("redirect_uri")
     reviewers = room["reviewers"][load_course(root).course_id]
     if not isinstance(reviewers, list) or not reviewers:
         raise SettingError("reviewers")
     for reviewer in reviewers:
         _required(reviewer, "issuer")
         _required(reviewer, "subject")
+    if provider and not any(r["issuer"] == provider.issuer for r in reviewers):
+        raise SettingError("reviewer issuer")
     location = _required(room, "database_url")
     db = Database(location)
     if db.postgres:

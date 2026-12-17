@@ -99,3 +99,14 @@ cohort = "2026"
 ```
 
 Deadlines use the server clock at confirmation and require an explicit time zone. Previously saved confirmations remain safe to retry. Course progress stores chapter completion checkboxes for signed-in accounts. Anonymous courses and classrooms with save_progress disabled use session state.
+
+## Experimental Supabase email codes
+
+Use this option on a staging copy with synthetic users first. It removes the Google client setup for a new classroom. Existing OIDC classrooms keep their current behavior unless you explicitly add the email configuration.
+
+1. In Studio choose **Publish → Classroom → Use Supabase email codes** or run `course-kit deploy guide --classroom https://my-course.streamlit.app --email-codes`.
+2. In [Supabase Auth](https://supabase.com/docs/guides/auth/auth-email-passwordless), enable email sign-in and include `{{ .Token }}` in the Magic Link template. Configure [SMTP](https://supabase.com/docs/guides/auth/auth-smtp) and rate limits for the class. Disable public signup for invitation-only projects. Provision the intended test accounts in advance. Anyone with a confirmed email account in this project can act as a learner. Use a dedicated project when the roster needs to be restricted.
+3. Put the generated classroom block in private settings. Replace both project references with the same 20-character project ref. Use an `sb_publishable_` key, never a secret or service-role key. Set the reviewer subject to the Supabase Auth user ID, not an email address. Configure PostgreSQL separately using the private database URI and run the preview above. Email mode takes precedence over any Google configuration.
+4. Sign in with two learners and a separate reviewer. Verify incorrect and expired codes, actual email delivery, learner isolation, saved work after sign-out and reviewer privileges. Sign-in clears unsaved session state. The server checks the current user on each rerun, retains no refresh token and requires another code after session expiry. Local logout clears session state even if the provider is unavailable.
+
+Switching providers changes identity keys. Existing Google records remain under their original issuer and subject. Do not switch a live course until a verified mapping and rollback have been rehearsed on a copy. Never merge accounts solely by matching email addresses. To restore Google sign-in remove the email_codes table and restore the prior OIDC settings.

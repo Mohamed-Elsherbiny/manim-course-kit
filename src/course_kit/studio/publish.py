@@ -50,6 +50,7 @@ def panel(root: Path, editing: bool):
         st.code("uv run streamlit run streamlit_app.py", language="bash")
         return
     url = None
+    codes = False
     if mode == "Classroom":
         st.caption("Enable classroom hooks and the classroom extra. Keep credentials in Streamlit Secrets.")
         value = st.text_input("App URL", placeholder="https://my-course.streamlit.app", key=f"url_{root}")
@@ -60,14 +61,16 @@ def panel(root: Path, editing: bool):
         except argparse.ArgumentTypeError as error:
             st.error(str(error))
             return
-        st.code(f"course-kit deploy guide --classroom {url}", language="bash")
+        codes = st.checkbox("Use Supabase email codes (experimental)", key=f"codes_{root}")
+        option = " --email-codes" if codes else ""
+        st.code(f"course-kit deploy guide --classroom {url}{option}", language="bash")
     else:
         st.caption("Guest lessons require no database or Google OAuth setup.")
         st.code("course-kit deploy guide", language="bash")
     if not editing:
         st.info("Start Studio with --edit and enable editing to prepare files.")
         return
-    key = f"preview_{root}_{url}"
+    key = f"preview_{root}_{url}_{codes}"
     try:
         preview = st.button("Preview cloud files", key="publish_preview")
         if preview:
@@ -100,12 +103,15 @@ def panel(root: Path, editing: bool):
             st.success("Local cloud files prepared.")
         st.session_state.pop(key)
         lines = []
-        problems = deploy.guide(root, url, action="check", emit=lambda *items: lines.append(" ".join(items)))
+        problems = deploy.guide(
+            root, url, action="check", email_codes=codes, emit=lambda *items: lines.append(" ".join(items))
+        )
         for line in lines:
-            if "[auth]" in line:
-                note, config = line.split("[auth]", 1)
+            marker = "[classroom]" if codes else "[auth]"
+            if line.startswith("Classroom setup") and marker in line:
+                note, config = line.split(marker, 1)
                 st.text(note)
-                st.code("[auth]" + config, language="toml")
+                st.code(marker + config, language="toml")
             else:
                 st.text(line)
         if url:

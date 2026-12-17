@@ -36,6 +36,8 @@ For updates, rerun the guide, review changes and push to the connected branch. [
 
 ## Optional classroom setup
 
+For experimental [Supabase email codes](classroom.md#experimental-supabase-email-codes), follow that setup instead of the Google steps below. Keep the existing Google configuration for live courses until account mapping has been rehearsed.
+
 Enable the kit's classroom extra in runtime dependencies, refresh the lock and wire [classroom hooks](classroom.md) into the root app. Substitute your actual app address here.
 
 ```sh
