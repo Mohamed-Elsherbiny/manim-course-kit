@@ -50,3 +50,7 @@ jobs:
           FFMPEG=$(.wheel-test/bin/python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
           "$FFMPEG" -f lavfi -i color=size=320x180:duration=4 -c:v libx264 -pix_fmt yuv420p "$KIT_BROWSER_VIDEO"
           .wheel-test/bin/python -m pytest tests/test_learning.py -k keyboard_player
+      - name: Scaffold and preview two courses with overlapping chapter IDs
+        run: |
+          uv pip install --python .wheel-test/bin/python copier plotly
+          .wheel-test/bin/python scripts/check_catalog_wheel.py

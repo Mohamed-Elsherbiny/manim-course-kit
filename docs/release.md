@@ -45,3 +45,14 @@ Use a new output directory with exactly one wheel. On Windows choose Scripts/pyt
 The development wheel passed the local fixture run in 1.24 seconds on Python 3.12.16. Use 20 seconds per AppTest run as a smoke timeout. The [draft benchmark](hybrid-benchmark.md) records single-run times. Measure repeated cold and warm runs on the same runner before setting render regression thresholds. Use no paid calls in CI. Keep live model review opt-in with a separately approved spend limit.
 
 Do not freeze the candidate or tag v1 while release checks in [the roadmap](../ROADMAP.md) remain open. Record each platform, revision, outcome and remaining work in [progress](progress.md). Before a release, update version, changelog and release notes together, rebuild and retest the exact wheel and record its digest and tag. Maintain regression fixtures for old schema files, account isolation, translated editions, storage access, browser changes and provider failures.
+
+### Rehearse a shared deployment locally
+
+After the clean wheel check, install Copier and Plotly into the same environment and run the following from the kit repository.
+
+```sh
+uv pip install --python .wheel-test/bin/python copier plotly
+.wheel-test/bin/python scripts/check_catalog_wheel.py
+```
+
+The check creates two disposable courses from the installed template, initializes their Cloud profiles, confirms that incomplete courses fail the publication checks and visits S01 in each guest course. No hosting account is used. Repeat with real packaged media, reviewer grants and staging accounts for the hosted test.

@@ -14,6 +14,8 @@
 
 ## History
 
+- 2026-12-17 · 10.4 Installed Copier and Plotly after the clean runtime check. Generated two temporary courses from the packaged template, initialized Cloud profiles, verified that incomplete courses fail preflight and switched between both S01 chapters in the guest catalog. Added the rehearsal to CI. Hosted publication, classroom and rollback remain open.
+
 - 2026-12-17 · 07.1, 08.2, 10.2. [CI run](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50144610267) at 49dd579 passed Linux (370 passed, one skip), Windows (366 passed, five skips), clean wheel and a dedicated Chrome test for keyboard hints, resume, replay and captions. Both test jobs reported ten warnings. Paired English and French Kalman lessons passed terminology, timing, WebVTT and experiment checks. Changing the English objective invalidated review. Reverting restored it. Added video, timing and caption digests and rechecked both editions. Continue with 08.3 storage and Moodle evidence while awaiting the earlier staging checks.
 
 - 2026-12-17 · 10.1–10.4 Manifest dry run, backup, guarded restore, extension and CLI contract checks, wheel smoke script and operator guide. 96 isolated tests passed with one browser skip. Chromium download returned 403. A clean Python 3.12.16 install of the development wheel passed the fixture in 1.24 s, restored synthetic SQLite progress, loaded Kalman metrics (0.69, 28.15 m, 1.66 m) and passed deploy check. GitHub CI passed Windows, Linux and build on 85cf185. No stable freeze, production changes or tag.
