@@ -2,7 +2,7 @@
 
 [Resume work](docs/progress.md) · [Reference course](https://github.com/Mohamed-Elsherbiny/rls-to-kalman-course) · [Current capabilities](README.md)
 
-[Stable core 1.0.0](docs/v1.md) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)
+[Stable core 1.0.0](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0) covers local production, playback, classroom tools and exports. The owner deferred hosted and live provider verification to 1.1 on 2026-12-17. [Release evidence](docs/progress.md)
 
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
@@ -64,7 +64,7 @@ Local planning and recovery are implemented. See 09.1 below for hosted verificat
 
 - [x] 10.1 Freeze the public API, extension contracts, schemas and CLI after compatibility tests. Provide versioned migrations, dry runs, backups, rollback and deprecation guidance from 0.3 onward.
 - [x] 10.2 Automate clean installs, template upgrades, browser tests, reference renders, accessibility checks, database recovery and hosted smoke tests. Establish measured performance and cost budgets.
-- [ ] 10.3 Publish instructor, contributor and migration guides plus a reproducible example. Verify the release candidate from a built wheel, document known limitations and record the stable tag and maintenance backlog.
+- [x] 10.3 Publish instructor, contributor and migration guides plus a reproducible example. Verify the release candidate from a built wheel, document known limitations and record the stable tag and maintenance backlog.
 
 ## 1.1 · Experimental hosted and provider checks
 

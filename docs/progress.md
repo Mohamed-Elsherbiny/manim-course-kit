@@ -4,7 +4,12 @@
 
 ## Resume here
 
-**1.0.0 stable core** · GitHub-only release prepared. Confirm the release job, tag, digest and assets before marking 10.3 complete. PyPI and production remain unchanged.
+**[Stable core v1.0.0](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0)** · Published on GitHub on 2026-12-17 from [8daffc4](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/8daffc48cc0a7bbdfb95715407cd6268d34a3dce). [Release workflow](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50172710303) · [Install and upgrade](v1.md). PyPI and production remain unchanged.
+
+The release tag matches the tested commit. Both published digests matched an independent local build. The release includes SHA256SUMS.
+
+- Wheel SHA-256 `9002aa55f7a19f554b5e1903f299f963be55f383199126b8e06369f5f856ff3a`
+- Source archive SHA-256 `431cd9805a84d1dba7db6d2849956abd0959247d3b55e68ab2973b8189e7c617`
 
 **1.1 experimental** · Begin with 04.7 on an isolated hosted course. The supplied link reached a Community Cloud access screen. Verify startup, playback, account mapping, reviewer isolation and rollback with synthetic accounts. Continue 05.2 with authorized Canva REST jobs and 06.2 with a general vision endpoint and approved budget. Complete 09.1 and 10.4 with the hosted revision and a second course. See the [roadmap](../ROADMAP.md) and [migration guide](classroom-migration.md).
 
@@ -15,6 +20,8 @@
 GitHub prerelease only. The stable PyPI channel and production course remain unchanged. The tag points to the tested commit. Use the wheel and SHA256SUMS attached to that release. Wheel SHA256 is `58addc0d0b3f8a77c7f54cf82d0afebf25d9f0dcd9e1452016a31ddf3bf412d4`.
 
 ## History
+
+- 2026-12-17 · 10.3 Published stable core v1.0.0 after seven passing jobs. Ubuntu passed 377 tests with one skip and Windows passed 373 with five skips. Both reported 12 warnings. Reinstalled the wheel in a separate Python 3.12.16 environment, checked migration and recovery in 1.39 seconds, switched two generated courses and verified the v1.0.0 Git pin. Resume at 04.7 for 1.1.
 
 - 2026-12-17 · Owner approved the tested core for GitHub and deferred hosted and provider verification to 1.1. Generated courses now use the stable GitHub tag. Release automation waits for all seven test jobs. Local regression checks passed 29 tests.
 
