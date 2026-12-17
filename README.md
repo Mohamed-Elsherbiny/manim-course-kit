@@ -2,7 +2,7 @@
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
-**Testing 1.0.0rc1** · See the [candidate install and limitations](docs/rc1.md). The regular PyPI installation below uses the stable channel.
+**Stable core 1.0.0** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0) · [Install and upgrade](docs/v1.md). Live Canva REST, general vision review and hosted rollout remain experimental for 1.1.
 
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
@@ -335,6 +335,8 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 ## Installation
 
+For v1.0.0 download the wheel from GitHub and follow the [installation steps](docs/v1.md). The following commands target the earlier PyPI channel.
+
 course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
 <https://github.com/Mohamed-Elsherbiny/manim-course-kit>. Install the command once, globally:
@@ -361,7 +363,7 @@ GitHub.Copilot`), Git, and for videos a LaTeX distribution with `latex` and `dvi
 (MiKTeX or TeX Live). Each course has its own environment that depends on `manim-course-kit`
 from PyPI, from a checkout by path (editable), or from a Git URL (`course_kit_source` in the
 template: `pypi`, `path` or `git`). `course-kit new` uses the path of an editable checkout, and
-otherwise the PyPI release that is installed (`>=` its version).
+the GitHub tag for 1.0.0 and RC wheels, and otherwise the PyPI release that is installed (`>=` its version).
 
 Courses created before 0.2.0 name the dependency `course-kit`. Because uv checks that a path or Git
 source has the same name as its package, rename it to `manim-course-kit` in the course's
@@ -839,7 +841,7 @@ uv run python scripts/check_downstream.py ..\sysID_course --candidate D:\worktre
 
 ### Releasing
 
-Releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
+Version 1.0.0 is GitHub-only. Other releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
 (no API tokens). Bump `version` in `pyproject.toml`, add a `CHANGELOG.md` entry, then:
 
 ```bash

@@ -1,6 +1,6 @@
 name: Release
 
-# A tag v* publishes to TestPyPI; publishing a GitHub Release for that tag publishes to PyPI.
+# v1.0.0 is GitHub-only. For other releases, a tag v* publishes to TestPyPI; publishing a GitHub Release for that tag publishes to PyPI.
 on:
   push:
     tags: ["v*"]
@@ -37,7 +37,7 @@ jobs:
           path: dist/
 
   testpypi:
-    if: github.event_name == 'push'
+    if: github.ref_name != 'v1.0.0' && github.event_name == 'push'
     needs: build
     runs-on: ubuntu-latest
     environment:
@@ -56,7 +56,7 @@ jobs:
           skip-existing: true
 
   pypi:
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.ref_name != 'v1.0.0' && github.event_name == 'release' && !github.event.release.prerelease
     needs: build
     runs-on: ubuntu-latest
     environment:

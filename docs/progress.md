@@ -2,23 +2,22 @@
 
 [Roadmap](../ROADMAP.md) · Working branch `development/roadmap-v04` · Baseline 0.3.0
 
-## Published candidate
+## Resume here
+
+**1.0.0 stable core** · GitHub-only release prepared. Confirm the release job, tag, digest and assets before marking 10.3 complete. PyPI and production remain unchanged.
+
+**1.1 experimental** · Begin with 04.7 on an isolated hosted course. The supplied link reached a Community Cloud access screen. Verify startup, playback, account mapping, reviewer isolation and rollback with synthetic accounts. Continue 05.2 with authorized Canva REST jobs and 06.2 with a general vision endpoint and approved budget. Complete 09.1 and 10.4 with the hosted revision and a second course. See the [roadmap](../ROADMAP.md) and [migration guide](classroom-migration.md).
+
+## Previous candidate
 
 [1.0.0rc1](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0rc1) · 2026-12-17 · [17d7203](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/17d720380ddaff4f679b1b8b1285c88da47aaa27) · [Release CI](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50157903169)
 
 GitHub prerelease only. The stable PyPI channel and production course remain unchanged. The tag points to the tested commit. Use the wheel and SHA256SUMS attached to that release. Wheel SHA256 is `58addc0d0b3f8a77c7f54cf82d0afebf25d9f0dcd9e1452016a31ddf3bf412d4`.
 
-## Resume here
-
-**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify external provider permissions and arrange hosted staging. Do not mark the stable release complete on local evidence alone. 06.4 is verified with live loopback OCR endpoints. Keep 06.2 open for general vision teaching review. Verify 10.4 from a new course through two-course staging before stable tagging.
-
-**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or stable release has taken place.
-
-**Deployment follow-up**. The wizard and database commands are implemented. 07.5 passed on disposable Supabase staging. Verify sender delivery and identity mapping separately before enabling it in production. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
-
-**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. The [paired benchmark](hybrid-benchmark.md) passed for six silent drafts with test SVGs. Review the shared legibility findings with final artwork and narration before publishing course media.
-
 ## History
+
+- 2026-12-17 · Owner approved the tested core for GitHub and deferred hosted and provider verification to 1.1. Generated courses now use the stable GitHub tag. Release automation waits for all seven test jobs. Local regression checks passed 29 tests.
+
 
 - 2026-12-17 · 05.5 Verified 12 draft renders and 354 samples. Repeating the first pair at the same caption boundary showed 22 findings on each side. Unified the default geometry and added a regression test. Local tests passed 36 with four PostgreSQL tests reserved for CI. 07.5 [Seven CI jobs passed](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50168018468), including real Supabase Auth delivery to a temporary mailbox, expiry, logout and reviewer isolation.
 

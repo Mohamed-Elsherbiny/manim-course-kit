@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "release/v1.0.0rc1"]
+    branches: [main, "release/v1.0.0"]
   pull_request:
 
 permissions:
@@ -55,41 +55,41 @@ jobs:
         run: |
           uv pip install --python .wheel-test/bin/python copier plotly
           .wheel-test/bin/python scripts/check_catalog_wheel.py
-      - name: Collect tested candidate files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0rc1'
+      - name: Collect tested release files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
         run: |
-          test "$(uv version --short)" = "1.0.0rc1"
+          test "$(uv version --short)" = "1.0.0"
           cd dist
-          sha256sum manim_course_kit-1.0.0rc1-py3-none-any.whl manim_course_kit-1.0.0rc1.tar.gz > SHA256SUMS
-          cp ../docs/rc1.md .
+          sha256sum manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz > SHA256SUMS
+          cp ../docs/v1.md .
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0rc1'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
         with:
-          name: candidate
+          name: release-files
           path: dist/
           if-no-files-found: error
 
-  publish-candidate:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0rc1' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
-    needs: [test, build]
+  publish-stable:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
+    needs: [test, build, teaching-review, upgrade-render, moodle-import, email-staging]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: candidate
-      - name: Publish the tested GitHub prerelease
+          name: release-files
+      - name: Publish the tested stable core on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum --check SHA256SUMS
-          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v1.0.0rc1" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release create v1.0.0rc1 --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Manim Course Kit 1.0.0rc1" --notes-file rc1.md \
-            manim_course_kit-1.0.0rc1-py3-none-any.whl manim_course_kit-1.0.0rc1.tar.gz SHA256SUMS
-          gh release view v1.0.0rc1 --json url,isPrerelease,assets,targetCommitish
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v1.0.0" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create v1.0.0 --target "$GITHUB_SHA" --latest \
+            --title "Manim Course Kit 1.0.0" --notes-file v1.md \
+            manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz SHA256SUMS
+          gh release view v1.0.0 --json url,isPrerelease,assets,targetCommitish
 
   teaching-review:
     runs-on: ubuntu-latest
