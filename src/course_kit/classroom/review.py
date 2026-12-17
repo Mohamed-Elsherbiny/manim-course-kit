@@ -2,6 +2,7 @@
 
 import streamlit as st
 
+from .assessment import summary
 from .service import Identity
 
 
@@ -10,6 +11,8 @@ def instructor_page(room, viewer):
     history = room.feedback(viewer, all_students=True)
     st.title("Instructor review")
     st.download_button("Download all grades", room.gradebook(viewer), "gradebook.csv", "text/csv")
+    with st.expander("Cohort statistics"):
+        st.table(summary(room, viewer))
     pending = st.checkbox("Awaiting feedback only", value=True)
     cohorts = sorted(set(room.cohorts.values()))
     cohort = st.selectbox("Cohort", cohorts, index=None) if cohorts else None
@@ -35,12 +38,23 @@ def instructor_page(room, viewer):
             st.code(answer, language=None)
             for grade, comment, date in notes:
                 st.text(f"{date} · {grade}\n{comment}")
+            suggestion = ""
+            if item in room.suggestions:
+                try:
+                    suggestion = room.suggestions[item](answer)
+                except (ValueError, TypeError, ArithmeticError):
+                    st.caption("No automatic check available. Review manually.")
+                if suggestion:
+                    st.text(f"Advisory only · {suggestion}")
             with st.form(f"feedback_{issuer}_{subject}_{work}", clear_on_submit=True):
                 rubric = room.rubrics.get(item)
                 grade = st.selectbox("Grade", rubric) if rubric else st.text_input("Grade")
                 comment = st.text_area("Feedback")
+                confirmed = not suggestion or st.checkbox("I reviewed the suggestion and chose the grade")
                 if st.form_submit_button("Save feedback"):
-                    if comment.strip():
+                    if not confirmed:
+                        st.warning("Review the suggestion first.")
+                    elif comment.strip():
                         room.add_feedback(viewer, owner, work, grade, comment)
                         st.rerun()
                     else:

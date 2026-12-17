@@ -22,6 +22,7 @@ from course_kit.registry import ChapterSpec, PartSpec, available_parts, load_cou
 from . import state, steps
 from .extensions import AppHooks, _hooks, _lab
 from .i18n import t
+from .learning import find_passage, interactive
 from .slides import render_slides
 
 ss = st.session_state
@@ -296,7 +297,8 @@ def _video(ch: ChapterSpec) -> None:
         # A chapter-specific container forces a fresh <video> element, so caption tracks of
         # a previously viewed chapter are never carried over by the browser.
         with st.container(key=f"video_{ch.id}"):
-            st.video(str(ch.video_path), subtitles=subtitles)
+            if not interactive(ch, media_timing(ch) or {}):
+                st.video(str(ch.video_path), subtitles=subtitles)
         timing = media_timing(ch) or {}
         sources = timing.get("audio_sources", [])
         if not timing.get("narrated"):
@@ -388,6 +390,7 @@ def _step_watch(part: PartSpec, ch: ChapterSpec, step, title: str) -> None:
     with right:
         tabs = st.tabs([t("transcript"), t("key_equations")] if ch.equations else [t("transcript")])
         with tabs[0], st.container(height=360):
+            find_passage(ch, media_timing(ch) or {})
             for cue in ch.narration:
                 st.markdown(cue.text)
         if ch.equations:

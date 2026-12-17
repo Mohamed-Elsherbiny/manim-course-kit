@@ -3,7 +3,7 @@
 import csv
 import io
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -133,6 +133,8 @@ class Classroom:
     cohorts: Mapping[Identity, str] = field(default_factory=dict)
     deadlines: Mapping[str, datetime] = field(default_factory=dict)
     rubrics: Mapping[str, list[str]] = field(default_factory=dict)
+
+    suggestions: Mapping[str, Callable[[str], str]] = field(default_factory=dict)
 
     def role(self, viewer: Identity | None) -> str:
         if viewer is None:

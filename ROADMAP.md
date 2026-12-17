@@ -42,9 +42,9 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 ## 0.7 · Learning and feedback
 
 - [ ] 07.1 Pause video at designated cue boundaries for predictions and hints. Preserve seek, replay, caption access and resume behavior. Verify keyboard navigation and teacher mode.
-- [ ] 07.2 Ground tutoring in authorized transcripts, notes and activity parameters. Cite chapter and timestamp, handle missing evidence and avoid disclosing restricted solutions. Require instructor review for generated grading suggestions.
-- [ ] 07.3 Add scientific rubric callbacks for RMSE, stability, covariance and innovation checks using trusted reference computations. Test known correct, incorrect and borderline submissions. Keep a human override trail.
-- [ ] 07.4 Aggregate completion, attempts, misconceptions and review queues by cohort. Document retention, export and deletion. Check counts against synthetic events and enforce course-level access.
+- [x] 07.2 Ground tutoring in authorized transcripts, notes and activity parameters. Cite chapter and timestamp, handle missing evidence and avoid disclosing restricted solutions. Require instructor review for generated grading suggestions.
+- [x] 07.3 Add scientific rubric callbacks for RMSE, stability, covariance and innovation checks using trusted reference computations. Test known correct, incorrect and borderline submissions. Keep a human override trail.
+- [x] 07.4 Aggregate completion, attempts, misconceptions and review queues by cohort. Document retention, export and deletion. Check counts against synthetic events and enforce course-level access.
 
 - [ ] 07.5 Add optional Supabase email codes alongside OIDC. Verify email delivery, expiry, logout, account mapping and reviewer isolation on staging. Preserve existing identities and the anonymous path.
 

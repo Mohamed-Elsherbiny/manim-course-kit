@@ -12,6 +12,8 @@
 
 ## History
 
+- 2026-12-17 · 07.1–07.4 [Learning and feedback](learning.md). 46 isolated tests passed including app, numeric thresholds, instructor access and cohort isolation. Predictions use a separate opt-in player. Chromium binary missing. Run the keyboard test with KIT_BROWSER_VIDEO and Playwright installed. 07.5 awaits staging.
+
 - 2026-12-17 · 06.2–06.4 Studio evidence, voice/speed/pronunciation controls and scene time estimates. One storyboard edit triggered one final render and reused five files. H.264 1080p30, four captions, 12 samples, two review flags. 33 isolated tests passed including simulated local and compatible review, failure and reservation limits. Live vision model evaluation, billing and numerical defect recognition remain unverified.
 
 - 2026-12-17 · 06.1 [Visual checks](quality.md) with 12 real Kalman evidence frames, one pace warning and a possible crossfade overlap. 22 isolated tests passed including seeded layout defects. Baseline test result collection rejected for unexpected telemetry. Use offline local checks and CI.

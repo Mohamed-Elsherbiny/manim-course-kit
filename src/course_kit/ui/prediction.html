@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<style>body{margin:0;font:1rem system-ui;color-scheme:light dark;color:CanvasText;background:Canvas}video{width:100%}button,summary{font:inherit;padding:.5rem;cursor:pointer}</style>
+<video controls playsinline aria-label="Lesson video"><track kind="captions" label="Transcript" default></video>
+<section hidden aria-live="polite"><p></p><details><summary>Hint</summary><span></span></details>
+<button>Resume</button></section>
+<script>
+const [url,points,vtt]=__DATA__;
+const video=document.querySelector('video'), panel=document.querySelector('section');
+const resume=panel.querySelector('button'), details=panel.querySelector('details');
+if(vtt)video.querySelector('track').src=URL.createObjectURL(new Blob([vtt],{type:'text/vtt'}));
+video.src=url;
+let previous=-1;
+function check(){
+  if(video.seeking || video.paused)return;
+  const now=video.currentTime;
+  const point=points.find(p=>previous<p.t && p.t<=now);
+  previous=now;
+  if(!point)return;
+  video.pause();
+  panel.querySelector('p').textContent=point.prompt;
+  details.hidden=!point.hint;
+  details.open=false;
+  details.querySelector('span').textContent=point.hint;
+  panel.hidden=false;
+  resume.focus();
+}
+video.onseeking=()=>{panel.hidden=true};
+video.onseeked=()=>{previous=video.currentTime-0.001;check()};
+video.onplay=()=>{panel.hidden=true;check()};
+video.ontimeupdate=check;
+resume.onclick=()=>{video.focus();video.play()};
+</script></html>

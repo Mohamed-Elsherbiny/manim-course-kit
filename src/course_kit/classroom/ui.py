@@ -72,7 +72,7 @@ def classroom_session():
     return config, provider, viewer
 
 
-def classroom_hooks(course, *, session=None):
+def classroom_hooks(course, *, session=None, suggestions=None):
     """Call from the course entry point before run(). Missing configuration keeps guest mode."""
     from functools import partial
 
@@ -96,6 +96,7 @@ def classroom_hooks(course, *, session=None):
         cohorts,
         deadlines,
         policy.get("rubrics", {}),
+        suggestions or {},
     )
     account = partial(account_page, room, provider=provider, viewer=viewer)
     if viewer is None:
