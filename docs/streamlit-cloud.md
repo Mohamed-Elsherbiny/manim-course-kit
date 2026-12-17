@@ -87,3 +87,22 @@ The guide checks for the hook name and dependencies and prints a Google configur
 `course-kit deploy init --target streamlit-cloud` creates missing cloud/streamlit_app.py and cloud/secrets.toml.example. `course-kit deploy prepare` also exports cloud/requirements.txt from the lock without default groups or the project itself. The entry point imports local code from src. Local authoring groups remain available. Existing entry points are preserved. Back up custom requirements and reconcile their packages in pyproject.toml before moving them aside.
 
 `course-kit deploy check` compares the export and checks local chapter files without writing the profile. Use it in CI after preparing and committing the profile.
+
+## Verify a guest revision and rehearse recovery
+
+On an isolated staging copy with Git metadata, set COURSE_SHOW_REVISION=1 in its environment. This exposes the checkout revision in the sidebar. Leave it unset for normal use. In a clean checkout of the expected course commit with Playwright and its Chromium installed, run the following with the exact first-part chapter label.
+
+```sh
+course-kit recovery smoke https://example.streamlit.app "1. A Kalman filter in one update" ../guest-check.json
+```
+
+This guest probe expects the standard player, a visible matching Git revision, playback, loaded captions and a successful midpoint seek. A login screen, locked chapter, iframe player or missing Git checkout cannot pass this probe. Check interactive players separately. Save the report alongside the branch, previous commit, classroom checks and compatible backup ID. Mark a revision known good only after those checks pass.
+
+For local SQLite choose a private location outside Git. The first command prints a SHA256. Use that saved value as DIGEST on the second command. Never use a live database as the restore destination.
+
+```sh
+course-kit recovery snapshot classroom.db ../backup.db
+course-kit recovery snapshot ../backup.db ../rehearsal.db --expected DIGEST
+```
+
+Verify progress, submissions and feedback against the rehearsal database. For hosted PostgreSQL use the provider's isolated restore instead. Freeze writes before a cutover, reconcile attempts received since backup and verify a compatible release against the copy. Revert code through a reviewed Git revert, regenerate the publication plan, verify staging again and only then switch traffic. Preserve both originals until reconciliation is complete.

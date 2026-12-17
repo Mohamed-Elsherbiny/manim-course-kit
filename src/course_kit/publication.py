@@ -7,7 +7,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from course_kit.deploy_cli import HEADER, _requirements, _write, guide
+from course_kit import deploy_cli
+from course_kit.deploy_cli import HEADER, _write, guide
 from course_kit.exercises import check
 from course_kit.registry import available_parts, load_part
 from course_kit.validate import validate_course
@@ -54,7 +55,7 @@ def catalog_profile(root: Path, *, prepare=False, committed=None):
     entries = catalog_entries(courses)
     required = ["catalog.toml", "streamlit_app.py", "uv.lock", "pyproject.toml", "requirements.txt"]
     requirements = root / "requirements.txt"
-    expected = _requirements(root)
+    expected = deploy_cli._requirements(root)
     if prepare:
         if requirements.is_symlink() or (
             requirements.exists() and not requirements.read_text(encoding="utf-8").startswith(HEADER)

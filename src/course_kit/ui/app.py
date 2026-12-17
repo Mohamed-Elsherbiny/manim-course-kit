@@ -10,6 +10,7 @@ chapters until the current one is mastered (mastery learning; teacher mode opens
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -147,6 +148,15 @@ def _next_open(part: PartSpec) -> str:
 
 def sidebar() -> tuple[PartSpec, str]:
     sb = st.sidebar
+    if os.getenv("COURSE_SHOW_REVISION") == "1":
+        from course_kit.deploy_cli import _git
+
+        try:
+            revision = _git(load_course().root, "rev-parse", "HEAD")
+        except OSError:
+            revision = ""
+        if revision:
+            sb.caption(f"Revision {revision}")
     parts = available_parts()
     sb.markdown(f"### :material/school: {load_course().title}")
     state.init("nav_part", next(iter(parts)))

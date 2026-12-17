@@ -43,6 +43,7 @@ from course_kit import (
     media_cli,
     narrate_cli,
     quality,
+    recovery,
     render_cli,
     storyboard,
     tools_cli,
@@ -76,6 +77,7 @@ def build_parser() -> argparse.ArgumentParser:
     storyboard.add_parsers(sub)
     benchmark.add_parsers(sub)
     quality.add_parsers(sub)
+    recovery.add_parsers(sub)
     handouts.add_parsers(sub)
     editions.add_parsers(sub)
     distribution.add_parsers(sub)

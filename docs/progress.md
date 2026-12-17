@@ -12,6 +12,8 @@
 
 ## History
 
+- 2026-12-17 · 09.1 Added [guest smoke and SQLite recovery](streamlit-cloud.md#verify-a-guest-revision-and-rehearse-recovery). Verified recovery to a separate file and rejection of wrong hashes and existing targets. 136 targeted checks passed after fixing an import-order dependency. No known-good hosted revision recorded.
+
 - 2026-12-17 · 08.1–08.3 [Distribution](distribution.md). Seven export and registry tests passed. Kalman export produced seven slides and PDF pages, a revision sheet, exercise files and a ZIP that passed integrity checks. Fixed documentation formatting caught by CI. Two full language renders, translated labels, storage providers and Moodle import still need verification.
 
 - 2026-12-17 · 07.1–07.4 [Learning and feedback](learning.md). 46 isolated tests passed including app, numeric thresholds, instructor access and cohort isolation. Predictions use a separate opt-in player. Chromium binary missing. Run the keyboard test with KIT_BROWSER_VIDEO and Playwright installed. 07.5 awaits staging.
