@@ -39,6 +39,7 @@ from course_kit import (
     jobs_cli,
     media_cli,
     narrate_cli,
+    quality,
     render_cli,
     storyboard,
     tools_cli,
@@ -71,6 +72,7 @@ def build_parser() -> argparse.ArgumentParser:
     canva_sync.add_parsers(sub)
     storyboard.add_parsers(sub)
     benchmark.add_parsers(sub)
+    quality.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
     p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")

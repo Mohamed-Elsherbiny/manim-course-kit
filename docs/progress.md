@@ -12,6 +12,8 @@
 
 ## History
 
+- 2026-12-17 · 06.1 [Visual checks](quality.md) with 12 real Kalman evidence frames, one pace warning and a possible crossfade overlap. 22 isolated tests passed including seeded layout defects. Baseline test result collection rejected for unexpected telemetry. Use offline local checks and CI.
+
 - 2026-12-17 · 05.5 Added course-kit benchmark and scene timing. Measured two Kalman draft variants with matching playback duration and experiment metadata. Verified six reference scripts, 59 cues, six WebVTT tracks, slides and fingerprints. Full paired rendering blocked at S01 MathTex. The copy has no audio or packaged videos and some source hashes differ. Full suite 353 passed, four socket skips and ten Copier warnings. Ruff passed.
 
 - 2026-12-17 · 05.4 [Scientific primitives](science.md). Checked distributions, bands, singular contours, unit conversions, sensor bearings, scaled axes and experiment changes. Instantiated Manim paths, matrix and block chain. Radar and robot fingerprints matched the reference helpers. A draft Kalman render and Streamlit AppTest agreed on the default experiment with gain 0.69, position 28.15 m and standard deviation 1.66 m. Full suite 352 passed, four socket skips and ten Copier warnings. Ruff passed.

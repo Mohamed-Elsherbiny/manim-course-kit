@@ -199,6 +199,31 @@ class NarratedScene(Scene):
         """Record which dataset the scene shows, so tests can check the app offers the same one."""
         self.used_experiments[key] = fingerprint
 
+    def update_mobjects(self, dt):
+        super().update_mobjects(dt)
+        if getattr(self, "_measuring", False) and self.now() >= self._next_measurement:
+            self._measure()
+            self._next_measurement = self.now() + 0.35
+
+    def _measure(self):
+        from manim import ManimColor
+
+        from course_kit.quality import capture
+
+        captions = [0, 0.862, 1, 1]
+        if self.storyboard:
+            w, h = self.storyboard.style["canvas"]
+            x, y, cw, ch = self.storyboard.style["captions"]
+            captions = [x / w, y / h, (x + cw) / w, (y + ch) / h]
+        self._layout.append(
+            dict(
+                time=round(self.now(), 3),
+                objects=capture(self),
+                background=ManimColor(self.camera.background_color).to_hex(),
+                captions=captions,
+            )
+        )
+
     def now(self) -> float:
         return float(self.renderer.time)
 
@@ -220,18 +245,24 @@ class NarratedScene(Scene):
             self.audio_sources.add(info["source"])
         else:
             target = c.words / WORDS_PER_SECOND + CUE_PAD
+        self._layout = []
+        self._next_measurement = start
+        self._measuring = True
         with ExitStack() as stack:
             if self.storyboard:
                 target = max(target, self._enter_art(cue_id, stack))
             yield
             remaining = target - (self.now() - start)
             self.wait(max(remaining, min_tail))
+            self._measure()
+            self._measuring = False
             if self.story_art:
                 self.remove(*self.story_art.values())
                 self.story_art.clear()
         self.timings.append(
             {
                 "cue": cue_id,
+                "layout": self._layout,
                 "beat": c.beat,
                 "start": start,
                 "end": self.now(),
