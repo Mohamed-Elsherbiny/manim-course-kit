@@ -103,7 +103,7 @@ def profile(root: Path, action: str) -> list[str]:
     return problems
 
 
-def _app_url(value: str) -> str:
+def app_url(value: str) -> str:
     value = value.rstrip("/").lower()
     if not re.fullmatch(r"https://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.streamlit\.app", value):
         raise argparse.ArgumentTypeError("Use the app address, for example https://my-course.streamlit.app")
@@ -115,21 +115,23 @@ def _git(root: Path, *args: str) -> str:
     return result.stdout.strip() if result.returncode == 0 else ""
 
 
-def _guide(root: Path, url: str | None) -> list[str]:
-    problems = profile(root, "prepare")
-    print("Streamlit Community Cloud · https://share.streamlit.io/ · Create app")
+def guide(root: Path, url: str | None, *, emit=print, action="prepare") -> list[str]:
+    problems = profile(root, action)
+    if not (root / "streamlit_app.py").is_file():
+        return problems
+    emit("Streamlit Community Cloud · https://share.streamlit.io/ · Create app")
     remote = _git(root, "remote", "get-url", "origin")
     match = re.fullmatch(r"(?:https://github.com/|git@github.com:)([\w.-]+/[\w.-]+?)(?:\.git)?", remote)
     if match:
-        print("Repository", match[1])
+        emit("Repository", match[1])
     else:
-        print("Select your course repository on GitHub.")
-    print("Branch", _git(root, "branch", "--show-current") or "(choose the pushed branch)")
-    print("Main file   cloud/streamlit_app.py")
-    print("Python      3.12 in Advanced settings")
+        emit("Select your course repository on GitHub.")
+    emit("Branch", _git(root, "branch", "--show-current") or "(choose the pushed branch)")
+    emit("Main file   cloud/streamlit_app.py")
+    emit("Python      3.12 in Advanced settings")
     if url:
         course_id = json.dumps(load_course(root).course_id)
-        print(f"""Classroom setup · register {url}/oauth2callback with your identity provider.
+        emit(f"""Classroom setup · register {url}/oauth2callback with your identity provider.
 For Google, replace placeholders in Streamlit Advanced settings → Secrets.
 
 [auth]
@@ -146,7 +148,7 @@ database_url = "REPLACE_WITH_POSTGRES_URI"
 issuer = "https://accounts.google.com"
 subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 """)
-        print("Apply the classroom migrations once before enabling submissions. See docs/classroom.md.")
+        emit("Apply the classroom migrations once before enabling submissions. See docs/classroom.md.")
         if "classroom_hooks" not in (root / "streamlit_app.py").read_text(encoding="utf-8"):
             problems.append("Check the entry point for classroom_hooks. See docs/classroom.md for custom apps.")
         requirements = root / "cloud/requirements.txt"
@@ -155,8 +157,8 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
             if not all(re.search(rf"^{name}==", packages, re.M | re.I) for name in ("psycopg", "authlib")):
                 problems.append("Add the classroom extra to the runtime dependencies and refresh uv.lock.")
     else:
-        print("Guest lessons need no Google login or database. Keep any existing app secrets.")
-    print("After pushing, verify the app URL and sharing settings in a signed-out window.")
+        emit("Guest lessons need no Google login or database. Keep any existing app secrets.")
+    emit("After pushing, verify the app URL and sharing settings in a signed-out window.")
     if not _git(root, "rev-parse", "--verify", "HEAD"):
         return [*problems, "Commit the course in Git and push it to GitHub before deploying."]
     committed = set(_git(root, "ls-tree", "-r", "--name-only", "-z", "HEAD", "--", ".").split("\0"))
@@ -178,7 +180,7 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 def cmd_deploy(args) -> int:
     try:
         if args.action == "guide":
-            problems = _guide(project_root(), args.classroom)
+            problems = guide(project_root(), args.classroom)
         elif args.classroom:
             problems = ["Use --classroom with deploy guide."]
         else:
@@ -199,6 +201,6 @@ def add_parsers(sub) -> None:
     parser.add_argument("action", choices=["init", "prepare", "check", "guide"])
     parser.add_argument("--target", choices=["streamlit-cloud"], default="streamlit-cloud")
     parser.add_argument(
-        "--classroom", type=_app_url, metavar="APP_URL", help="Print a Google OIDC example for deploy guide"
+        "--classroom", type=app_url, metavar="APP_URL", help="Print a Google OIDC example for deploy guide"
     )
     parser.set_defaults(func=cmd_deploy)

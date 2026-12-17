@@ -28,12 +28,16 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 - [ ] 05.4 Extract tested scientific primitives for densities, covariance ellipses, uncertainty bands, plots, paths, matrices, block diagrams and sensor geometry. Verify axis scaling, units and degenerate cases. Use shared experiment fingerprints in videos and labs.
 - [ ] 05.5 Benchmark all six lessons. Pair arm art with LS residuals, sensor acquisition with RLS updates, gyro with state prediction, IMU with fusion, radar with range/Jacobian and robot art with landmark dropouts. Compare render time, asset reuse, legibility and numerical agreement.
 
+- [x] 05.6 Add a Publish wizard to Course Studio. Support personal preview, guest lessons and classroom setup. Preview file changes, require explicit approval, check Git media and show the callback and hosting settings. Test read-only mode and course switching.
+
 ## 0.6 · Quality and Course Studio
 
 - [ ] 06.1 Sample start, motion and end frames per cue. Check clipping, unintended overlap, font size, contrast, caption clearance, resolution, pace, speech alignment and data fingerprints. Provide timestamped evidence and intentional exceptions.
 - [ ] 06.2 Add optional multimodal teaching review after deterministic checks. Bound repair rounds and spend, show before/after frames, preserve approvals and report unresolved issues. Verify with seeded layout and numerical defects.
 - [ ] 06.3 Add storyboard, design, voice, assessment, quality and deployment workspaces to the existing planner. Preview individual cues, change voice/speed/pronunciation, show downstream rebuild costs and support cancel/resume. Test a one-cue edit through final packaging.
 - [ ] 06.4 Exercise agent presets for local and OpenAI-compatible backends through the existing agent loop. Report time, usage and failures on the same small course fixture.
+
+- [ ] 06.5 Validate classroom settings without displaying credentials. Preview pending database versions, initialize explicitly and test repeated runs, failed migrations and rollback.
 
 ## 0.7 · Learning and feedback
 
@@ -42,14 +46,24 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 - [ ] 07.3 Add scientific rubric callbacks for RMSE, stability, covariance and innovation checks using trusted reference computations. Test known correct, incorrect and borderline submissions. Keep a human override trail.
 - [ ] 07.4 Aggregate completion, attempts, misconceptions and review queues by cohort. Document retention, export and deletion. Check counts against synthetic events and enforce course-level access.
 
+- [ ] 07.5 Add optional Supabase email codes alongside OIDC. Verify email delivery, expiry, logout, account mapping and reviewer isolation on staging. Preserve existing identities and the anonymous path.
+
 ## 0.8 · Publishing and languages
 
 - [ ] 08.1 Generate PDF notes, PPTX slides, revision summaries, exercise sheets, solution keys and notebooks from shared content. Extend existing notebook and teacher-slide support. Test equations, figures, page breaks and learner/instructor separation.
 - [ ] 08.2 Build parallel English and French editions with stable cue IDs, terminology, independent audio/timings, translated visual labels and shared numerical data. Flag stale translations and verify both editions after a source edit.
 - [ ] 08.3 Add local, GitHub Releases, Supabase, S3-compatible and external media adapters with checksums, captions and range playback checks. Validate an LMS export against a selected target platform and document supported interactions.
 
+- [ ] 08.4 Host a catalog of courses under one login and database. Scope navigation, media, sessions, enrollment, submissions, feedback and reviewer grants by course. Test switching between two courses with identical chapter IDs.
+
+## 0.9 · Deployment automation
+
+- [ ] 09.1 Generate a reviewed publication plan for the connected branch. Run checks before push, verify the hosted revision and media, and record a known-good revision. Rehearse rollback with compatible database backups. Require explicit approval for external changes.
+
 ## 1.0 · Stable release
 
 - [ ] 10.1 Freeze the public API, extension contracts, schemas and CLI after compatibility tests. Provide versioned migrations, dry runs, backups, rollback and deprecation guidance from 0.3 onward.
 - [ ] 10.2 Automate clean installs, template upgrades, browser tests, reference renders, accessibility checks, database recovery and hosted smoke tests. Establish measured performance and cost budgets.
 - [ ] 10.3 Publish instructor, contributor and migration guides plus a reproducible example. Verify the release candidate from a built wheel, document known limitations and record the stable tag and maintenance backlog.
+
+- [ ] 10.4 Verify Create → Preview → Publish from a clean installation for personal, guest and classroom use. Repeat with a second course sharing the deployment and document provider steps that still need an owner.

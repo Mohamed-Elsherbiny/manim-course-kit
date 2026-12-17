@@ -853,13 +853,17 @@ def _monitor(root: str) -> None:
 
 def right_panel(root: str, chapter_id: str, part_id: str) -> None:
     _monitor(root)
-    tabs = st.tabs(["Assistant", "Build", "Jobs"])
+    tabs = st.tabs(["Assistant", "Build", "Jobs", "Publish"])
     with tabs[0]:
         panel_assistant(root, chapter_id)
     with tabs[1]:
         panel_build(root, chapter_id, part_id)
     with tabs[2]:
         panel_jobs(root)
+    with tabs[3]:
+        from course_kit.studio.publish import panel
+
+        panel(Path(root), editing(root))
 
 
 # --------------------------------------------------------------------------- page
