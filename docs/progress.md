@@ -4,11 +4,15 @@
 
 ## Resume here
 
-**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Then begin 05.1 with the storyboard schema and compatibility tests. No production migration or release has taken place.
+**04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or release has taken place.
 
 **Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
 
+**Hybrid production**. Continue 05.2 with verified offline providers and authenticated Canva jobs. Preserve manual export and native courses.
+
 ## History
+
+- 2026-12-17 · 05.1 [Storyboards](storyboards.md) and style version 1. Validated the four-cue Kalman copy before and after initialization. Tests cover compatibility, preserved edits, cue order, dimensions, data sources and caption clearance. Full suite 341 passed, four socket skips and ten Copier warnings. Ruff passed. Prior publication CI passed both platforms and wheel build.
 
 - 2026-12-17 · 09.1 [Reviewed publication](streamlit-cloud.md#publish-updates-to-a-connected-branch) for single courses and catalogs. A disposable Git remote verified preview, stale approval rejection, push, revision check, reverts restoring the original tree and detection of a removed private file in outgoing history. Catalog checks detected missing and uncommitted second-course assets. Full suite 325 passed, four socket skips and ten Copier warnings. Ruff passed. Catalog commit passed Ubuntu, Windows and wheel build. No live course push, hosted verification or database rollback.
 

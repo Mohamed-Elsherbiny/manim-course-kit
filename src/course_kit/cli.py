@@ -38,6 +38,7 @@ from course_kit import (
     media_cli,
     narrate_cli,
     render_cli,
+    storyboard,
     tools_cli,
     validate,
     visuals,
@@ -65,6 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     check_cli.add_parsers(sub)
     deploy_cli.add_parsers(sub)
     visuals.add_parsers(sub)
+    storyboard.add_parsers(sub)
     validate.add_parsers(sub)
     p = sub.add_parser("scripts", help="write readable narration scripts from the content JSON")
     p.add_argument("--part", choices=parts_if_in_course() or None, help="default: every part")

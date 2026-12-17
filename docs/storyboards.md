@@ -1,0 +1,43 @@
+# Direct a chapter with a storyboard
+
+A storyboard is optional. Existing Manim chapters need no changes. To start, use a real part and chapter ID from the course.
+
+```sh
+course-kit storyboard init --part part01 --chapter S01
+course-kit storyboard check --part part01 --chapter S01
+course-kit validate
+```
+
+Initialization only creates missing files. It writes one shared `content/visual_style.json` and one `content/part01/storyboards/S01.json` with native cues. Check prints the live narration beside each visual mode. Keep cue IDs in narration order, exactly once. When the script gains or loses a cue, update the board explicitly. Text changes need no copying.
+
+## Style version 1
+
+Use a positive 16:9 canvas such as 1920 × 1080. All rectangles are integer pixels measured from the top left as [x, y, width, height]. The caption rectangle reserves space for the player. Layout slots must fit inside the canvas and clear the captions. A stage slot is required. Alternative slots may overlap each other. Palette roles include background, text and accent as six-digit hex colors. Typography specifies a family and positive title and body sizes in Manim units.
+
+## Cue version 1
+
+For the Kalman pilot the first cue introduces the vehicle. [Import the title PNG](canva.md) under the name opener, then replace the matching cue object in the generated board. Use the actual pixel dimensions of your export.
+
+```json
+{
+  "cue": "c01",
+  "mode": "hybrid",
+  "data_source": null,
+  "layers": [
+    {
+      "id": "vehicle-title",
+      "provider": "canva",
+      "asset": "opener",
+      "size": [596, 336],
+      "slot": "stage",
+      "anchor": "center",
+      "motion": "fade",
+      "fallback": "native"
+    }
+  ]
+}
+```
+
+Keep c02 through c04 native with empty layers for the prediction, measurement and update. Manim computes the curves and labels from the course's numerical core. Set data_source to a declared chapter experiment ID when applicable. It identifies the source without executing expressions from JSON.
+
+Layer IDs are unique within each cue. Use lowercase letters, digits, hyphens and underscores for asset and layer names. Providers are canva, local or generated. Align inside a named slot with center, left, right, top or bottom. Motion is still or fade. Fallback is native for optional art and error for required art. Native cues must have no layers. Hybrid cues need at least one.

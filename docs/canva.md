@@ -20,3 +20,5 @@ with self.cue("c01"):
 The importer writes assets/visuals/canva/vehicle/manifest.json and a PNG named by its SHA-256 digest. The manifest contains the source filename, design ID, page, dimensions and declared rights. Commit both files when permitted. Render from the local cache without credentials. For revisions repeat the import with the same name and inspect course-kit media plan. Previous image bytes remain available for rollback. Only scenes registering this asset depend on its manifest.
 
 Export movable layers separately. Keep measurements, coordinate transforms and equations in Manim. Canva changes reach a course on the next import.
+
+Use [storyboards](storyboards.md) for per-cue visual directions and shared style settings.

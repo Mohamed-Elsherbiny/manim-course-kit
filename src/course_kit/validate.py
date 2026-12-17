@@ -391,6 +391,13 @@ def _course_checks(
         lexicon = tts.Lexicon.load(root)
     except (OSError, ValueError, KeyError) as exc:
         return [*problems, Problem(f"narration settings: {exc}", settings_file)]
+    from course_kit import storyboard
+
+    if (root / storyboard.STYLE).exists():
+        try:
+            storyboard.validate_style(storyboard.read_json(root / storyboard.STYLE))
+        except (OSError, ValueError) as error:
+            add([f"{storyboard.STYLE}: {error}"], storyboard.STYLE, field="visual_style")
     chapter_ids: dict[str, str] = {}
     activity_parts: dict[str, str] = {}
     ordered: list[tuple[str, ChapterSpec]] = []
@@ -441,6 +448,11 @@ def _course_checks(
         scenes = root / scene_file
         scene_source = scenes.read_text(encoding="utf-8") if scenes.exists() else ""
         for ch in part.chapters:
+            try:
+                storyboard.load_storyboard(root, ch)
+            except (OSError, ValueError) as error:
+                board = storyboard.board_path(ch).as_posix()
+                add([f"{board}: {error}"], board, part_id, ch.id, "storyboard")
             narration = f"{where}/narration/{ch.id}.json"
             if ch.id in chapter_ids:
                 message = f"{where}: chapter id {ch.id} is also used in {chapter_ids[ch.id]}"

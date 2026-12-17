@@ -22,7 +22,7 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 
 ## 0.5 · Hybrid production
 
-- [ ] 05.1 Define validated visual style and per-cue storyboard schemas. Specify palette roles, typography, caption bounds, layout, anchor points, motion, narration, data source, native/hybrid mode and fallbacks. Reject missing cue IDs and incompatible dimensions.
+- [x] 05.1 Define validated visual style and per-cue storyboard schemas. Specify palette roles, typography, caption bounds, layout, anchor points, motion, narration, data source, native/hybrid mode and fallbacks. Reject missing cue IDs and incompatible dimensions.
 - [ ] 05.2 Add a provider interface for local art, Canva and optional generated illustrations. Use MCP for design creation and review where available. Use authenticated REST jobs for supported template autofill and export. Verify account capabilities, poll with bounds, retry transient failures, download atomically, cache by revision and verify hashes. Keep credentials and temporary URLs out of Git. Test provider failure and offline replay.
 - [ ] 05.3 Compose independent PNG layers and compatible local SVGs in Manim. Support timed clips with regenerated timing, WebVTT and teacher slides. Preview and approve designs in Studio. Keep equations, trajectories and data transforms in code.
 - [ ] 05.4 Extract tested scientific primitives for densities, covariance ellipses, uncertainty bands, plots, paths, matrices, block diagrams and sensor geometry. Verify axis scaling, units and degenerate cases. Use shared experiment fingerprints in videos and labs.
