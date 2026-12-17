@@ -20,6 +20,8 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## History
 
+- 2026-12-17 · 07.5 The stack started, but the mailbox reader failed on an unexpected message. Match the configured subject and read both MIME alternatives.
+
 - 2026-12-17 · 04.7 Added a separate instructor CSV with answers and latest feedback. Twelve classroom tests passed. 07.5 Updated the local SMTP configuration after the CLI rejected the old inbucket section.
 
 - 2026-12-17 · 04.7 Private rehearsal passed on both the original and RC1 wheel. Verified six MP4s, 59 cues, original browser editor flow, captions and seek. Two disposable PostgreSQL databases preserved 24 synthetic submissions and 12 comments with matching CSV identities and feedback, access isolation and unchanged rollback source. Deployment still needs hosted checks. 10.2 [All six jobs passed](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50165567866), including guest revision, playback, captions and seek. Upgraded example took 8.07 s and retained three small-type flags during cue three. Added an isolated Supabase email test for 07.5. Verify the staging job before closing it.

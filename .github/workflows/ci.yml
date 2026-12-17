@@ -172,7 +172,7 @@ jobs:
       - name: Start disposable auth and local mail capture
         run: |
           mkdir supabase
-          printf '<p>Kit code {{ .Token }}</p>\n' > supabase/kit.html
+          printf '<html><body><p>Kit code {{ .Token }}</p></body></html>\n' > supabase/kit.html
           cat > supabase/config.toml <<'TOML'
           project_id = "kit-email-ci"
           [api]
@@ -188,7 +188,7 @@ jobs:
           site_url = "http://127.0.0.1:8501"
           enable_signup = true
           [auth.email]
-          enable_signup = true
+          enabled = true
           enable_confirmations = false
           max_frequency = "1s"
           otp_expiry = 60

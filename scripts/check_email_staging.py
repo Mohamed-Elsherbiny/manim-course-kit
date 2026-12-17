@@ -28,9 +28,9 @@ def mailbox(path):
 def receive(address):
     for _ in range(30):
         for msg in mailbox("messages")["messages"]:
-            if msg["To"][0]["Address"] == address:
+            if msg["To"][0]["Address"] == address and msg["Subject"] == "Kit test":
                 mail = mailbox("message/" + msg["ID"])
-                match = re.search(r"Kit code (\d{6,10})", mail["HTML"])
+                match = re.search(r"Kit code (\d{6,10})", (mail.get("HTML") or "") + " " + (mail.get("Text") or ""))
                 if not match:
                     raise RuntimeError("Unexpected local mail template")
                 return match.group(1)
