@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0rc1 · GitHub prerelease
 
 - Optional classroom and catalog support, deployment planning and recovery.
 - Canva and Manim storyboards, scientific figures, frame review and Studio controls.

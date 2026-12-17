@@ -2,6 +2,8 @@
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
+**Testing 1.0.0rc1** · See the [candidate install and limitations](docs/rc1.md). The regular PyPI installation below uses the stable channel.
+
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
 - pre-rendered **Manim Community Edition** chapter videos, each beat timed to a narration cue;

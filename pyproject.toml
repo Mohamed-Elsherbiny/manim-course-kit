@@ -1,6 +1,6 @@
 [project]
 name = "manim-course-kit"
-version = "0.3.0"
+version = "1.0.0rc1"
 description = "Shared engine for narrated Manim + Streamlit courses: content registry, offline narration, scene timing, video packaging, the lesson app shell and a course factory that builds courses from source material."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
@@ -9,7 +9,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Mohamed Elsherbiny", email = "mohamed_el_sherbiny@yahoo.com" }]
 keywords = ["manim", "streamlit", "course", "e-learning", "narration", "education"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Education",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -30,6 +30,7 @@ Issues = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues"
 Changelog = "https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
+handouts = ["matplotlib>=3.8", "python-pptx>=1"]
 classroom = ["streamlit[auth]>=1.45", "psycopg[binary]>=3.2"]
 # Manim Community Edition (bundles PyAV, used for packaging). Needs LaTeX for MathTex.
 render = [

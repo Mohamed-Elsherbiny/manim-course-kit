@@ -28,3 +28,23 @@ The second command rejects changes to either content tree. Rebuild stale media a
 The development check on 2026-12-17 used separate roots and four matching cue IDs. Both videos were 1920 × 1080 at 30 fps with AAC and four WebVTT cues. English lasted 30.833 s. French lasted 35.767 s with local eSpeak NG audio at 130 words per minute, a native French opener and translated Manim labels. The shared position experiment fingerprint was `9c252dd9d4cc6e64`. The English pilot retained two review flags. Slower speech and sequential label transitions cleared five initial warnings on the French draft. Its final 12 sampled frames had no open deterministic findings. This was a lesson-level test. The pilot assets and recordings are outside the kit repository.
 
 The glossary check caught a missing occurrence of “prédiction”. An edit to the English objective made the saved review stale and restoring the original content restored the check. Review snapshots also bind each packaged video, timing file and caption track by SHA256. A new render requires a new review even if the script stays unchanged.
+
+### Check a public object store
+
+Name each file with its part and chapter, for example `part01-S01.mp4` and `part01-S01.vtt`. Pass `--storage storage.json` instead of individual URLs. Select one JSON object below. The S3 adapter uses path-style public reads. The external adapter also works for a virtual-hosted bucket URL. Uploads and credentials stay outside this check.
+
+```json
+{"provider":"github","owner":"example","repository":"course","tag":"v1.0"}
+```
+
+```json
+{"provider":"supabase","project":"example","bucket":"lessons"}
+```
+
+```json
+{"provider":"s3","base":"https://storage.example.org","bucket":"lessons"}
+```
+
+```json
+{"provider":"external","base":"https://media.example.org/lessons"}
+```

@@ -134,7 +134,11 @@ def scaffold(dest: Path, title: str, language: str, log=say, strategy: str = "pw
         # Installed from PyPI: the course depends on at least the installed release.
         release = re.match(r"\d+(\.\d+)*", __version__)
         spec = f">={release.group(0)}" if release and __version__ != "0+unknown" else ""
-        data |= {"course_kit_source": "pypi", "course_kit_version_spec": spec}
+        if re.fullmatch(r"\d+\.\d+\.\d+rc\d+", __version__):
+            # Candidate wheels are distributed on GitHub before the stable PyPI release.
+            data |= {"course_kit_source": "git", "course_kit_git_rev": f"v{__version__}"}
+        else:
+            data |= {"course_kit_source": "pypi", "course_kit_version_spec": spec}
     log(f"scaffolding {dest} from {src}")
     kwargs = {"vcs_ref": "HEAD"} if (src / ".git").exists() else {}
     run_copy(str(src), str(dest), data=data, defaults=True, quiet=True, **kwargs)

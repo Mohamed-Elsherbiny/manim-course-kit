@@ -82,3 +82,27 @@ def test_media_probe(tmp_path):
     status = 200
     with pytest.raises(ValueError, match="Range"):
         verify(path, "https://media.example/video", fetch)
+
+
+def test_storage_profiles(course_root):
+    from course_kit.distribution import media_urls, verify
+
+    ch = load_part("demo").chapter("D01")
+    for profile, base in [
+        (
+            dict(provider="github", owner="org", repository="lessons", tag="v1.0"),
+            "https://github.com/org/lessons/releases/download/v1.0",
+        ),
+        (
+            dict(provider="supabase", project="example", bucket="videos"),
+            "https://example.supabase.co/storage/v1/object/public/videos",
+        ),
+        (dict(provider="s3", base="https://objects.example/", bucket="videos"), "https://objects.example/videos"),
+        (dict(provider="external", base="https://cdn.example/files"), "https://cdn.example/files"),
+    ]:
+        assert media_urls(profile, ch) == (base + "/demo-D01.mp4", base + "/demo-D01.vtt")
+    for url in ["https://host/path?token=password", "http://host", "https://user:pw@host"]:
+        with pytest.raises(ValueError):
+            media_urls(dict(provider="external", base=url), ch)
+        with pytest.raises(ValueError):
+            verify(ch.video_path, url)

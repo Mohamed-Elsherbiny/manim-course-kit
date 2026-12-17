@@ -1,6 +1,6 @@
 # From 0.3 to the v1 candidate
 
-This branch is unreleased. The installed version remains 0.3.0. Use the Git commit to identify a development wheel. Do not upload it as the published 0.3.0 distribution.
+This branch targets [1.0.0rc1](rc1.md) for GitHub prerelease testing. Use Python 3.12 in a separate environment. Stable publication remains gated by the open roadmap checks.
 
 ## Instructor walkthrough
 

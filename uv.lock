@@ -1132,7 +1132,7 @@ wheels = [
 
 [[package]]
 name = "manim-course-kit"
-version = "0.3.0"
+version = "1.0.0rc1"
 source = { editable = "." }
 dependencies = [
     { name = "numpy" },
@@ -1148,6 +1148,10 @@ classroom = [
 factory = [
     { name = "copier" },
     { name = "markitdown", extra = ["docx", "pdf", "pptx", "xls", "xlsx"] },
+]
+handouts = [
+    { name = "matplotlib" },
+    { name = "python-pptx" },
 ]
 narration = [
     { name = "kokoro" },
@@ -1174,15 +1178,17 @@ requires-dist = [
     { name = "kokoro", marker = "extra == 'narration'", specifier = "==0.9.4" },
     { name = "manim", marker = "extra == 'render'", specifier = ">=0.19" },
     { name = "markitdown", extras = ["docx", "pdf", "pptx", "xls", "xlsx"], marker = "extra == 'factory'", specifier = ">=0.1.2" },
+    { name = "matplotlib", marker = "extra == 'handouts'", specifier = ">=3.8" },
     { name = "misaki", extras = ["en"], marker = "extra == 'narration'", specifier = "==0.9.4" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'classroom'", specifier = ">=3.2" },
+    { name = "python-pptx", marker = "extra == 'handouts'", specifier = ">=1" },
     { name = "scipy", specifier = ">=1.12" },
     { name = "streamlit", specifier = ">=1.40" },
     { name = "streamlit", extras = ["auth"], marker = "extra == 'classroom'", specifier = ">=1.45" },
     { name = "torch", marker = "extra == 'narration'", specifier = ">=2.6" },
 ]
-provides-extras = ["classroom", "render", "narration", "factory"]
+provides-extras = ["handouts", "classroom", "render", "narration", "factory"]
 
 [package.metadata.requires-dev]
 dev = [

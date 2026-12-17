@@ -52,3 +52,20 @@ def test_extension_surface(course_root):
         "quality --part demo --chapter D01",
     ]:
         assert callable(parser.parse_args(argv.split()).func)
+
+
+def test_installed_candidate_pins_matching_git_tag(tmp_path, monkeypatch):
+    import tomllib
+
+    from course_kit.factory import commands
+
+    template = commands.template_source()
+    monkeypatch.setattr(commands, "template_source", lambda: template)
+    monkeypatch.setattr(commands, "kit_checkout", lambda: None)
+    monkeypatch.setattr("course_kit.__version__", "1.0.0rc1")
+    root = tmp_path / "generated"
+    commands.scaffold(root, "Preview", "en", log=lambda _: None)
+    project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+    source = project["tool"]["uv"]["sources"]["manim-course-kit"]
+    assert source["rev"] == "v1.0.0rc1"
+    assert source["git"] == "https://github.com/Mohamed-Elsherbiny/manim-course-kit.git"

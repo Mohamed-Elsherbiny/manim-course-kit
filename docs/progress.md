@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**v1 readiness, unreleased**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify storage adapters and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before tagging.
+**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify storage adapters and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before stable tagging.
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or release has taken place.
 
@@ -13,6 +13,8 @@
 **Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · Prepared [1.0.0rc1](rc1.md) with public storage profiles, a handouts extra and generated courses pinned to the candidate tag. The release branch runs both OS suites, wheel, browser and catalog checks before GitHub prerelease publication. Verify the release assets and tag on GitHub. Leave the stable channel and production unchanged until the open checks pass.
 
 - 2026-12-17 · 10.4 Installed Copier and Plotly after the clean runtime check. Generated two temporary courses from the packaged template, initialized Cloud profiles, verified that incomplete courses fail preflight and switched between both S01 chapters in the guest catalog. Added the rehearsal to CI. Hosted publication, classroom and rollback remain open.
 
