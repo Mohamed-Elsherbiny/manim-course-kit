@@ -20,6 +20,8 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## History
 
+- 2026-12-17 · 04.7 Private rehearsal passed on both the original and RC1 wheel. Verified six MP4s, 59 cues, original browser editor flow, captions and seek. Two disposable PostgreSQL databases preserved 24 synthetic submissions and 12 comments with matching CSV identities and feedback, access isolation and unchanged rollback source. Deployment still needs hosted checks. 10.2 [All six jobs passed](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50165567866), including guest revision, playback, captions and seek. Upgraded example took 8.07 s and retained three small-type flags during cue three. Added an isolated Supabase email test for 07.5. Verify the staging job before closing it.
+
 - 2026-12-17 · 08.3 Real Moodle 4.5 File resource import passed twice with the generated ZIP. [Evidence](distribution.md#moodle-import-evidence). PostgreSQL health probe now names the test role. 09.1 Guest rehearsal timed out on a repeated chapter title. Scoped the action to the sidebar. The reference repository lists only main and shows URL placeholders in docs/deployment.md. No separate staging URL was found.
 
 - 2026-12-17 · 09.1 and 10.2. [Upgraded Manim template](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50164427961) rendered in 11.06 seconds including checks, 12 frames and three warnings. Added detailed findings, a 60-second draft budget and a guest browser rehearsal against a real temporary Streamlit server. Hosted identity, provider and rollback tests still need staging.

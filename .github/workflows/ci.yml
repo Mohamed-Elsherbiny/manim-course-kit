@@ -155,3 +155,34 @@ jobs:
             --adminuser=admin --adminpass="$(openssl rand -hex 24)Aa2!" --adminemail=admin@example.org \
             --non-interactive --agree-license
           php8.3 -d max_input_vars=5000 scripts/check_moodle.php "$RUNNER_TEMP/lesson.zip"
+
+  email-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start disposable auth and local mail capture
+        run: |
+          supabase init
+          sed -i -E 's/^otp_expiry = .*/otp_expiry = 60/;s/^max_frequency = .*/max_frequency = "1s"/' supabase/config.toml
+          printf '<p>Kit code {{ .Token }}</p>\n' > supabase/kit.html
+          cat >> supabase/config.toml <<'TOML'
+          [auth.email.template.magic_link]
+          subject = "Kit test"
+          content_path = "./supabase/kit.html"
+          TOML
+          supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - name: Verify local delivery, expiry and roles
+        env:
+          KIT_TEMP_STACK: "yes"
+        run: uv run --locked python scripts/check_email_staging.py
+      - if: always()
+        run: supabase stop --no-backup
