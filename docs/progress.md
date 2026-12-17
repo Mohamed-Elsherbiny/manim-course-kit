@@ -8,9 +8,11 @@
 
 **Deployment follow-up**. The wizard and database commands are implemented. Keep 07.5 open until the staging project has a token email template, SMTP and test users. Verify delivery, expiry, logout and account mapping before enabling the [email option](classroom.md#experimental-supabase-email-codes) on an existing course. The 08.4 catalog is implemented locally. 09.1 publication planning and Git recovery are tested locally. Continue with a staging branch connected to Community Cloud. Check the hosted revision, media and account workflows, record the known-good revision, then rehearse rollback with a compatible database copy.
 
-**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Next 05.4 scientific drawing primitives and shared experiment checks. Preserve manual export and native courses.
+**Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Next 05.5 benchmark the six reference lessons. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · 05.4 [Scientific primitives](science.md). Checked distributions, bands, singular contours, unit conversions, sensor bearings, scaled axes and experiment changes. Instantiated Manim paths, matrix and block chain. Radar and robot fingerprints matched the reference helpers. A draft Kalman render and Streamlit AppTest agreed on the default experiment with gain 0.69, position 28.15 m and standard deviation 1.66 m. Full suite 352 passed, four socket skips and ten Copier warnings. Ruff passed.
 
 - 2026-12-17 · 05.3 Completed local SVG and timed MP4 composition. Real draft test combined a cached PNG, SVG circle and a moving two-second test clip with a six-second hold window. Corrected fade stacking and checked frames at 0.6, 1.6, 3 and 5 seconds. Cue two and slide two began at 6 s, WebVTT matched. Full suite 348 passed, four socket skips and ten Copier warnings. Ruff passed.
 

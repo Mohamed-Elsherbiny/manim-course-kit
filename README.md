@@ -572,6 +572,10 @@ engine tool (`validate`, `narration_status`) with fixed arguments. It never runs
 Names start with `course_`. `course-kit validate` reports invalid or duplicated declarations; they
 are left out of the tool list.
 
+## Hybrid animation
+
+Use [cue storyboards](docs/storyboards.md) to place [Canva artwork](docs/canva.md), SVG geometry and muted clips alongside native Manim scenes. The [scientific helpers](docs/science.md) share numerical conventions and experiment checks with Streamlit labs.
+
 ## Multi-course hosting
 
 Use the [shared Streamlit catalog](docs/catalog.md) to host several courses with one login and database. Add a folder and manifest entry per course. Access defaults to enrolled students and course reviewers.
