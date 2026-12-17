@@ -11,6 +11,14 @@ def instructor_page(room, viewer):
     history = room.feedback(viewer, all_students=True)
     st.title("Instructor review")
     st.download_button("Download all grades", room.gradebook(viewer), "gradebook.csv", "text/csv")
+    with st.expander("Export submitted work"):
+        st.caption("Includes all submitted answers and feedback for this course. Store the file privately.")
+        st.download_button(
+            "Download submissions and feedback",
+            room.gradebook(viewer, include_answers=True),
+            "submissions.csv",
+            "text/csv",
+        )
     with st.expander("Cohort statistics"):
         st.table(summary(room, viewer))
     pending = st.checkbox("Awaiting feedback only", value=True)

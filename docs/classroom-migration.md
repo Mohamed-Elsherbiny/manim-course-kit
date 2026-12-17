@@ -38,3 +38,7 @@ The new gradebook is a summary. Archive the original full export separately. The
 The isolated source copy passed validation and six exercise checks. AppTest opened each chapter, ran its lab and found a Plotly chart. The six timing files matched the narration cue order with counts 9, 10, 10, 10, 10 and 10. All six WebVTT headers were present. The synthetic SQLite migration test covers an invalid timestamp rollback, read-only preview, code and reflection import, course isolation, feedback and repeat-import refusal.
 
 Pending evidence includes actual hosted playback, Google login, hosted PostgreSQL migration, reviewer export comparison, restart and rollback. Record results here before marking 04.7 complete.
+
+### Comparing submitted work
+
+As an instructor, select **Export submitted work → Download submissions and feedback**. Compare the answer, submission ID and latest feedback for each synthetic attempt. Spreadsheet-sensitive values receive a leading apostrophe. Keep the CSV private and delete the test copy after verification. **Download all grades** retains the original columns and omits answers. Use database backups for full feedback history and rollback.

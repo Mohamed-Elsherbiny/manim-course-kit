@@ -180,7 +180,7 @@ jobs:
           [db]
           port = 54322
           major_version = 15
-          [inbucket]
+          [local_smtp]
           enabled = true
           port = 54324
           [auth]

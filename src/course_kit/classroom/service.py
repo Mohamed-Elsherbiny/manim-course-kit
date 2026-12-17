@@ -238,16 +238,19 @@ class Classroom:
                 history.setdefault((Identity(issuer, subject), work), []).append((grade, comment, created))
         return history
 
-    def gradebook(self, viewer):
+    def gradebook(self, viewer, *, include_answers=False):
         history = self.feedback(viewer, all_students=True)
         output = io.StringIO(newline="")
         writer = csv.writer(output, quoting=csv.QUOTE_ALL)
-        writer.writerow(["issuer", "student", "cohort", "submission", "item", "version", "time", "grade", "feedback"])
-        for issuer, subject, work, item, version, _, created in self.review(viewer):
+        header = ["issuer", "student", "cohort", "submission", "item", "version", "time", "grade", "feedback"]
+        writer.writerow(header + (["answer"] if include_answers else []))
+        for issuer, subject, work, item, version, answer, created in self.review(viewer):
             student = Identity(issuer, subject)
             notes = history.get((student, work))
             grade, comment = notes[-1][:2] if notes else ("", "")
             fields = [issuer, subject, self.cohorts.get(student, ""), work, item, version, created, grade, comment]
+            if include_answers:
+                fields.append(answer)
             writer.writerow(
                 [
                     "'" + v if v.lstrip().startswith(("=", "+", "-", "@")) or v.startswith(("\t", "\r", "\n")) else v

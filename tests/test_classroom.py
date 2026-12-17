@@ -273,3 +273,25 @@ def test_reference_migration(tmp_path):
     assert room.feedback(student)[student, "demo"][0][1] == "Good"
     with pytest.raises(ValueError, match="empty target"):
         import_course(old, new, "demo", dry_run=False)
+
+
+def test_full_submission_export(tmp_path):
+    import csv
+    import io
+
+    database = Database(tmp_path / "course.db")
+    database.migrate()
+    student, teacher = Identity("test", "s"), Identity("test", "t")
+    room = Classroom(database, "a", frozenset({teacher}))
+    source = 'text = "a,b"\nprint(text)\n'
+    room.submit(student, "a1", "code", "1", source)
+    room.submit(student, "a2", "reflection", "2", "=SUM(1,2)")
+    room.add_feedback(teacher, student, "a1", "pass", "Correct, reviewed")
+    Classroom(database, "b").submit(student, "a3", "code", "1", "Private")
+    with pytest.raises(PermissionError):
+        room.gradebook(student, include_answers=True)
+    assert "answer" not in next(csv.reader(io.StringIO(room.gradebook(teacher))))
+    rows = {r["submission"]: r for r in csv.DictReader(io.StringIO(room.gradebook(teacher, include_answers=True)))}
+    assert set(rows) == {"a1", "a2"}
+    assert rows["a1"]["answer"] == source and rows["a1"]["feedback"] == "Correct, reviewed"
+    assert rows["a2"]["answer"] == "'=SUM(1,2)"
