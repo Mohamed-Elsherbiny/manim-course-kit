@@ -99,3 +99,21 @@ jobs:
           python-version: "3.12"
       - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core
       - run: uv run --locked --with av --with pillow python scripts/check_teaching.py
+
+  upgrade-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install Manim and TeX system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcairo2-dev libpango1.0-dev pkg-config ffmpeg \
+            texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm
+      - run: uv run --locked --extra render python scripts/check_upgrade.py --render

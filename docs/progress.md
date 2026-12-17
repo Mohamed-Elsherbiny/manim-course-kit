@@ -20,6 +20,8 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## History
 
+- 2026-12-17 · 10.1 [v1 compatibility baseline](COMPATIBILITY_CONTRACT.md#frozen-v1-entry-points) pinned 359 command, schema and Python interface records. 121 targeted tests passed. A real Copier upgrade from v0.3.0 retained a customized README, lesson and local notes. Added the upgraded reference render to Linux CI for 10.2. Verify CI before relying on the render.
+
 - 2026-12-17 · 06.2 and 06.4 [Teaching review benchmark](quality.md#reproduce-the-numerical-review-check). Both local and compatible endpoint runs detected 0.96 versus 0.69 and a geometry overlap, cleared the correction and logged a deliberate 404. Preserved hash-addressed samples and fixed comparison across reordered cues. Seven targeted tests passed. No external model or paid account was used.
 
 - 2026-12-17 · Published GitHub prerelease v1.0.0rc1. Release run passed Ubuntu (372 passed, one skipped), Windows (368 passed, five skipped), Chrome keyboard playback, clean wheel, SQLite recovery and two generated courses. Both suites reported 11 warnings. Verified tag and three assets. Clean local wheel rehearsal took 1.30 s then 0.83, 0.78 and 0.80 s on repeated runs. No paid calls. The reference app still redirected signed-out viewers to an access screen. Resume at 04.7 with authorized staging access. Do not republish the same tag.

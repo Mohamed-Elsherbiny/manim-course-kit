@@ -1,0 +1,359 @@
+course-kit
+course-kit benchmark
+course-kit benchmark --baseline None False _StoreAction
+course-kit build
+course-kit build --agent None False _StoreAction
+course-kit build --agent-command None False _StoreAction
+course-kit build --agent-timeout None False _StoreAction
+course-kit build --course None False _StoreAction
+course-kit build --exercises None False _StoreAction
+course-kit build --limit None False _StoreAction
+course-kit build --max-fix-rounds None False _StoreAction
+course-kit build --media 0 False BooleanOptionalAction
+course-kit build --model None False _StoreAction
+course-kit build --narration 0 False BooleanOptionalAction
+course-kit build --no-media 0 False BooleanOptionalAction
+course-kit build --no-narration 0 False BooleanOptionalAction
+course-kit build --no-review-frames 0 False BooleanOptionalAction
+course-kit build --open 0 False _StoreTrueAction
+course-kit build --quality None False _StoreAction
+course-kit build --review-frames 0 False BooleanOptionalAction
+course-kit bundle
+course-kit bundle --caption-url None False _StoreAction
+course-kit bundle --chapter None True _StoreAction
+course-kit bundle --out None True _StoreAction
+course-kit bundle --part None True _StoreAction
+course-kit bundle --storage None False _StoreAction
+course-kit bundle --video-url None False _StoreAction
+course-kit check
+course-kit deploy
+course-kit deploy --apply 0 False _StoreTrueAction
+course-kit deploy --approve None False _StoreAction
+course-kit deploy --catalog 0 False _StoreTrueAction
+course-kit deploy --classroom None False _StoreAction
+course-kit deploy --email-codes 0 False _StoreTrueAction
+course-kit deploy --target None False _StoreAction
+course-kit deploy action None True _StoreAction
+course-kit editions
+course-kit editions --record 0 False _StoreTrueAction
+course-kit editions --review None True _StoreAction
+course-kit editions --terms None False _StoreAction
+course-kit editions french None True _StoreAction
+course-kit exercises
+course-kit exercises check
+course-kit exercises check --chapter None False _StoreAction
+course-kit exercises check --part None False _StoreAction
+course-kit exercises notebooks
+course-kit exercises notebooks --out None False _StoreAction
+course-kit exercises notebooks --part None False _StoreAction
+course-kit exercises notebooks --solutions 0 False _StoreTrueAction
+course-kit frames
+course-kit frames file None True _StoreAction
+course-kit frames times + True _StoreAction
+course-kit handouts
+course-kit handouts --chapter None True _StoreAction
+course-kit handouts --figure None False _StoreAction
+course-kit handouts --keys 0 False _StoreTrueAction
+course-kit handouts --out None True _StoreAction
+course-kit handouts --part None True _StoreAction
+course-kit import-canva
+course-kit import-canva --design-id None True _StoreAction
+course-kit import-canva --page None False _StoreAction
+course-kit import-canva --rights None True _StoreAction
+course-kit import-canva name None True _StoreAction
+course-kit import-canva png None True _StoreAction
+course-kit jobs
+course-kit jobs cancel
+course-kit jobs cancel --course None False _StoreAction
+course-kit jobs cancel job_id None True _StoreAction
+course-kit jobs list
+course-kit jobs list --course None False _StoreAction
+course-kit jobs log
+course-kit jobs log --course None False _StoreAction
+course-kit jobs log job_id None True _StoreAction
+course-kit jobs log step ? False _StoreAction
+course-kit jobs resume
+course-kit jobs resume --approve None True _StoreAction
+course-kit jobs resume --course None False _StoreAction
+course-kit jobs resume --detach 0 False _StoreTrueAction
+course-kit jobs resume job_id None True _StoreAction
+course-kit jobs show
+course-kit jobs show --course None False _StoreAction
+course-kit jobs show job_id None True _StoreAction
+course-kit media
+course-kit media plan
+course-kit media plan --chapter None False _AppendAction
+course-kit media plan --include-unverified 0 False _StoreTrueAction
+course-kit media plan --json 0 False _StoreTrueAction
+course-kit media plan --part None False _AppendAction
+course-kit media plan --quality None False _StoreAction
+course-kit media update
+course-kit media update --approve None False _StoreAction
+course-kit media update --chapter None False _AppendAction
+course-kit media update --detach 0 False _StoreTrueAction
+course-kit media update --include-unverified 0 False _StoreTrueAction
+course-kit media update --part None False _AppendAction
+course-kit media update --quality None False _StoreAction
+course-kit migrate
+course-kit migrate --approve None False _StoreAction
+course-kit migrate --backup None False _StoreAction
+course-kit migrate --restore 0 False _StoreTrueAction
+course-kit narrate
+course-kit narrate generate
+course-kit narrate generate --all 0 False _StoreTrueAction
+course-kit narrate generate --chapter None False _AppendAction
+course-kit narrate generate --cue None False _AppendAction
+course-kit narrate generate --device None False _StoreAction
+course-kit narrate generate --dry-run 0 False _StoreTrueAction
+course-kit narrate generate --force 0 False _StoreTrueAction
+course-kit narrate generate --overwrite-recordings 0 False _StoreTrueAction
+course-kit narrate generate --part None False _StoreAction
+course-kit narrate lexicon
+course-kit narrate preview
+course-kit narrate preview --cues + False _StoreAction
+course-kit narrate preview --device None False _StoreAction
+course-kit narrate preview --part None False _StoreAction
+course-kit narrate preview --speed None False _StoreAction
+course-kit narrate setup
+course-kit narrate setup --device None False _StoreAction
+course-kit narrate status
+course-kit narrate status --chapter None False _AppendAction
+course-kit narrate status --part None False _StoreAction
+course-kit new
+course-kit new --agent None False _StoreAction
+course-kit new --agent-command None False _StoreAction
+course-kit new --agent-timeout None False _StoreAction
+course-kit new --exercises None False _StoreAction
+course-kit new --lang None False _StoreAction
+course-kit new --max-fix-rounds None False _StoreAction
+course-kit new --media 0 False BooleanOptionalAction
+course-kit new --model None False _StoreAction
+course-kit new --narration 0 False BooleanOptionalAction
+course-kit new --no-media 0 False BooleanOptionalAction
+course-kit new --no-narration 0 False BooleanOptionalAction
+course-kit new --no-open 0 False _StoreTrueAction
+course-kit new --no-review-frames 0 False BooleanOptionalAction
+course-kit new --parts-hint None False _StoreAction
+course-kit new --review-frames 0 False BooleanOptionalAction
+course-kit new --strategy None False _StoreAction
+course-kit new --title None False _StoreAction
+course-kit new course_dir ? False _StoreAction
+course-kit new materials None True _StoreAction
+course-kit package
+course-kit package --chapter None False _AppendAction
+course-kit package --part None False _StoreAction
+course-kit package --quality None False _StoreAction
+course-kit probe
+course-kit probe file None True _StoreAction
+course-kit progress
+course-kit progress --course None False _StoreAction
+course-kit quality
+course-kit quality --budget-cents None False _StoreAction
+course-kit quality --call-cents None False _StoreAction
+course-kit quality --chapter None True _StoreAction
+course-kit quality --endpoint None False _StoreAction
+course-kit quality --model None False _StoreAction
+course-kit quality --part None True _StoreAction
+course-kit quality --reviewer None False _StoreAction
+course-kit quality --rounds None False _StoreAction
+course-kit recovery
+course-kit recovery smoke
+course-kit recovery smoke chapter None True _StoreAction
+course-kit recovery smoke target None True _StoreAction
+course-kit recovery smoke url None True _StoreAction
+course-kit recovery snapshot
+course-kit recovery snapshot --expected None False _StoreAction
+course-kit recovery snapshot source None True _StoreAction
+course-kit recovery snapshot target None True _StoreAction
+course-kit render
+course-kit render --all 0 False _StoreTrueAction
+course-kit render --chapter None False _AppendAction
+course-kit render --no-package 0 False _StoreTrueAction
+course-kit render --part None False _StoreAction
+course-kit render --quality None False _StoreAction
+course-kit revise
+course-kit revise --agent None False _StoreAction
+course-kit revise --agent-command None False _StoreAction
+course-kit revise --agent-timeout None False _StoreAction
+course-kit revise --course None False _StoreAction
+course-kit revise --exercises None False _StoreAction
+course-kit revise --file None False _StoreAction
+course-kit revise --max-fix-rounds None False _StoreAction
+course-kit revise --media 0 False BooleanOptionalAction
+course-kit revise --model None False _StoreAction
+course-kit revise --narration 0 False BooleanOptionalAction
+course-kit revise --no-media 0 False BooleanOptionalAction
+course-kit revise --no-narration 0 False BooleanOptionalAction
+course-kit revise --no-open 0 False _StoreTrueAction
+course-kit revise --no-review-frames 0 False BooleanOptionalAction
+course-kit revise --review-frames 0 False BooleanOptionalAction
+course-kit revise feedback ? False _StoreAction
+course-kit scripts
+course-kit scripts --part None False _StoreAction
+course-kit storyboard
+course-kit storyboard --chapter None True _StoreAction
+course-kit storyboard --part None True _StoreAction
+course-kit storyboard action None True _StoreAction
+course-kit studio
+course-kit studio --course None False _AppendAction
+course-kit studio --edit 0 False _StoreTrueAction
+course-kit studio --no-browser 0 False _StoreTrueAction
+course-kit studio --port None False _StoreAction
+course-kit sync-canva
+course-kit sync-canva --design-id None False _StoreAction
+course-kit sync-canva --fields None False _StoreAction
+course-kit sync-canva --page None False _StoreAction
+course-kit sync-canva --rights None True _StoreAction
+course-kit sync-canva --template None False _StoreAction
+course-kit sync-canva name None True _StoreAction
+course-kit tools
+course-kit tools describe
+course-kit tools describe --json 0 False _StoreTrueAction
+course-kit tools describe name None True _StoreAction
+course-kit tools list
+course-kit tools list --json 0 False _StoreTrueAction
+course-kit tools run
+course-kit tools run --approve None False _StoreAction
+course-kit tools run --arg None False _AppendAction
+course-kit tools run --detach 0 False _StoreTrueAction
+course-kit tools run --json 0 False _StoreTrueAction
+course-kit tools run name None True _StoreAction
+course-kit validate
+course_kit.classroom.service.Classroom 0 database POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom 1 course POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom 2 reviewers POSITIONAL_OR_KEYWORD False
+course_kit.classroom.service.Classroom 3 cohorts POSITIONAL_OR_KEYWORD False
+course_kit.classroom.service.Classroom 4 deadlines POSITIONAL_OR_KEYWORD False
+course_kit.classroom.service.Classroom 5 rubrics POSITIONAL_OR_KEYWORD False
+course_kit.classroom.service.Classroom 6 suggestions POSITIONAL_OR_KEYWORD False
+course_kit.classroom.service.Classroom.add_feedback 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.add_feedback 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.add_feedback 2 owner POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.add_feedback 3 work_id POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.add_feedback 4 grade POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.add_feedback 5 comment POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.feedback 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.feedback 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.feedback kw all_students KEYWORD_ONLY False
+course_kit.classroom.service.Classroom.gradebook 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.gradebook 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.mine 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.mine 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.progress 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.progress 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.review 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.review 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.save_progress 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.save_progress 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.save_progress 2 chapter POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.save_progress 3 done POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 1 viewer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 2 work_id POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 3 item POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 4 version POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Classroom.submit 5 answer POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Database 0 location POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Database.migrate 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.service.Database.pending 0 self POSITIONAL_OR_KEYWORD True
+course_kit.classroom.ui.classroom_hooks 0 course POSITIONAL_OR_KEYWORD True
+course_kit.classroom.ui.classroom_hooks kw session KEYWORD_ONLY False
+course_kit.classroom.ui.classroom_hooks kw suggestions KEYWORD_ONLY False
+course_kit.science.check_experiment 0 timing POSITIONAL_OR_KEYWORD True
+course_kit.science.check_experiment 1 key POSITIONAL_OR_KEYWORD True
+course_kit.science.check_experiment 2 parameters POSITIONAL_OR_KEYWORD True
+course_kit.science.covariance_ellipse 0 mean POSITIONAL_OR_KEYWORD True
+course_kit.science.covariance_ellipse 1 covariance POSITIONAL_OR_KEYWORD True
+course_kit.science.covariance_ellipse 2 n_sigma POSITIONAL_OR_KEYWORD False
+course_kit.science.covariance_ellipse 3 samples POSITIONAL_OR_KEYWORD False
+course_kit.science.experiment_fingerprint 0 parameters POSITIONAL_OR_KEYWORD True
+course_kit.science.gaussian 0 x POSITIONAL_OR_KEYWORD True
+course_kit.science.gaussian 1 mean POSITIONAL_OR_KEYWORD True
+course_kit.science.gaussian 2 sigma POSITIONAL_OR_KEYWORD True
+course_kit.science.projected 0 axes POSITIONAL_OR_KEYWORD True
+course_kit.science.projected 1 xy POSITIONAL_OR_KEYWORD True
+course_kit.science.sensor_ray 0 origin POSITIONAL_OR_KEYWORD True
+course_kit.science.sensor_ray 1 distance POSITIONAL_OR_KEYWORD True
+course_kit.science.sensor_ray 2 bearing_rad POSITIONAL_OR_KEYWORD True
+course_kit.science.uncertainty_band 0 x POSITIONAL_OR_KEYWORD True
+course_kit.science.uncertainty_band 1 lower POSITIONAL_OR_KEYWORD True
+course_kit.science.uncertainty_band 2 upper POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.load_storyboard 0 root POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.load_storyboard 1 chapter POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.load_storyboard 2 record POSITIONAL_OR_KEYWORD False
+course_kit.storyboard.validate_board 0 data POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.validate_board 1 style POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.validate_board 2 chapter POSITIONAL_OR_KEYWORD True
+course_kit.storyboard.validate_style 0 style POSITIONAL_OR_KEYWORD True
+course_kit.ui.app.run 0 render_lab POSITIONAL_OR_KEYWORD True
+course_kit.ui.app.run kw hooks KEYWORD_ONLY False
+course_kit.ui.extensions.AppHooks kw account_page KEYWORD_ONLY False
+course_kit.ui.extensions.AppHooks kw after_chapter KEYWORD_ONLY False
+course_kit.ui.extensions.AppHooks kw after_exercise KEYWORD_ONLY False
+course_kit.ui.extensions.AppHooks kw editor KEYWORD_ONLY False
+course_kit.ui.extensions.AppHooks kw progress KEYWORD_ONLY False
+schema1 activity.teacher_notes str validate null
+schema1 activity.title str validate null
+schema1 activity.try_this list[str] validate null
+schema1 chapter.activity_id str load null
+schema1 chapter.conclusion object strategy {}
+schema1 chapter.exercises list[object] strategy []
+schema1 chapter.experiments list[str] no []
+schema1 chapter.explanation object strategy {}
+schema1 chapter.id str load null
+schema1 chapter.inquiry object strategy {}
+schema1 chapter.mastery object strategy {}
+schema1 chapter.milestone object strategy {}
+schema1 chapter.objective str load null
+schema1 chapter.practice list[object] strategy []
+schema1 chapter.prediction object strategy null
+schema1 chapter.prerequisites list[str] no []
+schema1 chapter.problem object strategy {}
+schema1 chapter.reflection object strategy null
+schema1 chapter.scene_class str load null
+schema1 chapter.solution object strategy {}
+schema1 chapter.sources list[str] no []
+schema1 chapter.target_duration_s number load null
+schema1 chapter.title str load null
+schema1 chapter.worked_example object strategy {}
+schema1 course.attribution str no ""
+schema1 course.course_id str load null
+schema1 course.data_note str no ""
+schema1 course.language str no "en"
+schema1 course.narration_preview object no {}
+schema1 course.page_icon str no ":material/school:"
+schema1 course.page_title str no null
+schema1 course.parts map[str] load null
+schema1 course.pyodide_url str no "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"
+schema1 course.runtime_modules list[str] no []
+schema1 course.schema_version int no 1
+schema1 course.title str load null
+schema1 narration.chapter_id str load null
+schema1 narration.equations list[str] no []
+schema1 narration.labels list[str] no []
+schema1 narration.segments list[object] load null
+schema1 part.activities map[object] load null
+schema1 part.chapters list[object] load null
+schema1 part.driving_problem object strategy {}
+schema1 part.glossary map[str] validate {}
+schema1 part.knowledge_check object validate {}
+schema1 part.learning_outcomes list[str] validate []
+schema1 part.media_edition str no ""
+schema1 part.next_preview str validate ""
+schema1 part.part_id str load null
+schema1 part.project object strategy {}
+schema1 part.short_title str load null
+schema1 part.strategy str no "pwer"
+schema1 part.teaching_sequence list[str] load null
+schema1 part.title str load null
+schema1 segment.beat str load null
+schema1 segment.cue str load null
+schema1 segment.text str load null
+schema1 tool.arguments object no {}
+schema1 tool.implementation object no null
+schema1 tool.name str validate null
+schema1 tool.summary str no null
+schema1 tool.title str no null
+schema1 tool.uses str validate null
+schema1 tools.format int validate null
+schema1 tools.tools list[object] validate null
