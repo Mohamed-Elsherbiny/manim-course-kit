@@ -37,7 +37,7 @@ At each release, verify a newly generated course and an upgraded course. Run Ruf
 - [ ] 06.3 Add storyboard, design, voice, assessment, quality and deployment workspaces to the existing planner. Preview individual cues, change voice/speed/pronunciation, show downstream rebuild costs and support cancel/resume. Test a one-cue edit through final packaging.
 - [ ] 06.4 Exercise agent presets for local and OpenAI-compatible backends through the existing agent loop. Report time, usage and failures on the same small course fixture.
 
-- [ ] 06.5 Validate classroom settings without displaying credentials. Preview pending database versions, initialize explicitly and test repeated runs, failed migrations and rollback.
+- [x] 06.5 Validate classroom settings without displaying credentials. Preview pending database versions, initialize explicitly and test repeated runs, failed migrations and rollback.
 
 ## 0.7 · Learning and feedback
 

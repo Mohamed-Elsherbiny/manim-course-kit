@@ -148,7 +148,7 @@ database_url = "REPLACE_WITH_POSTGRES_URI"
 issuer = "https://accounts.google.com"
 subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 """)
-        emit("Apply the classroom migrations once before enabling submissions. See docs/classroom.md.")
+        emit("Apply the classroom migrations before enabling submissions. See docs/classroom.md.")
         if "classroom_hooks" not in (root / "streamlit_app.py").read_text(encoding="utf-8"):
             problems.append("Check the entry point for classroom_hooks. See docs/classroom.md for custom apps.")
         requirements = root / "cloud/requirements.txt"
@@ -179,7 +179,13 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 
 def cmd_deploy(args) -> int:
     try:
-        if args.action == "guide":
+        if args.action == "database":
+            from course_kit.classroom.setup import configure
+
+            return configure(project_root(), args.classroom, args.apply)
+        if args.apply:
+            problems = ["Use --apply only with deploy database."]
+        elif args.action == "guide":
             problems = guide(project_root(), args.classroom)
         elif args.classroom:
             problems = ["Use --classroom with deploy guide."]
@@ -198,9 +204,8 @@ def cmd_deploy(args) -> int:
 
 def add_parsers(sub) -> None:
     parser = sub.add_parser("deploy", help=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["init", "prepare", "check", "guide"])
+    parser.add_argument("action", choices=["init", "prepare", "check", "guide", "database"])
     parser.add_argument("--target", choices=["streamlit-cloud"], default="streamlit-cloud")
-    parser.add_argument(
-        "--classroom", type=app_url, metavar="APP_URL", help="Print a Google OIDC example for deploy guide"
-    )
+    parser.add_argument("--classroom", type=app_url, metavar="APP_URL", help="Streamlit address for guide or database")
+    parser.add_argument("--apply", action="store_true", help="Apply pending classroom database migrations")
     parser.set_defaults(func=cmd_deploy)

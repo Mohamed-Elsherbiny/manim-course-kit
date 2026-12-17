@@ -82,17 +82,37 @@ class Database:
         finally:
             conn.close()
 
+    @staticmethod
+    def _version(conn) -> int:
+        versions = [row[0] for row in conn.execute("SELECT version FROM kit_versions ORDER BY version")]
+        if versions != list(range(1, len(versions) + 1)) or len(versions) > len(MIGRATIONS):
+            raise ValueError("Incompatible classroom schema")
+        return len(versions)
+
+    def pending(self) -> list[int]:
+        """Inspect the version ledger without initializing a missing database."""
+        current = 0
+        if self.postgres or Path(self.location).exists():
+            with self.transaction() as conn:
+                query = (
+                    "SELECT to_regclass('kit_versions')"
+                    if self.postgres
+                    else "SELECT name FROM sqlite_master WHERE type='table' AND name='kit_versions'"
+                )
+                row = conn.execute(query).fetchone()
+                if row and row[0]:
+                    current = self._version(conn)
+        return list(range(current + 1, len(MIGRATIONS) + 1))
+
     def migrate(self):
         """Apply pending migrations atomically under a database lock."""
         with self.transaction(migration=True) as conn:
             conn.execute("CREATE TABLE IF NOT EXISTS kit_versions (version INTEGER PRIMARY KEY)")
             if self.postgres:
                 conn.execute("ALTER TABLE kit_versions ENABLE ROW LEVEL SECURITY")
-            versions = [row[0] for row in conn.execute("SELECT version FROM kit_versions ORDER BY version")]
-            if versions != list(range(1, len(versions) + 1)) or len(versions) > len(MIGRATIONS):
-                raise ValueError("Incompatible classroom schema")
+            current = self._version(conn)
             for version, sql in enumerate(MIGRATIONS, 1):
-                if version > len(versions):
+                if version > current:
                     conn.execute(sql)
                     conn.execute(f"INSERT INTO kit_versions VALUES ({version})")
             if self.postgres:

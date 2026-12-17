@@ -82,3 +82,51 @@ def test_guided_deployment(course_root, monkeypatch, capsys):
 def test_reject_invalid_callback():
     with pytest.raises(SystemExit):
         main(["deploy", "guide", "--classroom", "https://example.streamlit.app.evil.test/"])
+
+
+def test_database_setup(course_root, tmp_path, capsys, monkeypatch):
+    from course_kit.classroom.service import Database
+    from course_kit.registry import load_course
+
+    db = tmp_path / "setup.sqlite"
+    private = course_root / ".streamlit/secrets.toml"
+    private.parent.mkdir(exist_ok=True)
+    config = f"""
+[auth]
+redirect_uri = "http://localhost:8501/oauth2callback"
+client_id = "client"
+client_secret = "never-print-me"
+cookie_secret = "cookie"
+server_metadata_url = "https://example.org/discovery"
+[classroom]
+database_url = '{db}'
+[[classroom.reviewers."{load_course(course_root).course_id}"]]
+issuer = "https://example.org"
+subject = "teacher"
+"""
+    private.write_text(config)
+    cmd = ["deploy", "database"]
+    assert main(cmd) == 0
+    assert not db.exists()
+    assert main(cmd + ["--classroom", "https://demo.streamlit.app", "--apply"]) == 1
+    assert not db.exists()
+    assert main(cmd + ["--apply"]) == 0
+    assert Database(db).pending() == []
+    assert main(cmd + ["--apply"]) == 0
+    db.unlink()
+    private.write_text(config.replace("teacher", "REPLACE_WITH_INSTRUCTOR_SUBJECT"))
+    assert main(cmd + ["--apply"]) == 1
+    assert not db.exists()
+    private.write_text(
+        config.replace(str(db), "postgresql://user:never-print-me@example.org/db").replace(
+            "http://localhost:8501", "https://demo.streamlit.app"
+        )
+    )
+
+    def fail(self):
+        raise RuntimeError(self.location)
+
+    monkeypatch.setattr(Database, "pending", fail)
+    assert main(cmd + ["--classroom", "https://demo.streamlit.app"]) == 1
+    out = capsys.readouterr().out
+    assert "Database check failed" in out and "never-print-me" not in out

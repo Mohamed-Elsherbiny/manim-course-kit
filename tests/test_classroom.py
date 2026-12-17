@@ -36,8 +36,10 @@ def test_roles():
 
 
 def test_access(database):
+    assert database.pending() == list(range(1, len(service.MIGRATIONS) + 1))
     database.migrate()
     database.migrate()
+    assert database.pending() == []
     teacher = Identity("provider", "teacher")
     room = Classroom(database, "first", frozenset({teacher}))
     alice = Identity("provider", "alice")

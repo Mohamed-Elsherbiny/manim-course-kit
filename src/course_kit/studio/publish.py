@@ -108,6 +108,9 @@ def panel(root: Path, editing: bool):
                 st.code("[auth]" + config, language="toml")
             else:
                 st.text(line)
+        if url:
+            st.caption("After configuring private settings locally, preview database migrations.")
+            st.code(f"course-kit deploy database --classroom {url}", language="bash")
         if problems:
             for problem in problems:
                 st.warning(problem)

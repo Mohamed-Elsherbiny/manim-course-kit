@@ -30,7 +30,25 @@ subject = "replace-with-reviewer-subject"
 
 Replace example_course_id with the course_id from content/course.json. Use paired issuer and subject claims for each reviewer. The teacher display mode has no authority over the database. Missing auth or classroom settings leave the default app available.
 
-For hosted storage set database_url to the PostgreSQL connection URI in secret settings. Use a dedicated schema and a trusted server role. The app expects the table owner to access the tables when PostgreSQL row-level security is enabled. Keep the database outside the course checkout. Before using a new schema, back up existing data and run this from the configured course environment with the deployment's database settings.
+For hosted storage set database_url to the PostgreSQL connection URI in secret settings. Use a dedicated schema and a trusted server role. The app expects the table owner to access the tables when PostgreSQL row-level security is enabled. Keep the database outside the course checkout. Before using a new schema, back up existing data.
+
+## Preview and initialize storage
+
+In a trusted checkout, verify `.streamlit/secrets.toml` is ignored and untracked. Put the intended deployment settings there privately. Replace the sample address with the app being configured.
+
+```sh
+course-kit deploy database --classroom https://my-course.streamlit.app
+```
+
+Check the target in your private settings and review the pending versions. The preview checks required fields, the exact redirect URI, the course reviewer list and the schema ledger. It does not initialize tables or test a live login. To apply pending versions after a backup, run
+
+```sh
+course-kit deploy database --classroom https://my-course.streamlit.app --apply
+```
+
+Repeat the preview to verify the ledger is current. For local practice omit `--classroom URL` from both commands, use the localhost callback above and an absolute SQLite path outside the course. Hosted mode requires PostgreSQL. The CLI only uses local settings and does not upload them to Streamlit. Remove temporary local credentials when finished.
+
+For applications with custom identity providers or configuration, the equivalent Python migration in the configured environment is
 
 ```python
 import streamlit as st
