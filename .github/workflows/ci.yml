@@ -168,8 +168,9 @@ jobs:
           python-version: "3.12"
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.75.0
       - name: Start disposable auth and local mail capture
+        id: stack
         run: |
           mkdir supabase
           printf '<html><body><p>Kit code {{ .Token }}</p></body></html>\n' > supabase/kit.html
@@ -180,7 +181,7 @@ jobs:
           [db]
           port = 54322
           major_version = 15
-          [local_smtp]
+          [inbucket]
           enabled = true
           port = 54324
           [auth]
@@ -188,7 +189,7 @@ jobs:
           site_url = "http://127.0.0.1:8501"
           enable_signup = true
           [auth.email]
-          enabled = true
+          enable_signup = true
           enable_confirmations = false
           max_frequency = "1s"
           otp_expiry = 60
@@ -201,5 +202,5 @@ jobs:
         env:
           KIT_TEMP_STACK: "yes"
         run: uv run --locked python scripts/check_email_staging.py
-      - if: always()
+      - if: always() && steps.stack.outcome != 'skipped'
         run: supabase stop --no-backup

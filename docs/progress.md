@@ -20,7 +20,7 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## History
 
-- 2026-12-17 · 07.5 The stack started, but the mailbox reader failed on an unexpected message. Match the configured subject and read both MIME alternatives.
+- 2026-12-17 · 07.5 The stack started, but the mailbox reader failed on an unexpected message. Match the configured subject and read both MIME alternatives. Pin CLI 2.75.0 with its inbucket setting after latest resolution hit a rate limit.
 
 - 2026-12-17 · 04.7 Added a separate instructor CSV with answers and latest feedback. Twelve classroom tests passed. 07.5 Updated the local SMTP configuration after the CLI rejected the old inbucket section.
 
