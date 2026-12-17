@@ -34,6 +34,31 @@ Review `git status`. Commit the cloud entry point and requirements, course code,
 
 For updates, rerun the guide, review changes and push to the connected branch. [Community Cloud updates the app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/edit-your-app) from GitHub.
 
+## Publish updates to a connected branch
+
+For an existing **single-course** deployment with the course at the Git root, check out the branch connected to Streamlit. Confirm the GitHub repository and branch in the app dashboard. Save any database backup separately. Use only a trusted checkout because exercise checks execute author-supplied Python.
+
+```sh
+git fetch origin
+course-kit deploy publish
+```
+
+The preview reads the existing remote branch. It checks fast-forward ancestry, local media, runtime requirements, content, exercises and Git status. It checks for filenames `.env` and `secrets.toml` in the proposed tree and outgoing history. Review all commits for other credentials, private data and unexpected files yourself. The branch must already exist. Use an ordinary GitHub HTTPS or SSH origin without embedded credentials.
+
+Inspect the printed destination, previous and proposed revisions, outgoing commits and file changes. Confirm this really is the intended Streamlit branch. The CLI cannot read your Streamlit dashboard. Only after review, run the printed command with the full approval digest.
+
+```sh
+course-kit deploy publish --approve DIGEST
+```
+
+This reruns the checks, pushes the reviewed commit without force, then checks the remote branch revision. A different branch, destination, local revision or previous remote revision requires a new plan. Pushing may start a live deployment immediately. If a connection fails after the push, inspect the remote before retrying.
+
+### Verify and recover
+
+GitHub confirmation alone does not establish that the app started. Check the hosted build logs and open a fresh session. Verify the changed lesson, video seeking, subtitles, exercises and lab. For classrooms check two learner accounts, reviewer access and a restart. Record the verified commit, app URL, verification date, database schema version and private backup reference in the deployment log. Keep credentials and student information out of that log.
+
+On a staging branch rehearse reverting the publication with a **new commit** restoring the last verified tree. For a single ordinary update commit, use `git revert UPDATE_SHA`. For multiple commits, review the complete reversal on a separate branch first. If schema compatibility changed, restore the matching backup to a separate database and reconcile newer submissions before switching. Review and publish the recovery commit with the same checks. Repeat hosted verification. Never assume the previous remote revision was known good.
+
 ## Optional classroom setup
 
 For experimental [Supabase email codes](classroom.md#experimental-supabase-email-codes), follow that setup instead of the Google steps below. Keep the existing Google configuration for live courses until account mapping has been rehearsed.

@@ -45,16 +45,7 @@ def _switch(course_id=None, viewer=None):
 
 def run_catalog(courses: Iterable[Course], *, title: str = "Course catalog") -> None:
     """Render a trusted list of course folders. Recheck enrollment before every lesson render."""
-    entries = {}
-    for entry in courses:
-        spec = load_course(Path(entry.root).resolve())
-        if not isinstance(spec.course_id, str) or not spec.course_id.strip() or spec.course_id in entries:
-            raise ValueError("Each catalog course needs a distinct, nonempty course_id.")
-        if entry.access not in ("guest", "signed_in", "enrolled") or not callable(entry.render_lab):
-            raise ValueError("Invalid catalog access mode or lab renderer.")
-        entries[spec.course_id] = (spec, entry)
-    if not entries:
-        raise ValueError("Add at least one course to the catalog.")
+    entries = catalog_entries(courses)
     session = classroom_session()
     config, provider, viewer = session
     visible = {key: pair for key, pair in entries.items() if _allowed(pair[1].access, key, config, viewer)}
@@ -116,3 +107,17 @@ def run_manifest(path: str | Path) -> None:
     """Start a catalog from a trusted local TOML file."""
     title, courses = load_catalog(path)
     run_catalog(courses, title=title)
+
+
+def catalog_entries(courses: Iterable[Course]):
+    entries = {}
+    for entry in courses:
+        spec = load_course(Path(entry.root).resolve())
+        if not isinstance(spec.course_id, str) or not spec.course_id.strip() or spec.course_id in entries:
+            raise ValueError("Each catalog course needs a distinct, nonempty course_id.")
+        if entry.access not in ("guest", "signed_in", "enrolled") or not callable(entry.render_lab):
+            raise ValueError("Invalid catalog access mode or lab renderer.")
+        entries[spec.course_id] = (spec, entry)
+    if not entries:
+        raise ValueError("Add at least one course to the catalog.")
+    return entries

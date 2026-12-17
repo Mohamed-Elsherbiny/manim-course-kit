@@ -60,6 +60,17 @@ An instructor in one course receives no automatic access to another. Access is c
 
 ## Deploy and rehearse
 
+From the trusted catalog root, lock the shared environment with uv, then prepare and check the catalog. These commands import your lab modules and execute author exercise checks.
+
+```sh
+course-kit deploy prepare --catalog
+course-kit deploy check --catalog
+```
+
+Preparation writes a managed root requirements.txt from uv.lock. Back up custom requirements first. Check each catalog folder into the shared repository, including runtime data, lab code, content and approved media. Use ordinary directories, not nested Git checkouts.
+
 Deploy the root `streamlit_app.py` and shared runtime requirements on Python 3.12. The single-course Publish wizard prepares individual courses only. Check that the selected Git revision contains every course's media and captions. Do not deploy a member's cloud entry point as the catalog.
+
+For subsequent updates run `course-kit deploy publish --catalog` on the connected branch. Review the [publication plan](streamlit-cloud.md#publish-updates-to-a-connected-branch) before using the printed command. The catalog check includes each course’s JSON content, src Python files, MP4s, captions and timing files. Review any extra lab resources separately.
 
 On staging, open both courses using identical chapter IDs. Compare captions, video, lab controls and saved work. Switch between two students and a reviewer. Remove one enrollment, rerun and verify that course disappears. Test a restart before inviting learners. For rollback, retain the previous app revision, private configuration and compatible database backup.

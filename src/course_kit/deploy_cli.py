@@ -194,6 +194,26 @@ subject = "REPLACE_WITH_INSTRUCTOR_SUBJECT"
 
 def cmd_deploy(args) -> int:
     try:
+        if args.catalog:
+            from course_kit.publication import catalog_profile, publish
+
+            if args.apply or args.classroom or args.email_codes:
+                raise ValueError("Catalog settings belong in private configuration.")
+            if args.action == "publish":
+                return publish(Path.cwd(), args.approve, catalog=True)
+            if args.approve or args.action not in ("prepare", "check"):
+                raise ValueError("Use --catalog with prepare, check or publish.")
+            return catalog_profile(Path.cwd(), prepare=args.action == "prepare")
+        if args.action == "publish":
+            from course_kit.publication import publish
+
+            if args.apply or args.classroom or args.email_codes:
+                print("Publish accepts only --approve DIGEST.")
+                return 1
+            return publish(project_root(), args.approve)
+        if args.approve:
+            print("Use --approve only with deploy publish.")
+            return 1
         if args.email_codes and (args.action != "guide" or not args.classroom):
             print("Use --email-codes with deploy guide --classroom APP_URL.")
             return 1
@@ -222,9 +242,11 @@ def cmd_deploy(args) -> int:
 
 def add_parsers(sub) -> None:
     parser = sub.add_parser("deploy", help=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("action", choices=["init", "prepare", "check", "guide", "database"])
+    parser.add_argument("action", choices=["init", "prepare", "check", "guide", "database", "publish"])
     parser.add_argument("--target", choices=["streamlit-cloud"], default="streamlit-cloud")
     parser.add_argument("--classroom", type=app_url, metavar="APP_URL", help="Streamlit address for guide or database")
     parser.add_argument("--apply", action="store_true", help="Apply pending classroom database migrations")
     parser.add_argument("--email-codes", action="store_true", help="Show Supabase email settings instead of Google")
+    parser.add_argument("--approve", metavar="DIGEST", help="Approve the reviewed publication plan")
+    parser.add_argument("--catalog", action="store_true", help="Use catalog.toml in the current repository")
     parser.set_defaults(func=cmd_deploy)
