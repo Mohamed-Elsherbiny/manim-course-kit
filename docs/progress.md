@@ -4,7 +4,7 @@
 
 ## Resume here
 
-**v1 readiness, unreleased**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, run the keyboard player test with Chromium, finish the paired language renders and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before tagging.
+**v1 readiness, unreleased**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify storage adapters and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. Open 06.2 and 06.4 need a live teaching review on seeded defects with usage and failure records. Verify 10.4 from a new course through two-course staging before tagging.
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or release has taken place.
 
@@ -13,6 +13,8 @@
 **Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · 07.1, 08.2, 10.2. [CI run](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50144610267) at 49dd579 passed Linux (370 passed, one skip), Windows (366 passed, five skips), clean wheel and a dedicated Chrome test for keyboard hints, resume, replay and captions. Both test jobs reported ten warnings. Paired English and French Kalman lessons passed terminology, timing, WebVTT and experiment checks. Changing the English objective invalidated review. Reverting restored it. Added video, timing and caption digests and rechecked both editions. Continue with 08.3 storage and Moodle evidence while awaiting the earlier staging checks.
 
 - 2026-12-17 · 10.1–10.4 Manifest dry run, backup, guarded restore, extension and CLI contract checks, wheel smoke script and operator guide. 96 isolated tests passed with one browser skip. Chromium download returned 403. A clean Python 3.12.16 install of the development wheel passed the fixture in 1.24 s, restored synthetic SQLite progress, loaded Kalman metrics (0.69, 28.15 m, 1.66 m) and passed deploy check. GitHub CI passed Windows, Linux and build on 85cf185. No stable freeze, production changes or tag.
 

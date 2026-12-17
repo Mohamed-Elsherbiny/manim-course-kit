@@ -1,10 +1,10 @@
 """Pair reviewed source hashes with an independently authored French course."""
 
-import hashlib
 import json
 from pathlib import Path
 
 from course_kit.authoring.artifacts import captions_match, read_timing, timing_mismatches
+from course_kit.distribution import digest
 from course_kit.registry import load_course, load_part, project_root
 
 
@@ -14,6 +14,7 @@ def compare(source, target, terms, media=True):
     if list(load_course(source).parts) != list(load_course(target).parts):
         raise ValueError("Part IDs differ")
     record = {}
+    source, target = source.resolve(), target.resolve()
     for part in load_course(source).parts:
         a, b = (load_part(part, r) for r in (source, target))
         if a.chapter_ids() != b.chapter_ids():
@@ -32,21 +33,24 @@ def compare(source, target, terms, media=True):
                         raise ValueError(f"{name}/{x.cue} missing term {translation}")
             if media:
                 runs = []
-                for ch in (en, fr):
+                for lang, root, ch in (("en", source, en), ("fr", target, fr)):
                     t = read_timing(ch.timing_path)
                     if (
                         not ch.video_path.is_file()
+                        or not ch.video_path.stat().st_size
                         or not t.get("narrated")
                         or timing_mismatches(ch, t)
                         or not captions_match(ch, t)
                     ):
                         raise ValueError(f"Rebuild {ch.video_path}")
+                    for path in (ch.video_path, ch.timing_path, ch.caption_path):
+                        record[lang + "/" + path.relative_to(root).as_posix()] = digest(path)
                     runs.append(t.get("experiments", {}))
                 if runs[0] != runs[1] or any(not runs[0].get(k) for k in en.experiments):
                     raise ValueError(f"Different experiment data in {name}")
     for lang, root in (("en", source), ("fr", target)):
         for path in sorted((root / "content").rglob("*.json")):
-            record[lang + "/" + path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+            record[lang + "/" + path.relative_to(root).as_posix()] = digest(path)
     return {"terms": terms, "files": record}
 
 

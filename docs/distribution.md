@@ -22,3 +22,9 @@ course-kit editions ../fr --terms terms.json --review ../review-01.json
 ```
 
 The second command rejects changes to either content tree. Rebuild stale media and record a new review after checking edits. The check compares order, equations, label counts, measured timings against each edition's script, captions and recorded experiment fingerprints. Literal term checks do not infer inflections or confirm translation quality.
+
+### Kalman pilot evidence
+
+The development check on 2026-12-17 used separate roots and four matching cue IDs. Both videos were 1920 × 1080 at 30 fps with AAC and four WebVTT cues. English lasted 30.833 s. French lasted 35.767 s with local eSpeak NG audio at 130 words per minute, a native French opener and translated Manim labels. The shared position experiment fingerprint was `9c252dd9d4cc6e64`. The English pilot retained two review flags. Slower speech and sequential label transitions cleared five initial warnings on the French draft. Its final 12 sampled frames had no open deterministic findings. This was a lesson-level test. The pilot assets and recordings are outside the kit repository.
+
+The glossary check caught a missing occurrence of “prédiction”. An edit to the English objective made the saved review stale and restoring the original content restored the check. Review snapshots also bind each packaged video, timing file and caption track by SHA256. A new render requires a new review even if the script stays unchanged.
