@@ -10,7 +10,7 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## Resume here
 
-**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify storage adapters and Moodle import, and gather repeatable performance baselines. Do not mark the stable release complete on local evidence alone. 06.4 is verified with live loopback OCR endpoints. Keep 06.2 open for general vision teaching review. Verify 10.4 from a new course through two-course staging before stable tagging.
+**v1 stable release pending**. Read the [release guide](release.md). The working branch now includes code through 10.4. The first blocked release check is still 04.7. For independent work, verify external provider permissions and gather repeated reference timings. Do not mark the stable release complete on local evidence alone. 06.4 is verified with live loopback OCR endpoints. Keep 06.2 open for general vision teaching review. Verify 10.4 from a new course through two-course staging before stable tagging.
 
 **04.7 in progress**. Follow the [migration rehearsal](classroom-migration.md). The supplied reference link stopped at the Community Cloud access screen when signed out. Confirm the dashboard URL and viewer invitations, then use an isolated staging copy with two learner sessions and a reviewer. Keep production sharing unchanged. Verify hosted playback, PostgreSQL, exact post-Check text, review, CSV comparison, restart and rollback on the copy. Check Linux CI for the socket tests. Record results before checking off 04.7. Hybrid development is proceeding independently while staging is unavailable. No production migration or stable release has taken place.
 
@@ -19,6 +19,8 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 **Hybrid production**. Verify 05.2 with an authorized live export and template job when REST credentials are available. Continue 05.5 from the [benchmark checkpoint](hybrid-benchmark.md). Restore a matching checkout and audio, verify MathTex and dvisvgm, then compare the six native and hybrid renders with approved artwork. Preserve manual export and native courses.
 
 ## History
+
+- 2026-12-17 · 08.3 Real Moodle 4.5 File resource import passed twice with the generated ZIP. [Evidence](distribution.md#moodle-import-evidence). PostgreSQL health probe now names the test role. 09.1 Guest rehearsal timed out on a repeated chapter title. Scoped the action to the sidebar. The reference repository lists only main and shows URL placeholders in docs/deployment.md. No separate staging URL was found.
 
 - 2026-12-17 · 09.1 and 10.2. [Upgraded Manim template](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50164427961) rendered in 11.06 seconds including checks, 12 frames and three warnings. Added detailed findings, a 60-second draft budget and a guest browser rehearsal against a real temporary Streamlit server. Hosted identity, provider and rollback tests still need staging.
 

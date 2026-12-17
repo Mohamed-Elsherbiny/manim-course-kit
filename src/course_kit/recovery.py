@@ -41,7 +41,7 @@ def snapshot(source, target, expected=None):
 def smoke(page, url, revision, chapter):
     page.goto(url, wait_until="domcontentloaded")
     page.get_by_text(f"Revision {revision}", exact=True).wait_for(timeout=60000)
-    page.get_by_text(chapter, exact=True).first.click()
+    page.locator('[data-testid="stSidebar"]').get_by_text(chapter, exact=True).click()
     video = page.locator("video:visible").first
     video.wait_for()
     video.evaluate("""v => {

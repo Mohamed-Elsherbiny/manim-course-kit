@@ -66,7 +66,11 @@ def check():
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(channel=os.getenv("KIT_BROWSER_CHANNEL"))
                 page = browser.new_page(viewport={"width": 1440, "height": 920})
-                report = smoke(page, url, revision, "1. First Chapter")
+                try:
+                    report = smoke(page, url, revision, "1. First Chapter")
+                except Exception:
+                    print(page.locator("body").inner_text()[:1800])
+                    raise
                 assert report["revision"] == revision
                 print("Verified guest playback, captions, midpoint seek and revision", revision)
                 browser.close()

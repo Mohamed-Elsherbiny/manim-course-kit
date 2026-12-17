@@ -48,3 +48,7 @@ Name each file with its part and chapter, for example `part01-S01.mp4` and `part
 ```json
 {"provider":"external","base":"https://media.example.org/lessons"}
 ```
+
+### Moodle import evidence
+
+On 2026-12-17 the [Moodle 4.5 check](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50164666800) installed a disposable site with PostgreSQL, created a synthetic course and extracted the generated archive into Moodle's draft file area. It created a File resource with index.html first, confirmed the four stored files and checked the video and caption links against the original SHA256 hashes. The profile URL and byte-range tests cover the supported read adapters with test responses. Provider permissions, browser CORS and playback on your own Moodle host still require deployment testing.
