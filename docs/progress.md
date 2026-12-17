@@ -12,6 +12,8 @@
 
 ## History
 
+- 2026-12-17 · 08.1–08.3 [Distribution](distribution.md). Seven export and registry tests passed. Kalman export produced seven slides and PDF pages, a revision sheet, exercise files and a ZIP that passed integrity checks. Fixed documentation formatting caught by CI. Two full language renders, translated labels, storage providers and Moodle import still need verification.
+
 - 2026-12-17 · 07.1–07.4 [Learning and feedback](learning.md). 46 isolated tests passed including app, numeric thresholds, instructor access and cohort isolation. Predictions use a separate opt-in player. Chromium binary missing. Run the keyboard test with KIT_BROWSER_VIDEO and Playwright installed. 07.5 awaits staging.
 
 - 2026-12-17 · 06.2–06.4 Studio evidence, voice/speed/pronunciation controls and scene time estimates. One storyboard edit triggered one final render and reused five files. H.264 1080p30, four captions, 12 samples, two review flags. 33 isolated tests passed including simulated local and compatible review, failure and reservation limits. Live vision model evaluation, billing and numerical defect recognition remain unverified.

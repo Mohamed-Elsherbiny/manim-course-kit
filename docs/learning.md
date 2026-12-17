@@ -14,6 +14,7 @@ For numerical answers, pass a trusted item-to-function mapping in `classroom_hoo
 import json
 from course_kit.classroom.assessment import scientific
 
+
 def check_position(answer):
     if len(answer) > 500:
         raise ValueError("Manual review needed")
