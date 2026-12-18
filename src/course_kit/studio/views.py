@@ -75,6 +75,10 @@ def _worst(statuses) -> str:
     return next((s for s in WORST if s in present), "current")
 
 
+def _toggle_home() -> None:
+    ss["studio_home"] = not ss.get("studio_home", False)
+
+
 def explorer() -> tuple[str | None, str | None]:
     sb = st.sidebar
     sb.markdown("### :material/edit_note: Course Studio")
@@ -89,7 +93,8 @@ def explorer() -> tuple[str | None, str | None]:
         if ss.get("studio_open_error"):
             st.error(ss["studio_open_error"])
     if courses:
-        sb.toggle("Create a lesson", key="studio_home")
+        label = "Return to course" if ss.get("studio_home") else "Create a lesson"
+        sb.button(label, key="studio_new", on_click=_toggle_home)
     if not courses or ss.get("studio_home"):
         from course_kit.studio.start import home
 
@@ -895,6 +900,10 @@ def right_panel(root: str, chapter_id: str, part_id: str) -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Course Studio", page_icon=":material/edit_note:", layout="wide")
+    if created := ss.pop("studio_created_course", None):
+        from course_kit.studio.start import open_created
+
+        open_created(created)
     root, chapter_id = explorer()
     message = ss.pop("studio_message", None)
     if message:

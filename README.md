@@ -755,7 +755,11 @@ The app never imports Manim, PyAV or the speech stack, and never renders or synt
 
 ### Try a lesson in the development version
 
-From this checkout, run `uv run course-kit studio --edit`. If a course is already open,
+Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click
+**Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
+downloads dependencies on first use and starts a local editing session. Keep its window open.
+You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+If a course is already open,
 choose **Create a lesson** in the sidebar.
 
 - **Offline exercise** works without a provider. Try the sensor example or enter your own notes,

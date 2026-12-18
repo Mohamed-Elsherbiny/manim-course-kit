@@ -6,7 +6,11 @@
 
 **2026-12-18 · Teacher experience preview** — UX.1 and the first part of UX.2 are on PR #2.
 The standalone exercise, approval boundary and isolated factory launch passed three focused tests
-using a simulated process. Next verify a signed-in build from a lecture PDF and measure time to
+using a simulated process. A Chromium check exercised the offline download, answer reveal,
+file upload and unavailable-provider state. The first Ubuntu run exposed seven failures when
+the new sidebar toggle displaced the editing control. Replaced that toggle with a keyed button
+and added a return-to-course test. The launchers still need native Windows and macOS checks.
+Next verify a signed-in build from a lecture PDF and measure time to
 an editable lesson. The generated outline still needs a review step before rendering. Continue the
 hosted checks below independently.
 

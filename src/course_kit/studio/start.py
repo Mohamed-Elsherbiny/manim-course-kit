@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -116,7 +117,9 @@ def monitor():
         st.info("Building in the background. Keep this tab open to follow progress.")
     elif code == 0 and (job / "course/content/course.json").is_file():
         st.success("Your course is ready. Review the first lesson before sharing it.")
-        st.button("Open my course", on_click=open_created, args=(str(job / "course"),), type="primary")
+        if st.button("Open my course", type="primary"):
+            st.session_state["studio_created_course"] = str(job / "course")
+            st.rerun()
     else:
         st.error("Generation stopped. Check Copilot sign-in and the build log below. Your files remain in this folder.")
     with st.expander("Build log"):
@@ -144,10 +147,13 @@ def review(plan):
     missing = missing_tools()
     if missing:
         st.error("Missing tools — " + ", ".join(missing) + ". Use the offline exercise or finish setup.")
-        st.code("uv sync --extra factory\ncopilot login", language="bash")
-    import hashlib
-
-    digest = hashlib.sha256(repr(plan).encode()).hexdigest()
+        st.caption("Install the missing tools and restart Studio. Sign in with copilot login before generating.")
+    digest = hashlib.sha256(plan["brief"].encode())
+    digest.update(str(plan["media"]).encode())
+    for name, (_, content) in zip(plan["names"], plan["files"], strict=True):
+        digest.update(hashlib.sha256(name.encode()).digest())
+        digest.update(hashlib.sha256(content).digest())
+    digest = digest.hexdigest()
     if st.button("Approve and create course", key=f"approve_{digest}", disabled=bool(missing), type="primary"):
         try:
             st.session_state.first_job = launch(plan)
@@ -168,8 +174,15 @@ def home():
     if "first_job" in ss:
         monitor()
         return
-    if st.button("Try a sensor estimation example", disabled=any(ss.get(f"draft_{k}") for k in EXAMPLE)):
-        ss.update({f"draft_{key}": value for key, value in EXAMPLE.items()})
+    if not any(ss.get(f"draft_{k}") for k in EXAMPLE):
+        if st.button("Try a sensor estimation example"):
+            ss.update({f"draft_{key}": value for key, value in EXAMPLE.items()})
+    else:
+        with st.expander("Start over"):
+            if st.button("Clear lesson text"):
+                for key in EXAMPLE:
+                    ss.pop(f"draft_{key}", None)
+                st.rerun()
     mode = st.radio("What would you like to make?", ["Offline exercise", "Course with Copilot"], horizontal=True)
     draft = {}
     st.subheader("1 · Your material")
@@ -211,6 +224,7 @@ def home():
     }
     style = st.selectbox("Teaching approach", list(strategies))
     media = st.checkbox("Include a narrated draft video (requires the rendering and voice tools)")
+    st.subheader("3 · Review and create")
     with st.container():
         if not st.checkbox("Review this request before creating the course"):
             return

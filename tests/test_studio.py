@@ -285,3 +285,15 @@ def test_guided_workspace(tmp_path, monkeypatch):
     at.sidebar.toggle(key="studio_guided").set_value(False).run()
     assert not at.exception and at.tabs[0].label == "Content"
     assert _tree(root) == before
+
+
+def test_studio_home_and_return(tmp_path, monkeypatch):
+    root = _course(tmp_path)
+    before = _tree(root)
+    at = _studio(monkeypatch, root, edit=True)
+    _click(at, "studio_new")
+    assert at.title[0].value == "Create a lesson"
+    _click(at, "studio_new")
+    assert at.subheader[0].value == "D01 · First Chapter"
+    assert not at.sidebar.toggle[0].value
+    assert _tree(root) == before
