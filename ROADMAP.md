@@ -6,6 +6,31 @@
 
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
+## Teacher experience · next implementation priorities
+
+Aim for a first narrated interactive lesson from a lecture PDF in 30 minutes without writing code.
+Measure setup, editing and rendering separately with 3–5 instructors on clean machines. Record where
+they need help, whether they can correct a mistake and whether a student can open the result.
+This is a target to test. Keep hosted verification in 1.1 independent of local work.
+
+- [x] UX.1 Give a new teacher an editable example and an offline self-study exercise to download without an account.
+- [ ] UX.2 Guide teachers through material import, course planning, generation and review. Test the first chapter with real files and a signed-in provider. Let teachers edit the generated outline before rendering. Keep the full Studio available.
+- [ ] UX.3 Prioritize installation from 13.1. Test a desktop launcher on Windows and macOS with missing dependencies, progress, repair and a clean uninstall that preserves courses.
+- [x] UX.4 Simplify natural-language revisions. Show what changes, preview affected cues, approve or undo, and verify recovery after interruption.
+- [ ] UX.5 Complete provider choice and offline authoring (12.1–13.2), then simplify sharing (15.1–15.2). Describe hosting requirements and costs before publishing.
+- [ ] UX.6 Offer reusable teaching templates with sample lessons and illustrations (14.1–14.2). Use pilot results to decide whether to invest in the timeline and web frontend (1.6–2.0).
+
+### Guided course preview · [Usage and evidence](docs/guided.md)
+
+- [x] Import a PDF passage into editable scenes, review a local model proposal, and save a validated
+  lesson with a fixed Manim template. No generated Python runs on this path.
+- [x] Download and restore scripts, adjust holds, reorder scenes, undo structural edits and
+  reuse rights-labelled PNG and SVG artwork.
+- [x] Export static practice pages with bundled media or text alone. Test seeking and captions under
+  a project subpath. A separate local HTTPS origin passed the external checks. Public hosting is unverified.
+- [ ] Verify the signed-in path, native setup, provider-specific tasks, disconnected voice setup and
+  instructor pilot below. A user study is still needed before the frontend decision.
+
 ## Working through a milestone
 
 Start at the first open ID in the [checkpoint](docs/progress.md). Read the relevant code and tests on the current branch. Verify the baseline, implement one vertical slice, test both default and enabled paths, and update the checkpoint in the same commit. Record failed checks and the precise next action even if a slice is unfinished. Use one reviewable PR per coherent change. After each merge, resume from the merged branch. If interrupted before merge, resume on the PR branch. A weekly usage reset requires no reconstruction of chat history.
@@ -75,3 +100,35 @@ Retain the original IDs for continuity. Verify each integration before promoting
 - [ ] 06.2 Add optional multimodal teaching review after deterministic checks. Bound repair rounds and spend, show before/after frames, preserve approvals and report unresolved issues. Verify with seeded layout and numerical defects.
 - [ ] 09.1 Generate a reviewed publication plan for the connected branch. Run checks before push, verify the hosted revision and media, and record a known-good revision. Rehearse rollback with compatible database backups. Require explicit approval for external changes.
 - [ ] 10.4 Verify Create → Preview → Publish from a clean installation for personal, guest and classroom use. Repeat with a second course sharing the deployment and document provider steps that still need an owner.
+
+## 1.2 · AI provider choice and local generation
+
+- [ ] 12.1 Let teachers choose a provider and model for planning, code generation and visual review in Studio and the CLI. Keep existing Copilot and command configurations working. Support Ollama first, then an OpenAI-compatible endpoint. Check model capabilities before each task and never switch to a cloud service without approval.
+- [ ] 12.2 Give local models a controlled way to read approved sources, propose course edits and repair failed renders. Restrict writes to the course workspace, isolate generated code, cap retries and show the teacher the changes before final rendering.
+- [x] 12.3 Build a small lesson with a real, openly licensed local model and no Copilot login. Test a failed render and recovery. Record model licence, hardware, runtime, output quality and unresolved errors. Report vision results separately from the simulated review checks in 06.4.
+
+## 1.3 · Subscription-free setup and authoring
+
+- [x] 13.1 Add a setup wizard with manual, local AI and hosted AI options. Check dependencies, available memory and model downloads. Explain which steps need internet access and which may incur charges.
+- [ ] 13.2 After initial setup, disconnect the network and create, revise, narrate, render and play a lesson with Manim, Kokoro and Streamlit. Repeat with AI disabled. Verify that neither path needs Copilot, Canva or cloud credentials.
+
+## 1.4 · Reusable illustrations
+
+- [ ] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
+- [x] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
+
+## 1.5 · Static HTML publishing and video delivery
+
+- [x] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
+- [ ] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
+
+## 1.6 · Visual editing in Course Studio
+
+- [ ] 16.1 Add a storyboard and timeline for moving scenes, adjusting cue timing and previewing synchronized narration, captions and artwork. Support undo and preserve hand-written Manim code. Verify that a single cue edit rebuilds only affected outputs.
+
+## 2.0 · Evaluate a dedicated web Studio
+
+The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
+export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
+
+- [ ] 20.1 Compare the Streamlit editor with a React and FastAPI prototype using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Proceed with migration only if the results justify it. Keep the Python core, CLI, existing course files and Streamlit player usable independently.

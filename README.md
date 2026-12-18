@@ -753,6 +753,31 @@ The app never imports Manim, PyAV or the speech stack, and never renders or synt
 
 ## Course Studio (authoring app)
 
+### Try a lesson in the development version
+
+Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click
+**Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
+downloads dependencies on first use and starts a local editing session. Keep its window open.
+You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+If a course is already open,
+choose **Create a lesson** in the sidebar.
+
+- **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
+  choose artwork and download a static website. Full course generation remains available below.
+- **Offline exercise** works without a provider. Try the sensor example or enter your own notes,
+  question and worked answer. Download the HTML and open it in a browser. The answer is included
+  for practice. No response is collected. Save the download before leaving the session.
+- **Course with Copilot** uses the existing first-chapter factory. Sign in with `copilot login`
+  and use the factory prerequisites below. Add notes or trusted PDFs, slides, documents or text
+  files (25 MB combined). Choose the audience, language, teaching approach and optional video.
+  Review what will be sent before approving. The factory can run generated code and use paid quota.
+  The reviewed request guides generation. The generated outline is available after the first build.
+- Keep the tab open for progress. New builds use separate folders under `~/Course Kit`.
+  After a reload, open the generated `course` folder in the sidebar. Check `build.log` in its
+  parent for failures. **Guided workspace** shows one task at a time. Turn it off for all panels.
+  Existing courses keep their original layout and editing permissions.
+
+
 ```powershell
 uv run course-kit studio                                     # the current course, read-only, http://localhost:8601
 uv run course-kit studio --course ..\course_a --course ..\course_b --edit

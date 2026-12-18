@@ -4,6 +4,33 @@
 
 ## Resume here
 
+**2026-12-18 · Setup, artwork and static export** — Added loopback model inventory and an
+optional Copilot model choice. Ten focused tests passed. Verified selective rerendering and
+[a separate test media origin](guided.md#independent-media-origin-and-selective-renders).
+No public site or production classroom changed. Next check a staging deployment and the
+native desktop launchers. See the [open tasks](../ROADMAP.md) for provider and pilot checks.
+
+**2026-12-18 · UX.4 and 20.1** — The guided draft now shows changes scene by scene before
+acceptance, supports undo and restores downloaded scripts after a session restart. Nine focused
+tests passed. The [local React comparison](../experiments/studio/README.md) found faster scene
+insertion in the smaller prototype. The teacher comparison remains open. See the [CI run for
+the preceding guided build](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50255414478).
+
+**2026-12-18 · [Guided course rehearsal](guided.md)** — Verified 12.3 with a local Qwen GGUF,
+manual edits, a failed render, recovery and two narrated sample lessons. Eight focused tests passed.
+A repeat voice run was stopped over telemetry. Continue with the remaining checks in the guide.
+The static site and guided Studio use the existing course schema and artifact checks.
+
+**2026-12-18 · Teacher experience preview** — UX.1 and the first part of UX.2 are on PR #2.
+The standalone exercise, approval boundary and isolated factory launch passed three focused tests
+using a simulated process. A Chromium check exercised the offline download, answer reveal,
+file upload and unavailable-provider state. The first Ubuntu run exposed seven failures when
+the new sidebar toggle displaced the editing control. Replaced that toggle with a keyed button
+and added a return-to-course test. The launchers still need native Windows and macOS checks.
+Next verify a signed-in build from a lecture PDF and measure time to
+an editable lesson. The generated outline still needs a review step before rendering. Continue the
+hosted checks below independently.
+
 **[Stable core v1.0.0](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0)** · Published on GitHub on 2026-12-17 from [8daffc4](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/8daffc48cc0a7bbdfb95715407cd6268d34a3dce). [Release workflow](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50172710303) · [Install and upgrade](v1.md). PyPI and production remain unchanged.
 
 The release tag matches the tested commit. Both published digests matched an independent local build. The release includes SHA256SUMS.

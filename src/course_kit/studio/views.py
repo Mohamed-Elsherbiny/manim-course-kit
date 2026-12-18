@@ -67,11 +67,16 @@ def _open_folder() -> None:
     if root not in ss["studio_added"]:
         ss["studio_added"] = [*ss["studio_added"], root]
     ss["studio_course"] = root
+    ss["studio_home"] = False
 
 
 def _worst(statuses) -> str:
     present = {a.status for a in statuses}
     return next((s for s in WORST if s in present), "current")
+
+
+def _toggle_home() -> None:
+    ss["studio_home"] = not ss.get("studio_home", False)
 
 
 def explorer() -> tuple[str | None, str | None]:
@@ -87,8 +92,13 @@ def explorer() -> tuple[str | None, str | None]:
         st.button("Open", key="studio_open_btn", on_click=_open_folder)
         if ss.get("studio_open_error"):
             st.error(ss["studio_open_error"])
-    if not courses:
-        st.info("Open a course folder (it contains content/course.json) to start.")
+    if courses:
+        label = "Return to course" if ss.get("studio_home") else "Create a lesson"
+        sb.button(label, key="studio_new", on_click=_toggle_home)
+    if not courses or ss.get("studio_home"):
+        from course_kit.studio.start import home
+
+        home()
         return None, None
     root = ss["studio_course"]
     fp = data.fingerprint(Path(root))
@@ -890,6 +900,10 @@ def right_panel(root: str, chapter_id: str, part_id: str) -> None:
 
 def main() -> None:
     st.set_page_config(page_title="Course Studio", page_icon=":material/edit_note:", layout="wide")
+    if created := ss.pop("studio_created_course", None):
+        from course_kit.studio.start import open_created
+
+        open_created(created)
     root, chapter_id = explorer()
     message = ss.pop("studio_message", None)
     if message:
@@ -898,8 +912,46 @@ def main() -> None:
         return
     fp = data.fingerprint(Path(root))
     part_id = data.lesson(root, fp, chapter_id).part_id
+    if st.sidebar.toggle("Guided workspace", key="studio_guided"):
+        guided(root, chapter_id, part_id)
+        return
     center, right = st.columns([0.66, 0.34], gap="large")
     with center:
         workspace(root, chapter_id)
     with right:
         right_panel(root, chapter_id, part_id)
+
+
+def guided(root: str, chapter_id: str, part_id: str) -> None:
+    """One task at a time, using the same approvals and services as the full workspace."""
+    from course_kit.studio.publish import panel
+
+    fp = data.fingerprint(Path(root))
+    lesson = data.lesson(root, fp, chapter_id)
+    chapter = data.chapter_artifacts(root, fp).get(chapter_id)
+    st.subheader(lesson.title)
+    _monitor(root)
+    _show_proposal(root)
+    task = st.radio(
+        "What would you like to do?",
+        ["Lesson", "Narration", "Activity", "Ask AI", "Build", "Preview", "Jobs", "Share"],
+        horizontal=True,
+        key="guided_task",
+    )
+    if task == "Lesson":
+        tab_content(root, lesson)
+    elif task == "Narration":
+        tab_narration(root, lesson, chapter)
+    elif task == "Activity":
+        tab_activity(root, lesson)
+    elif task == "Ask AI":
+        st.caption("Describe one change, then review the proposed work before it runs.")
+        panel_assistant(root, chapter_id)
+    elif task == "Build":
+        panel_build(root, chapter_id, part_id)
+    elif task == "Preview":
+        tab_video(root, lesson, chapter)
+    elif task == "Jobs":
+        panel_jobs(root)
+    else:
+        panel(Path(root), editing(root))
