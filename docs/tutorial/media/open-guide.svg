@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="344" height="48" viewBox="0 0 344 48" role="img" aria-label="Open course guide · 10 recordings">
+  <rect width="344" height="48" rx="9" fill="#102641"/>
+  <circle cx="25" cy="24" r="13" fill="#82ecd4"/>
+  <path d="M22 17.8 31 24 22 30.2Z" fill="#102641"/>
+  <g font-family="Arial, sans-serif" font-weight="bold">
+    <text x="49" y="30" font-size="16" fill="white">Open course guide</text>
+    <path d="M206 12v24" stroke="#7193ac"/>
+    <text x="219" y="29" font-size="14" fill="#82ecd4">10 recordings</text>
+  </g>
+</svg>
