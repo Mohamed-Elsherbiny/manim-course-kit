@@ -44,7 +44,14 @@ def plan(root: Path):
 
 
 def panel(root: Path, editing: bool):
-    mode = st.radio("Where will learners study?", ["Personal", "Guest course", "Classroom"], key=f"publish_{root}")
+    mode = st.radio(
+        "Where will learners study?", ["Personal", "Guest course", "Classroom", "Static website"], key=f"publish_{root}"
+    )
+    if mode == "Static website":
+        from course_kit.studio.guided import share
+
+        share(root, editing)
+        return
     if mode == "Personal":
         st.caption("Use the local learner app for practice. No cloud accounts required.")
         st.code("uv run streamlit run streamlit_app.py", language="bash")

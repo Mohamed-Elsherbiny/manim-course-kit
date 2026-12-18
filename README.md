@@ -762,6 +762,8 @@ You can also run `uv run --locked --no-dev --extra factory course-kit studio --e
 If a course is already open,
 choose **Create a lesson** in the sidebar.
 
+- **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
+  choose artwork and download a static website. Full course generation remains available below.
 - **Offline exercise** works without a provider. Try the sensor example or enter your own notes,
   question and worked answer. Download the HTML and open it in a browser. The answer is included
   for practice. No response is collected. Save the download before leaving the session.

@@ -40,12 +40,14 @@ from course_kit import (
     exercises_cli,
     handouts,
     jobs_cli,
+    lesson_builder,
     media_cli,
     migrate,
     narrate_cli,
     quality,
     recovery,
     render_cli,
+    static_site,
     storyboard,
     tools_cli,
     validate,
@@ -94,6 +96,8 @@ def build_parser() -> argparse.ArgumentParser:
     jobs_cli.add_parsers(sub)
     media_cli.add_parsers(sub)
     studio_launch.add_parsers(sub)
+    lesson_builder.add_parsers(sub)
+    static_site.add_parsers(sub)
     return ap
 
 

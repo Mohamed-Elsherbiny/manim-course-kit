@@ -4,6 +4,11 @@
 
 ## Resume here
 
+**2026-12-18 · [Guided course rehearsal](guided.md)** — Verified 12.3 with a local Qwen GGUF,
+manual edits, a failed render, recovery and two narrated sample lessons. Eight focused tests passed.
+A repeat voice run was stopped over telemetry. Continue with the remaining checks in the guide.
+The static site and guided Studio use the existing course schema and artifact checks.
+
 **2026-12-18 · Teacher experience preview** — UX.1 and the first part of UX.2 are on PR #2.
 The standalone exercise, approval boundary and isolated factory launch passed three focused tests
 using a simulated process. A Chromium check exercised the offline download, answer reveal,

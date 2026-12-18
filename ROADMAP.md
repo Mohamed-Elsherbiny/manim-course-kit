@@ -20,6 +20,17 @@ This is a target to test. Keep hosted verification in 1.1 independent of local w
 - [ ] UX.5 Complete provider choice and offline authoring (12.1–13.2), then simplify sharing (15.1–15.2). Describe hosting requirements and costs before publishing.
 - [ ] UX.6 Offer reusable teaching templates with sample lessons and illustrations (14.1–14.2). Use pilot results to decide whether to invest in the timeline and web frontend (1.6–2.0).
 
+### Guided course preview · [Usage and evidence](docs/guided.md)
+
+- [x] Import a PDF passage into editable scenes, review a local model proposal, and save a validated
+  lesson with a fixed Manim template. No generated Python runs on this path.
+- [x] Download and restore scripts, adjust holds, reorder scenes, undo structural edits and
+  reuse rights-labelled PNG and SVG artwork.
+- [x] Export static practice pages with bundled media or text alone. Test seeking and captions under
+  a project subpath. The external adapter still needs a hosted test.
+- [ ] Verify the signed-in path, native setup, provider-specific tasks, disconnected voice setup and
+  instructor pilot below. A user study is still needed before the frontend decision.
+
 ## Working through a milestone
 
 Start at the first open ID in the [checkpoint](docs/progress.md). Read the relevant code and tests on the current branch. Verify the baseline, implement one vertical slice, test both default and enabled paths, and update the checkpoint in the same commit. Record failed checks and the precise next action even if a slice is unfinished. Use one reviewable PR per coherent change. After each merge, resume from the merged branch. If interrupted before merge, resume on the PR branch. A weekly usage reset requires no reconstruction of chat history.
@@ -94,7 +105,7 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 - [ ] 12.1 Let teachers choose a provider and model for planning, code generation and visual review in Studio and the CLI. Keep existing Copilot and command configurations working. Support Ollama first, then an OpenAI-compatible endpoint. Check model capabilities before each task and never switch to a cloud service without approval.
 - [ ] 12.2 Give local models a controlled way to read approved sources, propose course edits and repair failed renders. Restrict writes to the course workspace, isolate generated code, cap retries and show the teacher the changes before final rendering.
-- [ ] 12.3 Build a small lesson with a real, openly licensed local model and no Copilot login. Test a failed render and recovery. Record model licence, hardware, runtime, output quality and unresolved errors. Report vision results separately from the simulated review checks in 06.4.
+- [x] 12.3 Build a small lesson with a real, openly licensed local model and no Copilot login. Test a failed render and recovery. Record model licence, hardware, runtime, output quality and unresolved errors. Report vision results separately from the simulated review checks in 06.4.
 
 ## 1.3 · Subscription-free setup and authoring
 

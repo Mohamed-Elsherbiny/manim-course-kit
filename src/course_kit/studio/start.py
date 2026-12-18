@@ -180,10 +180,21 @@ def home():
     else:
         with st.expander("Start over"):
             if st.button("Clear lesson text"):
-                for key in EXAMPLE:
-                    ss.pop(f"draft_{key}", None)
+                for key in list(ss):
+                    if key.startswith(("draft_", "guide_", "scene_", "extract_", "hold_", "art_")) or key in (
+                        "timeline",
+                        "timeline_rev",
+                        "proposed_lines",
+                    ):
+                        ss.pop(key, None)
                 st.rerun()
-    mode = st.radio("What would you like to make?", ["Offline exercise", "Course with Copilot"], horizontal=True)
+    mode = st.radio(
+        "What would you like to make?", ["Offline exercise", "Guided course", "Course with Copilot"], horizontal=True
+    )
+    if mode == "Guided course" and os.environ.get(EDIT_ENV) == "1":
+        from course_kit.studio.guided import restore
+
+        restore()
     draft = {}
     st.subheader("1 · Your material")
     for key, label in [("title", "Lesson title"), ("goal", "What should students be able to do?")]:
@@ -212,6 +223,11 @@ def home():
         return
     if os.environ.get(EDIT_ENV) != "1":
         st.info("To create a course, restart with course-kit studio --edit. You can still make an offline exercise.")
+        return
+    if mode == "Guided course":
+        from course_kit.studio.guided import editor
+
+        editor(draft)
         return
     uploads = st.file_uploader("Add lecture files (25 MB total)", type=list(TYPES), accept_multiple_files=True)
     st.subheader("2 · Plan the lesson")
