@@ -151,3 +151,26 @@ def test_revision_undo_and_recovery(tmp_path, monkeypatch):
         at = restored
         click("Restore script and replace this draft")
         assert at.session_state.timeline[0]["text"] == saved["cues"][0]["text"]
+
+
+def test_downloaded_models_are_local(monkeypatch):
+    class Ollama:
+        status = 200
+
+        def __init__(self, host, port, timeout):
+            assert host == "127.0.0.1" and port == 11434 and timeout <= 5
+
+        def request(self, method, path):
+            assert (method, path) == ("GET", "/api/tags")
+
+        def getresponse(self):
+            return self
+
+        def read(self, limit):
+            return b'{"models":[{"name":"demo","size":1200}]}'
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(lesson_builder, "HTTPConnection", Ollama)
+    assert lesson_builder.local_models() == {"demo": 1200}

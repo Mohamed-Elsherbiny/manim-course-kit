@@ -57,6 +57,22 @@ run(activity)
 """
 
 
+def local_models():
+    """Ask the local Ollama server which models are already present, without pulling one."""
+    conn = HTTPConnection("127.0.0.1", 11434, timeout=4)
+    try:
+        conn.request("GET", "/api/tags")
+        reply = conn.getresponse()
+        if reply.status != 200:
+            raise ValueError("Ollama could not list its downloaded models.")
+        models = json.loads(reply.read(1 << 20))["models"]
+        return {row["name"]: int(row["size"]) for row in models if isinstance(row["name"], str)}
+    except (HTTPException, OSError, KeyError, TypeError, json.JSONDecodeError) as err:
+        raise ValueError("Open Ollama, then check for downloaded models again.") from err
+    finally:
+        conn.close()
+
+
 def request_text(prompt, model, endpoint=OLLAMA, *, remote=False):
     """Loopback by default. No automatic proxying, redirects, provider retries or fallback."""
     url = urlsplit(endpoint)

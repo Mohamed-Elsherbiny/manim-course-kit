@@ -39,7 +39,7 @@ def test_review_and_approval(monkeypatch):
     at.checkbox[-1].check().run()
     assert at.error and not calls
     at.button[0].click().run()
-    at.text_input[-1].input("Engineers").run()
+    next(field for field in at.text_input if field.label == "Who is this for?").input("Engineers").run()
     assert not at.exception and at.button[-1].disabled and not calls
     monkeypatch.setattr(start, "missing_tools", lambda: [])
     at.run()
@@ -62,5 +62,6 @@ def test_isolated_creation(tmp_path, monkeypatch):
     assert (job / "materials/source-1.txt").read_bytes() == b"hello"
     assert (job / "materials/brief.md").read_text() == "Teach"
     assert "--no-media" in commands[0] and "--no-open" in commands[0]
-    other, _ = start.launch(dict(plan, media=True))
+    other, _ = start.launch(dict(plan, media=True, model="sample-model"))
+    assert "--model=sample-model" in commands[1]
     assert other != job and "--no-media" not in commands[1]

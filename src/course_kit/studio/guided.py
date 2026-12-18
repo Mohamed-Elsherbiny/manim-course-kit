@@ -55,7 +55,18 @@ def setup():
         endpoint = st.text_input(
             "Chat completions URL", value="" if remote else "http://127.0.0.1:8080/v1/chat/completions"
         )
-    model = st.text_input("Model", placeholder="Model name on your server")
+    if choice == "Ollama" and st.button("Check downloaded models"):
+        ss.pop("downloaded_models", None)
+        ss.downloaded_models = lesson_builder.local_models()
+    if choice == "Ollama" and "downloaded_models" in ss:
+        installed = ss.downloaded_models
+        if not installed:
+            st.info("Download a chat model in Ollama, then check again. Manual authoring is available now.")
+            return None
+        model = st.selectbox("Downloaded model", list(installed))
+        st.caption(f"On disk · {installed[model] / 2**30:.2f} GiB. Memory use depends on context size.")
+    else:
+        model = st.text_input("Model", placeholder="Model name on your server")
     st.caption("Only the reviewed text goes to this server. A local server may itself use a cloud model.")
     if remote:
         st.warning(

@@ -94,6 +94,8 @@ def launch(plan):
         "--strategy",
         plan["strategy"],
     ]
+    if plan.get("model"):
+        cmd.append("--model=" + plan["model"])
     if not plan["media"]:
         cmd.append("--no-media")
     with (job / "build.log").open("wb") as log:
@@ -144,6 +146,7 @@ def monitor():
 def review(plan):
     st.header("Review your course request")
     st.text(plan["brief"])
+    st.text("Copilot model · " + (plan.get("model") or "Configured default"))
     st.text("Attachments: " + (", ".join(plan["names"]) or "None"))
     st.write(
         "Output", "Narrated draft video and activities" if plan["media"] else "Lesson and activities without video"
@@ -160,6 +163,7 @@ def review(plan):
         st.caption("Install the missing tools and restart Studio. Sign in with copilot login before generating.")
     digest = hashlib.sha256(plan["brief"].encode())
     digest.update(str(plan["media"]).encode())
+    digest.update(plan.get("model", "").encode())
     for name, (_, content) in zip(plan["names"], plan["files"], strict=True):
         digest.update(hashlib.sha256(name.encode()).digest())
         digest.update(hashlib.sha256(content).digest())
@@ -251,6 +255,7 @@ def home():
         "Inquiry": "inquiry",
     }
     style = st.selectbox("Teaching approach", list(strategies))
+    model = st.text_input("Copilot model (optional)", help="Leave empty to use your configured default.")
     media = st.checkbox("Include a narrated draft video (requires the rendering and voice tools)")
     st.header("3 · Review and create")
     with st.container():
@@ -272,6 +277,7 @@ def home():
             lang="en" if lang == "English" else "fr",
             strategy=strategies[style],
             media=media,
+            model=model.strip(),
             names=[f.name for f in uploads],
             files=[(Path(f.name).suffix[1:].lower(), f.getvalue()) for f in uploads],
         )

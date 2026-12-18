@@ -27,7 +27,7 @@ This is a target to test. Keep hosted verification in 1.1 independent of local w
 - [x] Download and restore scripts, adjust holds, reorder scenes, undo structural edits and
   reuse rights-labelled PNG and SVG artwork.
 - [x] Export static practice pages with bundled media or text alone. Test seeking and captions under
-  a project subpath. The external adapter still needs a hosted test.
+  a project subpath. A separate local HTTPS origin passed the external checks. Public hosting is unverified.
 - [ ] Verify the signed-in path, native setup, provider-specific tasks, disconnected voice setup and
   instructor pilot below. A user study is still needed before the frontend decision.
 
@@ -109,17 +109,17 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 ## 1.3 · Subscription-free setup and authoring
 
-- [ ] 13.1 Add a setup wizard with manual, local AI and hosted AI options. Check dependencies, available memory and model downloads. Explain which steps need internet access and which may incur charges.
+- [x] 13.1 Add a setup wizard with manual, local AI and hosted AI options. Check dependencies, available memory and model downloads. Explain which steps need internet access and which may incur charges.
 - [ ] 13.2 After initial setup, disconnect the network and create, revise, narrate, render and play a lesson with Manim, Kokoro and Streamlit. Repeat with AI disabled. Verify that neither path needs Copilot, Canva or cloud credentials.
 
 ## 1.4 · Reusable illustrations
 
 - [ ] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
-- [ ] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
+- [x] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
 
 ## 1.5 · Static HTML publishing and video delivery
 
-- [ ] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
+- [x] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
 - [ ] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
 
 ## 1.6 · Visual editing in Course Studio

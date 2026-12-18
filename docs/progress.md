@@ -4,6 +4,12 @@
 
 ## Resume here
 
+**2026-12-18 · Setup, artwork and static export** — Added loopback model inventory and an
+optional Copilot model choice. Ten focused tests passed. Verified selective rerendering and
+[a separate test media origin](guided.md#independent-media-origin-and-selective-renders).
+No public site or production classroom changed. Next check a staging deployment and the
+native desktop launchers. See the [open tasks](../ROADMAP.md) for provider and pilot checks.
+
 **2026-12-18 · UX.4 and 20.1** — The guided draft now shows changes scene by scene before
 acceptance, supports undo and restores downloaded scripts after a session restart. Nine focused
 tests passed. The [local React comparison](../experiments/studio/README.md) found faster scene

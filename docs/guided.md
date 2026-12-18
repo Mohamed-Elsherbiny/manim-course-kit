@@ -9,7 +9,8 @@ It includes prediction, a narrated-scene template, a written exercise and a refl
    PDF, slides, Word document or text file. Check the extraction, especially equations.
 2. Choose **My own notes** for manual authoring. Use one nonempty line per scene. Alternatively
    choose Ollama or a compatible chat server, enter the installed model name and inspect the text
-   before requesting a proposal. Review the result for repetition, accuracy and narration markup.
+   before requesting a proposal. In Ollama mode, use **Check downloaded models** to list the
+   local inventory and size without downloading anything. Review the result for repetition, accuracy and narration markup.
 3. Edit, move, remove or add scenes. The duration is a lower bound. Longer audio extends it.
    The illustration library stores a local copy with source, permission and hash under
    `~/Course Kit/Illustrations`. Use simple SVG shapes or PNG files, including manual Canva exports.
@@ -83,3 +84,13 @@ Chromium opened the two Streamlit lessons and static exports under separate proj
 verified seeking and captions on the static pages. A separate generated PDF supplied an editable scene.
 Live connected providers, hosted rollback, a fully disconnected voice installation, native launchers
 and the instructor usability study still need separate verification.
+
+
+## Independent media origin and selective renders
+
+A separate loopback HTTPS server served the MP4 and VTT objects to Chromium on a different
+origin. The exporter verified byte ranges and full digests for both files. The archive contained
+only index.html. Playback under a nested path, seeking to six seconds and all three subtitle cues
+worked. Removing the media produced a 404 and no ZIP. This leaves public CDN and host configuration
+unverified. In a separate test the build planner requested one render after one copied SVG changed.
+The rerender cleared the stale status and the other course's video modification time did not change.
