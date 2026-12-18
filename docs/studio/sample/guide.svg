@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297" height="48" viewBox="0 0 297 48" role="img" aria-label="Open MkDocs video guide">
+<rect width="297" height="48" rx="9" fill="#142943"/>
+<circle cx="25" cy="24" r="13" fill="#82ecd4"/><path d="M22 18 31 24 22 30Z" fill="#142943"/>
+<text x="49" y="30" font-family="Arial,sans-serif" font-weight="bold" font-size="16" fill="white">Open MkDocs video guide</text>
+<path d="M268 29 279 18m-10 0h10v10" fill="none" stroke="#82ecd4" stroke-width="2.2"/>
+</svg>

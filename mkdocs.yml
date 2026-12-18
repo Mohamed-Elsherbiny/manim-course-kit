@@ -1,25 +1,13 @@
-site_name: Course Kit · Studio guide
-site_description: Create and deploy a first course with guided screen recordings.
-docs_dir: docs/tutorial
+site_name: Course Kit
+site_description: Create, render and share a narrated Manim lesson.
+docs_dir: docs/studio
 use_directory_urls: false
+plugins: []
 theme:
-  name: readthedocs
-  highlightjs: false
-  include_homepage_in_sidebar: true
-  prev_next_buttons_location: bottom
-extra_css: [guide.css]
-extra_javascript: [player.js]
+  name: null
+  custom_dir: docs/studio-theme
 nav:
-  - Start here: index.md
-  - Create a lesson:
-      - 01 · Open Studio: start.md
-      - 02 · Import notes: import.md
-      - 03 · Review scenes: scenes.md
-      - 04 · Write a question: question.md
-      - 05 · Save the course: save.md
-  - Publish a website:
-      - 06 · Choose a format: share.md
-      - 07 · Export the website: export.md
-      - 08 · Run a local preview: serve.md
-      - 09 · Deploy to Netlify: deploy.md
-      - 10 · Test as a student: verify.md
+  - Overview: index.md
+  - Create: create.md
+  - Render: render.md
+  - Publish: publish.md

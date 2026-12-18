@@ -1,0 +1,3 @@
+A robot predicts a position of 10 meters. Its GPS reads 14 meters.
+To correct the prediction, multiply the difference by the gain and add it to 10 meters.
+With gain zero point two five, the corrected estimate is eleven meters.

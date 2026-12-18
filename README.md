@@ -1,10 +1,8 @@
 # course-kit
 
-[![Open the course guide · 10 recordings](docs/tutorial/media/open-guide.svg)](docs/tutorial/index.md)
+[![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
 
-**From notes to deployment** · [Start the walkthrough](docs/tutorial/start.md) · [Interactive MkDocs edition](docs/tutorial/index.md#open-the-interactive-mkdocs-edition) · [Deploy the course](docs/tutorial/deploy.md)
-
-**[Create your first course in Studio](docs/guided.md#create-your-first-course-from-a-text-file)** · Follow the 47-second screen recording with [sample notes](docs/examples/sensor-fusion.txt). No AI account required.
+[Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 

@@ -1,5 +1,7 @@
 # Create a guided lesson
 
+[**Open the live MkDocs guide**](https://manim-course-kit-guide.mose-05.chatgpt.site/) · [Watch the full render and playback](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)
+
 From a trusted checkout, launch **Course Studio.command** on macOS or **Course Studio.cmd**
 on Windows with uv installed. Alternatively use `uv run --locked --extra factory course-kit studio --edit`.
 Open **Create a lesson → Guided course**. The first version makes a single English lesson.

@@ -2,7 +2,7 @@ name: Studio guide
 on:
   push:
     branches: [main]
-    paths: ['docs/tutorial/**', 'mkdocs.yml', '.github/workflows/studio-guide.yml']
+    paths: ['docs/studio/**', 'docs/studio-theme/**', 'mkdocs.yml', '.github/workflows/studio-guide.yml']
   workflow_dispatch:
     inputs:
       publish:
