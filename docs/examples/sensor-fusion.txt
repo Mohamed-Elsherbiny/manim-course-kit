@@ -1,0 +1,3 @@
+A robot predicts its position is 10 m. Its sensor reads 14 m.
+The measurement is 4 m ahead of the prediction.
+With a gain of 0.25, move a quarter of that gap to reach 11 m.

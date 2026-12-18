@@ -1,5 +1,7 @@
 # course-kit
 
+**[Create your first course in Studio](docs/guided.md#create-your-first-course-from-a-text-file)** · Follow the 47-second screen recording with [sample notes](docs/examples/sensor-fusion.txt). No AI account required.
+
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
 
 **Stable core 1.0.0** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0) · [Install and upgrade](docs/v1.md). Live Canva REST, general vision review and hosted rollout remain experimental for 1.1.

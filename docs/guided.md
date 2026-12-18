@@ -5,6 +5,43 @@ on Windows with uv installed. Alternatively use `uv run --locked --extra factory
 Open **Create a lesson → Guided course**. The first version makes a single English lesson.
 It includes prediction, a narrated-scene template, a written exercise and a reflection question.
 
+## Create your first course from a text file
+
+Build a one-lesson course about a robot that predicts 10 m while its sensor reads 14 m.
+You can follow along without an AI account, a voice model or a video renderer.
+
+Use [sensor-fusion.txt](examples/sensor-fusion.txt) in the repository’s `docs/examples` folder.
+On GitHub, open the file and choose **Download raw file**. Start with a blank lesson in Studio.
+If a course is already open, choose **Create a lesson** in the sidebar.
+
+[Skip to the written steps](#follow-along) · [Open the 47-second GIF](examples/create-course.gif)
+
+![Course Studio walkthrough showing how to import three lines of notes, review each scene, add a question and save the robot position course.](examples/create-course.gif)
+
+### Follow along
+
+1. Choose **Guided course** under **What would you like to make?**
+2. Enter `Robot position estimation` in **Lesson title**.
+3. For **What should students be able to do?**, enter `Update a position estimate using a Kalman gain.`
+4. Leave **Teaching notes** empty. Under **Optional lecture file**, click **Upload** or **Browse files** and select `sensor-fusion.txt`. Entering the same notes twice would duplicate the scenes.
+5. Click **Extract text locally**.
+6. Check that **Choose the passage to include** shows three lines. Keep **Draft narration with** set to **My own notes**.
+7. Click **Use one scene per line**.
+8. Check **Scene 1** for the prediction (10 m) and the sensor reading (14 m).
+9. Check **Scene 2** for the difference (4 m).
+10. Check **Scene 3** for the result (11 m). Keep the default timing and leave illustrations off.
+11. In **Question**, enter `What is the updated position?`
+12. In **Correct answer**, enter `11 m`.
+13. In **Another answer**, enter `14 m`.
+14. In **Explanation after answering**, enter `10 + 0.25 × (14 − 10) = 11 m.`
+15. Click **Approve and save course**. Studio creates a new folder under `~/Course Kit`.
+16. In **Lesson**, confirm that **Robot position estimation** opens and **Reflection** marks **11 m** as correct.
+
+The course is saved locally. Video generation is a separate step under **Build**.
+To adapt this example, start a new lesson and upload your own text file with one sentence per line, up to 12 nonempty lines.
+
+## Other authoring options
+
 1. Try the sensor example or add a title, goal and notes. You can extract a passage from a searchable
    PDF, slides, Word document or text file. Check the extraction, especially equations.
 2. Choose **My own notes** for manual authoring. Use one nonempty line per scene. Alternatively
