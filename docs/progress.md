@@ -4,6 +4,12 @@
 
 ## Resume here
 
+**2026-12-18 · Teacher experience preview** — UX.1 and the first part of UX.2 are on PR #2.
+The standalone exercise, approval boundary and isolated factory launch passed three focused tests
+using a simulated process. Next verify a signed-in build from a lecture PDF and measure time to
+an editable lesson. The generated outline still needs a review step before rendering. Continue the
+hosted checks below independently.
+
 **[Stable core v1.0.0](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0)** · Published on GitHub on 2026-12-17 from [8daffc4](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/8daffc48cc0a7bbdfb95715407cd6268d34a3dce). [Release workflow](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50172710303) · [Install and upgrade](v1.md). PyPI and production remain unchanged.
 
 The release tag matches the tested commit. Both published digests matched an independent local build. The release includes SHA256SUMS.

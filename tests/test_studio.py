@@ -271,3 +271,17 @@ def test_publish_wizard(tmp_path, monkeypatch):
     at.sidebar.selectbox(key="studio_course").set_value(str(other)).run()
     assert at.radio(key=f"publish_{other}").value == "Personal"
     assert not (other / "cloud").exists()
+
+
+def test_guided_workspace(tmp_path, monkeypatch):
+    root = _course(tmp_path)
+    before = _tree(root)
+    at = _studio(monkeypatch, root)
+    at.sidebar.toggle(key="studio_guided").set_value(True).run()
+    assert not at.exception and "See the first chapter." in _text(at)
+    for task in ["Narration", "Activity", "Ask AI", "Build", "Preview", "Jobs", "Share"]:
+        at.radio(key="guided_task").set_value(task).run()
+        assert not at.exception, task
+    at.sidebar.toggle(key="studio_guided").set_value(False).run()
+    assert not at.exception and at.tabs[0].label == "Content"
+    assert _tree(root) == before
