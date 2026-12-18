@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.0 · Stable core on GitHub
+
+- Pin newly generated courses to the GitHub release. See [installation and migration](docs/v1.md).
+- Align caption geometry, add a separate instructor submission export and freeze the v1 compatibility contract.
+- Verify six paired drafts, Moodle import, the upgrade render, browser playback and disposable Supabase Auth.
+- Track experimental hosted and provider integrations under 1.1.
+
+## 1.0.0rc1 · GitHub prerelease
+
+- Optional classroom and catalog support, deployment planning and recovery.
+- Canva and Manim storyboards, scientific figures, frame review and Studio controls.
+- Learner predictions, transcript evidence, instructor metrics and distribution tools.
+- See the [release guide](docs/release.md) for migration steps and outstanding verification.
+
 ## 0.3.0
 
 - Coding exercises (ADR 0010): an optional chapter field `exercises`, available in every strategy,

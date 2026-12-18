@@ -299,13 +299,15 @@ def _exercise(course, ch: ChapterSpec, ex: dict) -> None:
     from course_kit.exercises import RUNNER, check_names
 
     from .code_runner import code_runner
+    from .extensions import _hooks
 
     base = key(ch, f"code_{ex['id']}")
     ss.setdefault(f"{base}_code", ex["starter"])
     st.markdown(f"**{ex['title']}**")
     st.markdown(ex["prompt"])
     ui_key = f"{base}_ui{ss.get(code_generation_key(ch), 0)}"
-    value = code_runner(
+    hooks = _hooks.get()
+    editor_args = dict(
         key=ui_key,
         storage_key=f"{course.course_id}:{ui_key}",
         code=ss[f"{base}_code"],
@@ -318,6 +320,10 @@ def _exercise(course, ch: ChapterSpec, ex: dict) -> None:
         pyodide_url=course.pyodide_url,
         labels=_runner_labels(),
     )
+    if hooks.editor:
+        value = hooks.editor(course, ch, ex, **editor_args)
+    else:
+        value = code_runner(**editor_args)
     if isinstance(value, dict) and value.get("event") and value["event"] != ss.get(f"{base}_event"):
         record_code_event(ch, ex, value)
     attempts = ss.get(f"{base}_attempts", 0)
@@ -334,6 +340,8 @@ def _exercise(course, ch: ChapterSpec, ex: dict) -> None:
             st.code(ex["solution"], language="python")
     else:
         st.caption(t("code_solution_locked"))
+    if hooks.after_exercise:
+        hooks.after_exercise(course, ch, ex)
 
 
 def record_code_event(ch: ChapterSpec, ex: dict, value: dict) -> None:

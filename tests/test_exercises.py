@@ -131,3 +131,54 @@ def test_code_events_update_the_session_once(course, monkeypatch):
     steps.record_code_event(ch, EXERCISE, {**event, "event": "3", "score": 2, "passed": True})
     assert session["step_D01_code_mean_attempts"] == 2 and session["step_D01_code_mean_passed"]
     assert "- Coding exercises: 1 / 1 solved" in app.progress_markdown(load_part("demo"))
+
+
+def test_optional_classroom_hooks(course):
+    script = """
+import streamlit as st
+from course_kit.ui.app import run
+from course_kit.ui.extensions import AppHooks
+
+def account(course):
+    if st.sidebar.checkbox("View submissions", key="mine"):
+        st.title("My submissions")
+        return True
+    return False
+
+def editor(course, ch, ex, **kwargs):
+    assert kwargs["starter"] == ex["starter"]
+    return {"event": "snapshot", "action": "submit", "code": "edited after check"}
+
+def feedback(course, ch, ex):
+    st.caption(st.session_state[f"step_{ch.id}_code_{ex['id']}_code"])
+
+hooks = AppHooks(account_page=account, editor=editor, after_exercise=feedback,
+                 after_chapter=lambda part, ch: st.caption("Reflection " + ch.id))
+run(st.write, hooks=hooks)
+"""
+    at = AppTest.from_string(script, default_timeout=30).run()
+    at.sidebar.radio(key="nav_page_demo").set_value("D01").run()
+    assert not at.exception, at.exception
+    captions = [item.value for item in at.caption]
+    assert captions.index("edited after check") < captions.index("Reflection D01")
+    at.sidebar.checkbox(key="mine").check().run()
+    assert not at.exception
+    assert at.title[0].value == "My submissions"
+    assert "Reflection D01" not in [item.value for item in at.caption]
+
+
+def test_extension_scope_restored_after_exception(monkeypatch):
+    from course_kit.ui import app
+    from course_kit.ui.extensions import AppHooks, _hooks, _lab
+
+    previous = _hooks.get(), _lab.get()
+
+    def fail(active):
+        assert active is _hooks.get()
+        assert _lab.get() is print
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(app, "_render_app", fail)
+    with pytest.raises(RuntimeError, match="interrupted"):
+        app.run(print, hooks=AppHooks())
+    assert (_hooks.get(), _lab.get()) == previous

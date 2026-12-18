@@ -503,3 +503,9 @@ Normal engine tests never need the sibling repository, a Copilot login or a rend
    course-kit, then `scripts/check_downstream.py` against every available course.
 4. Never weaken an assertion here to make a change pass. Never repoint a course's dependency
    configuration without its owner's approval.
+
+## Frozen v1 entry points
+
+The v1 baseline is [tests/v1-contract.txt](../tests/v1-contract.txt). It extends the existing public name and legacy invocation tests. Each command line records the command path or an argument's name, arity, required flag and parser action. Schema entries preserve the field type, presence rule and default. Python entries preserve parameter positions, names, calling conventions and whether an argument is mandatory. Keyword-only callback fields can be added with defaults. The classroom, storyboard, scientific and UI entry points in this baseline are supported for v1. Internal Studio state and unlisted test utilities remain private.
+
+Keep additions backward compatible. For an incompatible replacement, introduce an opt-in alternative first, retain the previous spelling through the v1 series, issue a deprecation warning with a migration example and schedule removal for a major version after owner review. Keep reading implicit schema 1 manifests from 0.3. Follow [manifest migration and rollback](release.md#upgrade-and-rollback) and [database recovery](streamlit-cloud.md#verify-a-guest-revision-and-rehearse-recovery). Never change an applied migration in place.

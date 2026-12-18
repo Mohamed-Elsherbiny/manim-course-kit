@@ -1,5 +1,9 @@
 # course-kit
 
+[Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)
+
+**Stable core 1.0.0** · [GitHub download](https://github.com/Mohamed-Elsherbiny/manim-course-kit/releases/tag/v1.0.0) · [Install and upgrade](docs/v1.md). Live Canva REST, general vision review and hosted rollout remain experimental for 1.1.
+
 The shared engine behind narrated **Manim + Streamlit** courses. A course built with it consists of:
 
 - pre-rendered **Manim Community Edition** chapter videos, each beat timed to a narration cue;
@@ -331,6 +335,8 @@ example course only; build the parts with Copilot Chat and the skills (`add-cour
 
 ## Installation
 
+For v1.0.0 download the wheel from GitHub and follow the [installation steps](docs/v1.md). The following commands target the earlier PyPI channel.
+
 course-kit is published on PyPI as **`manim-course-kit`** (the import name stays `course_kit`
 and the command stays `course-kit`); the source is at
 <https://github.com/Mohamed-Elsherbiny/manim-course-kit>. Install the command once, globally:
@@ -357,7 +363,7 @@ GitHub.Copilot`), Git, and for videos a LaTeX distribution with `latex` and `dvi
 (MiKTeX or TeX Live). Each course has its own environment that depends on `manim-course-kit`
 from PyPI, from a checkout by path (editable), or from a Git URL (`course_kit_source` in the
 template: `pypi`, `path` or `git`). `course-kit new` uses the path of an editable checkout, and
-otherwise the PyPI release that is installed (`>=` its version).
+the GitHub tag for 1.0.0 and RC wheels, and otherwise the PyPI release that is installed (`>=` its version).
 
 Courses created before 0.2.0 name the dependency `course-kit`. Because uv checks that a path or Git
 source has the same name as its package, rename it to `manim-course-kit` in the course's
@@ -570,7 +576,18 @@ engine tool (`validate`, `narration_status`) with fixed arguments. It never runs
 Names start with `course_`. `course-kit validate` reports invalid or duplicated declarations; they
 are left out of the tool list.
 
+## Hybrid animation
+
+Use [cue storyboards](docs/storyboards.md) to place [Canva artwork](docs/canva.md), SVG geometry and muted clips alongside native Manim scenes. The [scientific helpers](docs/science.md) share numerical conventions and experiment checks with Streamlit labs.
+
+## Multi-course hosting
+
+Use the [shared Streamlit catalog](docs/catalog.md) to host several courses with one login and database. Add a folder and manifest entry per course. Access defaults to enrolled students and course reviewers.
+
 ## Command line
+
+Run `course-kit deploy guide` from the generated course to [prepare a Streamlit deployment](docs/streamlit-cloud.md). Guest lessons need no Google login or database. Add `--classroom https://my-course.streamlit.app` for a sign-in configuration example.
+See [Canva PNG import](docs/canva.md) for offline assets and selective rendering.
 
 Run from the course root:
 
@@ -614,6 +631,7 @@ folder is shared per machine (see Installation).
   `curve`, `step_curve`, `markers`, `legend`; the dark palette `BG FG MUTED PANEL` and Okabe-Ito
   accents `SKY_BLUE ORANGE BLUISH_GREEN REDDISH_PURPLE YELLOW VERMILLION BLUE`; `CAPTION_SAFE_Y`.
 - `course_kit.ui.app.run(render_lab)`: the whole app; `render_lab(activity_id)` draws one activity.
+  Optional `hooks=AppHooks(...)` adds [account and assessment callbacks](docs/ui-hooks.md).
 - `course_kit.ui.state`: `init` (create widget keys before the widget, no `value=`), `register`,
   `clear_prefix`, `keep_widget_state`, `teacher_mode`.
 - `course_kit.ui.i18n`: `t(key, **values)` and the `en`/`fr` tables of every app-shell text.
@@ -735,6 +753,31 @@ The app never imports Manim, PyAV or the speech stack, and never renders or synt
 
 ## Course Studio (authoring app)
 
+### Try a lesson in the development version
+
+Install [uv](https://docs.astral.sh/uv/) once. In a trusted checkout, double-click
+**Course Studio.command** on macOS or **Course Studio.cmd** on Windows. The launcher
+downloads dependencies on first use and starts a local editing session. Keep its window open.
+You can also run `uv run --locked --no-dev --extra factory course-kit studio --edit`.
+If a course is already open,
+choose **Create a lesson** in the sidebar.
+
+- **[Guided course](docs/guided.md)** creates a lesson from your own notes or a local model. Edit scenes,
+  choose artwork and download a static website. Full course generation remains available below.
+- **Offline exercise** works without a provider. Try the sensor example or enter your own notes,
+  question and worked answer. Download the HTML and open it in a browser. The answer is included
+  for practice. No response is collected. Save the download before leaving the session.
+- **Course with Copilot** uses the existing first-chapter factory. Sign in with `copilot login`
+  and use the factory prerequisites below. Add notes or trusted PDFs, slides, documents or text
+  files (25 MB combined). Choose the audience, language, teaching approach and optional video.
+  Review what will be sent before approving. The factory can run generated code and use paid quota.
+  The reviewed request guides generation. The generated outline is available after the first build.
+- Keep the tab open for progress. New builds use separate folders under `~/Course Kit`.
+  After a reload, open the generated `course` folder in the sidebar. Check `build.log` in its
+  parent for failures. **Guided workspace** shows one task at a time. Turn it off for all panels.
+  Existing courses keep their original layout and editing permissions.
+
+
 ```powershell
 uv run course-kit studio                                     # the current course, read-only, http://localhost:8601
 uv run course-kit studio --course ..\course_a --course ..\course_b --edit
@@ -823,7 +866,7 @@ uv run python scripts/check_downstream.py ..\sysID_course --candidate D:\worktre
 
 ### Releasing
 
-Releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
+Version 1.0.0 is GitHub-only. Other releases are built and published by `.github/workflows/release.yml` with PyPI trusted publishing
 (no API tokens). Bump `version` in `pyproject.toml`, add a `CHANGELOG.md` entry, then:
 
 ```bash

@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/v1.0.0"]
   pull_request:
 
 permissions:
@@ -36,3 +36,171 @@ jobs:
       - run: uv build
       - name: Wheel ships the Copier template
         run: python -m zipfile -l dist/*.whl | grep -q "course_kit/_template/copier.yml"
+      - name: Exercise a clean wheel installation
+        run: |
+          uv venv --python 3.12 .wheel-test
+          uv pip install --python .wheel-test/bin/python dist/*.whl
+          .wheel-test/bin/python scripts/check_wheel.py
+      - name: Check learner keyboard controls and captions in Chrome
+        env:
+          KIT_BROWSER_CHANNEL: chrome
+          KIT_BROWSER_VIDEO: ${{ runner.temp }}/prediction.mp4
+        run: |
+          uv pip install --python .wheel-test/bin/python pytest playwright imageio-ffmpeg
+          FFMPEG=$(.wheel-test/bin/python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')
+          "$FFMPEG" -f lavfi -i color=size=320x180:duration=4 -c:v libx264 -pix_fmt yuv420p "$KIT_BROWSER_VIDEO"
+          .wheel-test/bin/python -m pytest tests/test_learning.py -k keyboard_player
+          .wheel-test/bin/python scripts/check_guest.py
+      - name: Scaffold and preview two courses with overlapping chapter IDs
+        run: |
+          uv pip install --python .wheel-test/bin/python copier plotly
+          .wheel-test/bin/python scripts/check_catalog_wheel.py
+      - name: Collect tested release files
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
+        run: |
+          test "$(uv version --short)" = "1.0.0"
+          cd dist
+          sha256sum manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz > SHA256SUMS
+          cp ../docs/v1.md .
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
+        with:
+          name: release-files
+          path: dist/
+          if-no-files-found: error
+
+  publish-stable:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
+    needs: [test, build, teaching-review, upgrade-render, moodle-import, email-staging]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-files
+      - name: Publish the tested stable core on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v1.0.0" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create v1.0.0 --target "$GITHUB_SHA" --latest \
+            --title "Manim Course Kit 1.0.0" --notes-file v1.md \
+            manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz SHA256SUMS
+          gh release view v1.0.0 --json url,isPrerelease,assets,targetCommitish
+
+  teaching-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr fonts-dejavu-core
+      - run: uv run --locked --with av --with pillow python scripts/check_teaching.py
+
+  upgrade-render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install Manim and TeX system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libcairo2-dev libpango1.0-dev pkg-config ffmpeg \
+            texlive-latex-extra texlive-fonts-recommended texlive-science dvisvgm
+      - run: uv run --locked --extra render python scripts/check_upgrade.py --render
+
+  moodle-import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: localtest
+          POSTGRES_DB: kit_moodle_test
+        ports:
+          - 5432/tcp
+        options: --health-cmd "pg_isready -U postgres -d kit_moodle_test" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Build a synthetic lesson
+        run: uv run --locked --with av --with pillow python scripts/moodle_fixture.py "$RUNNER_TEMP/lesson.zip"
+      - name: Import a File resource in a disposable Moodle site
+        env:
+          DBPORT: ${{ job.services.postgres.ports[5432] }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y php8.3-cli php8.3-{pgsql,xml,curl,gd,intl,mbstring,zip,soap}
+          git clone --quiet --depth 1 --branch MOODLE_405_STABLE https://github.com/moodle/moodle.git "$RUNNER_TEMP/moodle"
+          git -C "$RUNNER_TEMP/moodle" rev-parse HEAD
+          php8.3 -d max_input_vars=5000 "$RUNNER_TEMP/moodle/admin/cli/install.php" \
+            --wwwroot=http://localhost:8090 --dataroot="$RUNNER_TEMP/moodledata" \
+            --dbtype=pgsql --dbhost=127.0.0.1 --dbport="$DBPORT" --dbname=kit_moodle_test \
+            --dbuser=postgres --dbpass=localtest --fullname=Test --shortname=Test \
+            --adminuser=admin --adminpass="$(openssl rand -hex 24)Aa2!" --adminemail=admin@example.org \
+            --non-interactive --agree-license
+          php8.3 -d max_input_vars=5000 scripts/check_moodle.php "$RUNNER_TEMP/lesson.zip"
+
+  email-staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start disposable auth and local mail capture
+        id: stack
+        run: |
+          mkdir supabase
+          printf '<html><body><p>Kit code {{ .Token }}</p></body></html>\n' > supabase/kit.html
+          cat > supabase/config.toml <<'TOML'
+          project_id = "kit-email-ci"
+          [api]
+          port = 54321
+          [db]
+          port = 54322
+          major_version = 15
+          [inbucket]
+          enabled = true
+          port = 54324
+          [auth]
+          enabled = true
+          site_url = "http://127.0.0.1:8501"
+          enable_signup = true
+          [auth.email]
+          enable_signup = true
+          enable_confirmations = false
+          max_frequency = "1s"
+          otp_expiry = 60
+          [auth.email.template.magic_link]
+          subject = "Kit test"
+          content_path = "./supabase/kit.html"
+          TOML
+          supabase start -x realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor > /dev/null
+      - name: Verify local delivery, expiry and roles
+        env:
+          KIT_TEMP_STACK: "yes"
+        run: uv run --locked python scripts/check_email_staging.py
+      - if: always() && steps.stack.outcome != 'skipped'
+        run: supabase stop --no-backup

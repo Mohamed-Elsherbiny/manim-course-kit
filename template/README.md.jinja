@@ -80,6 +80,14 @@ uv run course-kit media update --approve DIGEST                        # runs it
 uv run course-kit studio --edit                                        # authoring app (http://localhost:8601)
 ```
 
+## Publish on Streamlit Community Cloud
+
+After rendering the lessons, run `course-kit deploy guide` with a kit version that includes this command.
+Review and commit the generated cloud files and media, push the branch, then select
+`cloud/streamlit_app.py` and Python 3.12 on Community Cloud. Check sharing in a signed-out window.
+Guest lessons need no database or Google login. For saved submissions, follow the
+[deployment guide](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/development/roadmap-v04/docs/streamlit-cloud.md).
+
 ## Layout
 
 ```

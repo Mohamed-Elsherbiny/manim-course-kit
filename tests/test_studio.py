@@ -58,7 +58,8 @@ def test_studio_opens_courses_read_only_and_writes_nothing(tmp_path, monkeypatch
 
     assert at.sidebar.radio(key="studio_chapter").options[0].startswith("🟡 demo · D01 First Chapter")
     assert [t.label for t in at.tabs] == [
-        "Content", "Narration", "Video", "Activity", "Instructor", "Source", "Validation", "Assistant", "Build", "Jobs",
+        "Content", "Narration", "Video", "Activity", "Instructor", "Source", "Validation",
+        "Assistant", "Build", "Jobs", "Publish",
     ]  # fmt: skip
     assert at.subheader[0].value == "D01 · First Chapter"
     text = _text(at)
@@ -240,3 +241,59 @@ def test_content_tab_follows_the_part_strategy(tmp_path, monkeypatch):
     assert "Worked example" in labels and "Practice — missing" in labels
     assert at.selectbox(key="fe_part_demo__strategy").options[0].startswith("pwer")
     assert "Convert this part to a strategy" in at.selectbox(key="as_op").options
+
+
+def test_publish_wizard(tmp_path, monkeypatch):
+    from course_kit import deploy_cli
+
+    root = _course(tmp_path)
+    other = _course(tmp_path, "second")
+    (root / "streamlit_app.py").write_text("# guest")
+    (root / "uv.lock").touch()
+    monkeypatch.setattr(deploy_cli, "_requirements", lambda root: deploy_cli.HEADER + "streamlit==1.51\n")
+    at = _studio(monkeypatch, root, other, edit=True)
+    at.radio(key=f"publish_{root}").set_value("Guest course").run()
+    assert not any(b.key == "publish_preview" for b in at.button)
+    _enable_editing(at)
+    _click(at, "publish_preview")
+    assert not (root / "cloud").exists()
+    apply = next(b.key for b in at.button if b.key.startswith("publish_apply_"))
+    monkeypatch.setattr(deploy_cli, "_requirements", lambda root: deploy_cli.HEADER + "streamlit==1.52\n")
+    _click(at, apply)
+    assert not (root / "cloud").exists()
+    _click(at, "publish_preview")
+    _click(at, next(b.key for b in at.button if b.key.startswith("publish_apply_")))
+    assert (root / "cloud/streamlit_app.py").read_text() == deploy_cli.ENTRY
+    at.radio(key=f"publish_{root}").set_value("Classroom").run()
+    at.text_input(key=f"url_{root}").set_value("https://course.streamlit.app").run()
+    _click(at, "publish_preview")
+    assert any("course.streamlit.app/oauth2callback" in c.value for c in at.code)
+    at.sidebar.selectbox(key="studio_course").set_value(str(other)).run()
+    assert at.radio(key=f"publish_{other}").value == "Personal"
+    assert not (other / "cloud").exists()
+
+
+def test_guided_workspace(tmp_path, monkeypatch):
+    root = _course(tmp_path)
+    before = _tree(root)
+    at = _studio(monkeypatch, root)
+    at.sidebar.toggle(key="studio_guided").set_value(True).run()
+    assert not at.exception and "See the first chapter." in _text(at)
+    for task in ["Narration", "Activity", "Ask AI", "Build", "Preview", "Jobs", "Share"]:
+        at.radio(key="guided_task").set_value(task).run()
+        assert not at.exception, task
+    at.sidebar.toggle(key="studio_guided").set_value(False).run()
+    assert not at.exception and at.tabs[0].label == "Content"
+    assert _tree(root) == before
+
+
+def test_studio_home_and_return(tmp_path, monkeypatch):
+    root = _course(tmp_path)
+    before = _tree(root)
+    at = _studio(monkeypatch, root, edit=True)
+    _click(at, "studio_new")
+    assert at.title[0].value == "Create a lesson"
+    _click(at, "studio_new")
+    assert at.subheader[0].value == "D01 · First Chapter"
+    assert not at.sidebar.toggle[0].value
+    assert _tree(root) == before

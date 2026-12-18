@@ -16,13 +16,15 @@ from __future__ import annotations
 import inspect
 import json
 import sys
-from contextlib import contextmanager
+import time
+from contextlib import ExitStack, contextmanager
 
 import numpy as np
 from manim import DOWN, LEFT, RIGHT, UP, Axes, Dot, MathTex, Scene, Text, VGroup, VMobject, config
 
 from course_kit.narration.tts import cue_audio_info
 from course_kit.registry import CUE_PAD, WORDS_PER_SECOND, load_part, project_root
+from course_kit.storyboard import load_storyboard, placement
 from course_kit.video.inputs import render_inputs
 
 # Dark slide palette plus the Okabe-Ito colour-blind-safe accents. Courses map meanings onto
@@ -141,6 +143,7 @@ class NarratedScene(Scene):
     part_id = "part01"
 
     def setup(self) -> None:
+        self._scene_start = time.perf_counter()
         self.camera.background_color = BG
         part = load_part(self.part_id)
         self.chapter = part.chapter(self.chapter_id)
@@ -150,6 +153,42 @@ class NarratedScene(Scene):
         self.audio_sources: set[str] = set()
         self.used_experiments: dict[str, str] = {}
         self.recorded_inputs: list[str] = []
+        self.storyboard = load_storyboard(project_root(), self.chapter, self.record_input)
+        self.story_art = {}
+        if self.storyboard:
+            self.camera.background_color = self.storyboard.style["palette"]["background"]
+
+    def _enter_art(self, cue_id, stack):
+        from manim import FadeIn, ImageMobject, SVGMobject
+
+        from course_kit.video.clip import clip_image
+
+        fades = []
+        minimum = 0.0
+        for layer in self.storyboard.cues[cue_id]["layers"]:
+            source = self.storyboard.assets[cue_id, layer["id"]]
+            if source is None:
+                continue
+            width, height, center = placement(
+                self.storyboard.style, layer, self.camera.frame_width, self.camera.frame_height
+            )
+            if source.suffix == ".svg":
+                image = SVGMobject(str(source), use_svg_cache=False)
+                image.scale(min(width / image.width, height / image.height))
+            elif source.suffix == ".mp4":
+                minimum = max(minimum, layer["duration"])
+                image = stack.enter_context(clip_image(source, layer["duration"]))
+                image.scale_to_fit_width(width)
+            else:
+                image = ImageMobject(str(source)).scale_to_fit_width(width)
+            image.move_to(center)
+            self.story_art[layer["id"]] = image
+            self.add(image)
+            if layer["motion"] == "fade":
+                fades.append(FadeIn(image))
+        if fades:
+            self.play(*fades, run_time=0.4)
+        return minimum
 
     def record_input(self, path) -> None:
         """Record a data file the scene reads (for example a generated dataset): editing it makes the
@@ -159,6 +198,27 @@ class NarratedScene(Scene):
     def record_experiment(self, key: str, fingerprint: str) -> None:
         """Record which dataset the scene shows, so tests can check the app offers the same one."""
         self.used_experiments[key] = fingerprint
+
+    def update_mobjects(self, dt):
+        super().update_mobjects(dt)
+        if getattr(self, "_measuring", False) and self.now() >= self._next_measurement:
+            self._measure()
+            self._next_measurement = self.now() + 0.35
+
+    def _measure(self):
+        from manim import ManimColor
+
+        from course_kit.quality import caption_bounds, capture
+
+        captions = caption_bounds(self.storyboard.style if self.storyboard else None)
+        self._layout.append(
+            dict(
+                time=round(self.now(), 3),
+                objects=capture(self),
+                background=ManimColor(self.camera.background_color).to_hex(),
+                captions=captions,
+            )
+        )
 
     def now(self) -> float:
         return float(self.renderer.time)
@@ -181,12 +241,24 @@ class NarratedScene(Scene):
             self.audio_sources.add(info["source"])
         else:
             target = c.words / WORDS_PER_SECOND + CUE_PAD
-        yield
-        remaining = target - (self.now() - start)
-        self.wait(max(remaining, min_tail))
+        self._layout = []
+        self._next_measurement = start
+        self._measuring = True
+        with ExitStack() as stack:
+            if self.storyboard:
+                target = max(target, self._enter_art(cue_id, stack))
+            yield
+            remaining = target - (self.now() - start)
+            self.wait(max(remaining, min_tail))
+            self._measure()
+            self._measuring = False
+            if self.story_art:
+                self.remove(*self.story_art.values())
+                self.story_art.clear()
         self.timings.append(
             {
                 "cue": cue_id,
+                "layout": self._layout,
                 "beat": c.beat,
                 "start": start,
                 "end": self.now(),
@@ -205,6 +277,7 @@ class NarratedScene(Scene):
             "part_id": self.part_id,
             "scene_class": type(self).__name__,
             "duration": self.now(),
+            "scene_seconds": round(time.perf_counter() - self._scene_start, 3),
             "narrated": self.used_audio,
             "audio_sources": sorted(self.audio_sources),
             "pixel_width": config.pixel_width,

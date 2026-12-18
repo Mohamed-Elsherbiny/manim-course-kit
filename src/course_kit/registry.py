@@ -12,6 +12,8 @@ from __future__ import annotations
 
 import json
 import os
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -37,7 +39,23 @@ WORDS_PER_SECOND = 2.15
 CUE_PAD = 0.6
 
 
+_active_root = ContextVar[Path | None]("course_root", default=None)
+
+
+@contextmanager
+def course_context(root: str | Path):
+    """Select a course for this render without changing other sessions or the environment."""
+    token = _active_root.set(Path(root).resolve())
+    try:
+        yield load_course()
+    finally:
+        _active_root.reset(token)
+
+
 def project_root() -> Path:
+    active = _active_root.get()
+    if active is not None:
+        return active
     env = os.environ.get(ROOT_ENV)
     if env:
         return Path(env).resolve()

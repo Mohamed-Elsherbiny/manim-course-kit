@@ -10,6 +10,7 @@ chapters until the current one is mastered (mastery learning; teacher mode opens
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 
@@ -20,7 +21,9 @@ from course_kit.content_schema import strategy as get_strategy
 from course_kit.registry import ChapterSpec, PartSpec, available_parts, load_course, load_part
 
 from . import state, steps
+from .extensions import AppHooks, _hooks, _lab
 from .i18n import t
+from .learning import find_passage, interactive
 from .slides import render_slides
 
 ss = st.session_state
@@ -145,6 +148,15 @@ def _next_open(part: PartSpec) -> str:
 
 def sidebar() -> tuple[PartSpec, str]:
     sb = st.sidebar
+    if os.getenv("COURSE_SHOW_REVISION") == "1":
+        from course_kit.deploy_cli import _git
+
+        try:
+            revision = _git(load_course().root, "rev-parse", "HEAD")
+        except OSError:
+            revision = ""
+        if revision:
+            sb.caption(f"Revision {revision}")
     parts = available_parts()
     sb.markdown(f"### :material/school: {load_course().title}")
     state.init("nav_part", next(iter(parts)))
@@ -295,7 +307,8 @@ def _video(ch: ChapterSpec) -> None:
         # A chapter-specific container forces a fresh <video> element, so caption tracks of
         # a previously viewed chapter are never carried over by the browser.
         with st.container(key=f"video_{ch.id}"):
-            st.video(str(ch.video_path), subtitles=subtitles)
+            if not interactive(ch, media_timing(ch) or {}):
+                st.video(str(ch.video_path), subtitles=subtitles)
         timing = media_timing(ch) or {}
         sources = timing.get("audio_sources", [])
         if not timing.get("narrated"):
@@ -387,6 +400,7 @@ def _step_watch(part: PartSpec, ch: ChapterSpec, step, title: str) -> None:
     with right:
         tabs = st.tabs([t("transcript"), t("key_equations")] if ch.equations else [t("transcript")])
         with tabs[0], st.container(height=360):
+            find_passage(ch, media_timing(ch) or {})
             for cue in ch.narration:
                 st.markdown(cue.text)
         if ch.equations:
@@ -404,7 +418,9 @@ def _step_explore(part: PartSpec, ch: ChapterSpec, step, title: str) -> None:
     if state.teacher_mode() and act.get("teacher_notes"):
         st.caption(":material/co_present: " + t("teacher_note", text=act["teacher_notes"]))
     with st.container(border=True):
-        _LABS["render"](ch.activity_id)
+        # Older course wrappers register their renderer directly in _LABS.
+        render = _lab.get() or _LABS["render"]
+        render(ch.activity_id)
     if step.label == "investigate" and ch.inquiry.get("evidence_prompt"):
         state.init(steps.key(ch, "evidence"), "")
         st.text_area(ch.inquiry["evidence_prompt"], key=steps.key(ch, "evidence"))
@@ -444,6 +460,10 @@ def chapter_page(part: PartSpec, ch: ChapterSpec) -> None:
 
     for number, step in enumerate(steps.visible(strategy, ch), start=1):
         RENDERERS[step.renderer](part, ch, step, steps.heading(number, step, part, ch))
+
+    after_chapter = _hooks.get().after_chapter
+    if after_chapter:
+        after_chapter(part, ch)
 
     st.divider()
     state.init(ch.completion_key, False)
@@ -710,13 +730,27 @@ def _guide_lines(step, ch: ChapterSpec) -> list[str]:
     return steps.guide_lines(step, ch)
 
 
-def run(render_lab: Callable[[str], None]) -> None:
-    """Run the course app; ``render_lab(activity_id)`` draws one interactive activity."""
-    _LABS["render"] = render_lab
+def run(render_lab: Callable[[str], None], *, hooks: AppHooks | None = None) -> None:
+    """Run the course with optional account, editor and assessment callbacks."""
+    active = hooks or AppHooks()
+    lab_token = _lab.set(render_lab)
+    hook_token = _hooks.set(active)
+    try:
+        _render_app(active)
+    finally:
+        _hooks.reset(hook_token)
+        _lab.reset(lab_token)
+
+
+def _render_app(hooks: AppHooks) -> None:
     course = load_course()
     st.set_page_config(page_title=course.page_title, page_icon=course.page_icon, layout="wide")
     state.keep_widget_state()
+    if hooks.progress:
+        hooks.progress(course)
     part, page = sidebar()
+    if hooks.account_page and hooks.account_page(course):
+        return
     _scroll_to_top_on_change(f"{part.part_id}:{page}")
     if page == OVERVIEW:
         overview(part)
