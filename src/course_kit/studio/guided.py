@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from importlib.util import find_spec
+from itertools import zip_longest
 from pathlib import Path
 
 import streamlit as st
@@ -93,7 +94,7 @@ def illustration():
 
 
 def timeline():
-    st.subheader("3 · Review your scenes")
+    st.header("3 · Review your scenes")
     rows = ss.get("timeline", [])
     if not rows:
         st.info("Start with your notes or generate an outline above.")
@@ -114,6 +115,8 @@ def timeline():
             st.caption(f"Estimated {offset:.1f}–{end:.1f} s · recorded speech may extend the scene")
             offset = end
             edited.append(dict(text=text.strip(), pause=pause, illustrate=show))
+    if edited != [dict({"illustrate": False}, **row) for row in rows]:
+        ss.scene_history = [*ss.get("scene_history", [])[-9:], rows]
     ss.timeline = edited
     pick = st.selectbox("Scene to move or remove", range(1, len(rows) + 1)) - 1
     cols = st.columns(4)
@@ -146,7 +149,7 @@ def editor(draft):
 
 
 def _editor(draft):
-    st.subheader("2 · Draft the lesson")
+    st.header("2 · Draft the lesson")
     notes = draft["notes"]
     upload = st.file_uploader("Optional lecture file", type=["pdf", "pptx", "docx", "md", "txt"])
     if upload:
@@ -202,15 +205,34 @@ def _editor(draft):
                 ss.proposed_lines = lesson_builder.suggest(prompt, **provider)
         if ss.get("proposed_lines"):
             st.caption("Review the proposed scenes. Check the facts and delete any formatting before saving.")
-            for line in ss.proposed_lines:
-                st.text(line)
-            if st.button("Use proposed scenes"):
-                replace([dict(text=line, pause=0.5) for line in ss.pop("proposed_lines")])
+            current = ss.get("timeline", [])
+            proposed = ss.proposed_lines
+            for index, (previous, line) in enumerate(zip_longest(current, proposed), 1):
+                if previous and previous["text"] == line:
+                    st.caption(f"Scene {index} · unchanged")
+                else:
+                    before, after = st.columns(2)
+                    before.text(f"Scene {index} · current")
+                    before.text(previous["text"] if previous else "New scene")
+                    after.text("Proposed")
+                    after.text(line or "Remove this scene")
+            accept, discard = st.columns(2)
+            if discard.button("Discard proposal"):
+                ss.pop("proposed_lines")
+                st.rerun()
+            if accept.button("Use proposed scenes"):
+                ss.pop("proposed_lines")
+                replace(
+                    [
+                        dict(current[i] if i < len(current) else {"pause": 0.5}, text=line)
+                        for i, line in enumerate(proposed)
+                    ]
+                )
     result = timeline()
     if not result:
         return
     rows, art = result
-    st.subheader("4 · Check understanding")
+    st.header("4 · Check understanding")
     for field, label in [
         ("question", "Question"),
         ("answer", "Correct answer"),

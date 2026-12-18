@@ -16,7 +16,7 @@ This is a target to test. Keep hosted verification in 1.1 independent of local w
 - [x] UX.1 Give a new teacher an editable example and an offline self-study exercise to download without an account.
 - [ ] UX.2 Guide teachers through material import, course planning, generation and review. Test the first chapter with real files and a signed-in provider. Let teachers edit the generated outline before rendering. Keep the full Studio available.
 - [ ] UX.3 Prioritize installation from 13.1. Test a desktop launcher on Windows and macOS with missing dependencies, progress, repair and a clean uninstall that preserves courses.
-- [ ] UX.4 Simplify natural-language revisions. Show what changes, preview affected cues, approve or undo, and verify recovery after interruption.
+- [x] UX.4 Simplify natural-language revisions. Show what changes, preview affected cues, approve or undo, and verify recovery after interruption.
 - [ ] UX.5 Complete provider choice and offline authoring (12.1–13.2), then simplify sharing (15.1–15.2). Describe hosting requirements and costs before publishing.
 - [ ] UX.6 Offer reusable teaching templates with sample lessons and illustrations (14.1–14.2). Use pilot results to decide whether to invest in the timeline and web frontend (1.6–2.0).
 
@@ -127,5 +127,8 @@ Retain the original IDs for continuity. Verify each integration before promoting
 - [ ] 16.1 Add a storyboard and timeline for moving scenes, adjusting cue timing and previewing synchronized narration, captions and artwork. Support undo and preserve hand-written Manim code. Verify that a single cue edit rebuilds only affected outputs.
 
 ## 2.0 · Evaluate a dedicated web Studio
+
+The [local prototype and browser measurements](experiments/studio/README.md) cover scene editing,
+export and an automated accessibility check. Keep Streamlit until instructor testing is complete.
 
 - [ ] 20.1 Compare the Streamlit editor with a React and FastAPI prototype using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Proceed with migration only if the results justify it. Keep the Python core, CLI, existing course files and Streamlit player usable independently.

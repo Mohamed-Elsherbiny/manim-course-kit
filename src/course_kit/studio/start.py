@@ -26,6 +26,16 @@ EXAMPLE = {
     "feedback": "The difference is 4 m. A quarter of that is 1 m, so the estimate becomes 11 m. "
     "Try the same calculation with a gain of 0.75.",
 }
+PRACTICE = {
+    "title": "How far does a robot travel?",
+    "goal": "Calculate distance at a constant speed.",
+    "notes": "A robot moves in a straight line at two metres per second.\n"
+    "Each second adds two metres to its distance.\n"
+    "Multiply speed by elapsed time to find distance.",
+    "question": "How far does the robot travel in three seconds?",
+    "answer": "6 m",
+    "feedback": "Two metres per second times three seconds gives six metres.",
+}
 TYPES = ("pdf", "docx", "pptx", "txt", "md")
 LIMIT = 25 * 1024**2
 
@@ -111,7 +121,7 @@ def open_created(root):
 def monitor():
     job, proc = st.session_state.first_job
     code = proc.poll()
-    st.subheader("First lesson")
+    st.header("First lesson")
     st.text(str(job))
     if code is None:
         st.info("Building in the background. Keep this tab open to follow progress.")
@@ -132,7 +142,7 @@ def monitor():
 
 
 def review(plan):
-    st.subheader("Review your course request")
+    st.header("Review your course request")
     st.text(plan["brief"])
     st.text("Attachments: " + (", ".join(plan["names"]) or "None"))
     st.write(
@@ -177,6 +187,8 @@ def home():
     if not any(ss.get(f"draft_{k}") for k in EXAMPLE):
         if st.button("Try a sensor estimation example"):
             ss.update({f"draft_{key}": value for key, value in EXAMPLE.items()})
+        elif st.button("Try a worked physics example"):
+            ss.update({f"draft_{key}": value for key, value in PRACTICE.items()})
     else:
         with st.expander("Start over"):
             if st.button("Clear lesson text"):
@@ -196,19 +208,19 @@ def home():
 
         restore()
     draft = {}
-    st.subheader("1 · Your material")
+    st.header("1 · Your material")
     for key, label in [("title", "Lesson title"), ("goal", "What should students be able to do?")]:
         draft[key] = st.text_input(label, key=f"draft_{key}", max_chars=180).strip()
     draft["notes"] = st.text_area("Teaching notes", key="draft_notes", height=140).strip()
     if mode == "Offline exercise":
-        st.subheader("2 · Practice")
+        st.header("2 · Practice")
         for key, label in [
             ("question", "Question"),
             ("answer", "Worked answer"),
             ("feedback", "Explain the reasoning"),
         ]:
             draft[key] = st.text_area(label, key=f"draft_{key}", height=80).strip()
-        st.subheader("3 · Preview and share")
+        st.header("3 · Preview and share")
         if not all(draft.values()):
             st.info("Fill in each field or try the example above to preview your exercise.")
             return
@@ -230,7 +242,7 @@ def home():
         editor(draft)
         return
     uploads = st.file_uploader("Add lecture files (25 MB total)", type=list(TYPES), accept_multiple_files=True)
-    st.subheader("2 · Plan the lesson")
+    st.header("2 · Plan the lesson")
     audience = st.text_input("Who is this for?", placeholder="Second-year engineering students")
     lang = st.selectbox("Course language", ["English", "French"])
     strategies = {
@@ -240,7 +252,7 @@ def home():
     }
     style = st.selectbox("Teaching approach", list(strategies))
     media = st.checkbox("Include a narrated draft video (requires the rendering and voice tools)")
-    st.subheader("3 · Review and create")
+    st.header("3 · Review and create")
     with st.container():
         if not st.checkbox("Review this request before creating the course"):
             return

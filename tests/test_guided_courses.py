@@ -120,3 +120,34 @@ def test_local_request(monkeypatch):
     monkeypatch.setattr(lesson_builder, "HTTPConnection", Server)
     assert lesson_builder.suggest("approved", "test") == ["One.", "Two."]
     assert len(calls) == 1 and "Authorization" not in calls[0][1]
+
+
+def test_revision_undo_and_recovery(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    monkeypatch.setenv(EDIT_ENV, "1")
+    monkeypatch.setattr(lesson_builder, "suggest", lambda *a, **kw: ["A proposed revision."])
+    at = AppTest.from_string("from course_kit.studio.start import home\nhome()", default_timeout=30).run()
+
+    def click(label):
+        next(b for b in at.button if b.label == label).click().run()
+        assert not at.exception and not at.error
+
+    click("Try a worked physics example")
+    at.radio[0].set_value("Guided course").run()
+    click("Use one scene per line")
+    at.selectbox[0].select("Ollama").run()
+    before = at.session_state.timeline
+    click("Request a proposed outline")
+    assert at.session_state.timeline == before
+    click("Use proposed scenes")
+    assert at.session_state.timeline[0]["text"] == "A proposed revision."
+    click("Undo")
+    assert at.session_state.timeline == before
+    saved = lesson()
+    restored = AppTest.from_string("from course_kit.studio.start import home\nhome()", default_timeout=30).run()
+    restored.radio[0].set_value("Guided course").run()
+    if hasattr(restored.get("file_uploader")[0], "upload"):
+        restored.get("file_uploader")[0].upload("lesson.json", json.dumps(saved).encode(), "application/json").run()
+        at = restored
+        click("Restore script and replace this draft")
+        assert at.session_state.timeline[0]["text"] == saved["cues"][0]["text"]

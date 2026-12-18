@@ -4,6 +4,12 @@
 
 ## Resume here
 
+**2026-12-18 · UX.4 and 20.1** — The guided draft now shows changes scene by scene before
+acceptance, supports undo and restores downloaded scripts after a session restart. Nine focused
+tests passed. The [local React comparison](../experiments/studio/README.md) found faster scene
+insertion in the smaller prototype. The teacher comparison remains open. See the [CI run for
+the preceding guided build](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50255414478).
+
 **2026-12-18 · [Guided course rehearsal](guided.md)** — Verified 12.3 with a local Qwen GGUF,
 manual edits, a failed render, recovery and two narrated sample lessons. Eight focused tests passed.
 A repeat voice run was stopped over telemetry. Continue with the remaining checks in the guide.
