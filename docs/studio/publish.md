@@ -1,7 +1,7 @@
 ---
 title: Publish a lesson
 heading: Share the video lesson
-label: 03 / PUBLISH
+label: 04 / PUBLISH
 film: publish
 summary: Export the video and captions, test the student view and publish the folder.
 alt: Studio exports a static website with video and captions, followed by playback and practice in the learner view.

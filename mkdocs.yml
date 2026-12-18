@@ -8,6 +8,7 @@ theme:
   custom_dir: docs/studio-theme
 nav:
   - Overview: index.md
+  - Quick course: quick.md
   - Create: create.md
   - Render: render.md
   - Publish: publish.md

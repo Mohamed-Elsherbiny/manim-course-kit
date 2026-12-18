@@ -66,14 +66,18 @@ def local_models():
         if reply.status != 200:
             raise ValueError("Ollama could not list its downloaded models.")
         models = json.loads(reply.read(1 << 20))["models"]
-        return {row["name"]: int(row["size"]) for row in models if isinstance(row["name"], str)}
+        return {
+            row["name"]: int(row["size"])
+            for row in models
+            if isinstance(row["name"], str) and not row.get("remote_model") and not row.get("remote_host")
+        }
     except (HTTPException, OSError, KeyError, TypeError, json.JSONDecodeError) as err:
         raise ValueError("Open Ollama, then check for downloaded models again.") from err
     finally:
         conn.close()
 
 
-def request_text(prompt, model, endpoint=OLLAMA, *, remote=False):
+def request_text(prompt, model, endpoint=OLLAMA, *, remote=False, schema=None):
     """Loopback by default. No automatic proxying, redirects, provider retries or fallback."""
     url = urlsplit(endpoint)
     if (
@@ -99,6 +103,11 @@ def request_text(prompt, model, endpoint=OLLAMA, *, remote=False):
             raise ValueError("Set COURSE_KIT_AUTHOR_ENDPOINT to the exact trusted URL for your key.")
         headers["Authorization"] = "Bearer " + key
     payload = {"model": model, "messages": [{"role": "user", "content": prompt}], "temperature": 0, "max_tokens": 900}
+    if schema:
+        payload["response_format"] = {
+            "type": "json_schema",
+            "json_schema": {"name": "lesson", "strict": True, "schema": schema},
+        }
     try:
         conn.request("POST", url.path or "/", json.dumps(payload), headers)
         response = conn.getresponse()

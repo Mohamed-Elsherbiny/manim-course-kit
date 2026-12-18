@@ -1,7 +1,7 @@
 ---
 title: Render a video
 heading: Render a video
-label: 02 / RENDER
+label: 03 / RENDER
 film: render
 summary: Add narration, watch Manim build an MP4 and play all three scenes in Studio.
 alt: Studio checks three recordings, prepares a draft job, renders the chapter and plays the resulting video.

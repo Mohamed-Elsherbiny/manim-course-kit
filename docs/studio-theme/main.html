@@ -10,9 +10,9 @@
 {% if page.is_homepage %}
 <section class="hero"><div><small>MANIM COURSE KIT &nbsp; / &nbsp; VIDEO GUIDE</small>
 <h1>Turn your notes into a video lesson.</h1>
-<p>Teach a robot to estimate its position. Start with three lines of text and finish with a narrated animation, captions and a practice question.</p>
-<a class="button" href="create.html">Start with the notes →</a>
-<a class="skip" href="render.html">Show me how to render</a></div>
+<p>Teach a robot to estimate its position. Start with a PDF or three lines of text and finish with a narrated animation, captions and a practice question.</p>
+<a class="button" href="quick.html">Start with a PDF →</a>
+<a class="skip" href="create.html">Use the step-by-step editor</a></div>
 <figure><video controls playsinline preload="metadata" poster="sample/poster.jpg" src="sample/robot.mp4"><track kind="captions" src="sample/robot.vtt" srclang="en" label="English"></video><figcaption>Finished lesson &nbsp; · &nbsp; Play with sound</figcaption></figure></section>
 <div class="steps">{% for item in nav %}{% if not loop.first %}
 <a href="{{ item.url }}"><small>0{{ loop.index0 }} &nbsp; / &nbsp; {{ item.title|upper }}</small><h2>{{ item.meta.heading }}</h2><p>{{ item.meta.summary }}</p><strong>Watch the walkthrough →</strong></a>{% endif %}{% endfor %}</div>
@@ -21,9 +21,9 @@
 <p class="intro">{{ page.meta.summary }}</p>
 <div class="lesson"><div class="film"><img src="recordings/{{ page.meta.film }}.gif" alt="{{ page.meta.alt }}"><div class="bar"><button id="restart">↻ Replay GIF</button><button id="stop">Stop</button><a href="recordings/{{ page.meta.film }}.gif">Full size ↗</a></div></div>
 <article>{{ page.content }}</article></div>
-{% if page.meta.film == 'render' %}<section class="result"><div><small>RESULT</small><h2>Hear the finished lesson</h2><p>GIFs are silent. Play this MP4 to check narration and timing.</p><a href="sample/robot.mp4" download>Download MP4</a> · <a href="sample/robot.vtt" download>Captions</a></div><video controls playsinline preload="metadata" poster="sample/poster.jpg" src="sample/robot.mp4"><track kind="captions" srclang="en" label="English" src="sample/robot.vtt"></video></section>{% endif %}
+{% if page.meta.film in ['render','quick'] %}{% set sample = 'quick' if page.meta.film == 'quick' else 'robot' %}<section class="result"><div><small>RESULT</small><h2>Hear the finished lesson</h2><p>GIFs are silent. Play this MP4 to check narration and timing.</p><a href="sample/{{ sample }}.mp4" download>Download MP4</a> · <a href="sample/{{ sample }}.vtt" download>Captions</a></div><video controls playsinline preload="metadata" src="sample/{{ sample }}.mp4"><track kind="captions" srclang="en" label="English" src="sample/{{ sample }}.vtt"></video></section>{% endif %}
 <div class="next"><a href="{{ page.previous_page.url }}">← {{ page.previous_page.title }}</a>
-{% if page.next_page %}<a class="button" href="{{ page.next_page.url }}">{{ page.next_page.meta.heading }} →</a>{% else %}<a class="button" href="demo/index.html">Open the student lesson →</a>{% endif %}</div>
+{% if page.meta.film == 'quick' %}<a class="button" href="publish.html">Publish your lesson →</a>{% elif page.next_page %}<a class="button" href="{{ page.next_page.url }}">{{ page.next_page.meta.heading }} →</a>{% else %}<a class="button" href="demo/index.html">Open the student lesson →</a>{% endif %}</div>
 {% endif %}
 </main><footer><span>Course Kit · Built with MkDocs</span><a href="https://github.com/Mohamed-Elsherbiny/manim-course-kit">GitHub ↗</a></footer>
 <script src="film.js"></script></body></html>

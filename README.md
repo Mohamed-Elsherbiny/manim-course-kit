@@ -2,6 +2,10 @@
 
 [![Open the MkDocs video guide](docs/studio/sample/guide.svg)](https://manim-course-kit-guide.mose-05.chatgpt.site/)
 
+**[Quick course · PDF to narrated video](https://manim-course-kit-guide.mose-05.chatgpt.site/quick.html)** · [Download the latest Studio ZIP](https://github.com/Mohamed-Elsherbiny/manim-course-kit/archive/refs/heads/main.zip)
+
+Open **Quick course** in Studio. Draft locally with Ollama or write the lesson yourself. Review the script, preview a Kokoro voice and select **Generate course** for a draft MP4, captions and a student website. No Copilot subscription is required.
+
 [Create a lesson](https://manim-course-kit-guide.mose-05.chatgpt.site/create.html) · **[Watch Studio generate a video](https://manim-course-kit-guide.mose-05.chatgpt.site/render.html)** · [Publish with captions](https://manim-course-kit-guide.mose-05.chatgpt.site/publish.html)
 
 [Development roadmap](ROADMAP.md) · [Current checkpoint](docs/progress.md) · [Upgrade and release guide](docs/release.md)

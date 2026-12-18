@@ -197,16 +197,22 @@ def home():
         with st.expander("Start over"):
             if st.button("Clear lesson text"):
                 for key in list(ss):
-                    if key.startswith(("draft_", "guide_", "scene_", "extract_", "hold_", "art_")) or key in (
+                    if key.startswith(("quick_", "draft_", "guide_", "scene_", "extract_", "hold_", "art_")) or key in (
                         "timeline",
                         "timeline_rev",
                         "proposed_lines",
                     ):
                         ss.pop(key, None)
                 st.rerun()
-    mode = st.radio(
-        "What would you like to make?", ["Offline exercise", "Guided course", "Course with Copilot"], horizontal=True
-    )
+    modes = ["Offline exercise", "Guided course", "Course with Copilot"]
+    if os.environ.get(EDIT_ENV) == "1":
+        modes.insert(0, "Quick course")
+    mode = st.radio("What would you like to make?", modes, horizontal=True)
+    if mode == "Quick course":
+        from course_kit.studio.quick import wizard
+
+        wizard({key: ss.get(f"draft_{key}", "") for key in EXAMPLE})
+        return
     if mode == "Guided course" and os.environ.get(EDIT_ENV) == "1":
         from course_kit.studio.guided import restore
 

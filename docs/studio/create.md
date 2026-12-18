@@ -1,7 +1,7 @@
 ---
 title: Create a course
 heading: Create a course
-label: 01 / CREATE
+label: 02 / CREATE
 film: create
 summary: Import the robot example, review three scenes and add a question.
 alt: Guided course creation from a blank lesson to the saved robot position exercise.
