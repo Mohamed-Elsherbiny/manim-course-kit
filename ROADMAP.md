@@ -75,3 +75,32 @@ Retain the original IDs for continuity. Verify each integration before promoting
 - [ ] 06.2 Add optional multimodal teaching review after deterministic checks. Bound repair rounds and spend, show before/after frames, preserve approvals and report unresolved issues. Verify with seeded layout and numerical defects.
 - [ ] 09.1 Generate a reviewed publication plan for the connected branch. Run checks before push, verify the hosted revision and media, and record a known-good revision. Rehearse rollback with compatible database backups. Require explicit approval for external changes.
 - [ ] 10.4 Verify Create → Preview → Publish from a clean installation for personal, guest and classroom use. Repeat with a second course sharing the deployment and document provider steps that still need an owner.
+
+## 1.2 · AI provider choice and local generation
+
+- [ ] 12.1 Let teachers choose a provider and model for planning, code generation and visual review in Studio and the CLI. Keep existing Copilot and command configurations working. Support Ollama first, then an OpenAI-compatible endpoint. Check model capabilities before each task and never switch to a cloud service without approval.
+- [ ] 12.2 Give local models a controlled way to read approved sources, propose course edits and repair failed renders. Restrict writes to the course workspace, isolate generated code, cap retries and show the teacher the changes before final rendering.
+- [ ] 12.3 Build a small lesson with a real, openly licensed local model and no Copilot login. Test a failed render and recovery. Record model licence, hardware, runtime, output quality and unresolved errors. Report vision results separately from the simulated review checks in 06.4.
+
+## 1.3 · Subscription-free setup and authoring
+
+- [ ] 13.1 Add a setup wizard with manual, local AI and hosted AI options. Check dependencies, available memory and model downloads. Explain which steps need internet access and which may incur charges.
+- [ ] 13.2 After initial setup, disconnect the network and create, revise, narrate, render and play a lesson with Manim, Kokoro and Streamlit. Repeat with AI disabled. Verify that neither path needs Copilot, Canva or cloud credentials.
+
+## 1.4 · Reusable illustrations
+
+- [ ] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
+- [ ] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
+
+## 1.5 · Static HTML publishing and video delivery
+
+- [ ] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
+- [ ] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
+
+## 1.6 · Visual editing in Course Studio
+
+- [ ] 16.1 Add a storyboard and timeline for moving scenes, adjusting cue timing and previewing synchronized narration, captions and artwork. Support undo and preserve hand-written Manim code. Verify that a single cue edit rebuilds only affected outputs.
+
+## 2.0 · Evaluate a dedicated web Studio
+
+- [ ] 20.1 Compare the Streamlit editor with a React and FastAPI prototype using the same editing and publishing tasks. Measure teacher task completion, timeline responsiveness, accessibility and maintenance cost. Proceed with migration only if the results justify it. Keep the Python core, CLI, existing course files and Streamlit player usable independently.
