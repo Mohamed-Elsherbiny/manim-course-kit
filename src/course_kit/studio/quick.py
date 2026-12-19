@@ -119,7 +119,12 @@ def result():
         st.warning("The editable course was saved. You can finish it in Build or return to your draft.")
     from course_kit.studio.class_setup import panel
 
-    panel(root)
+    if st.toggle("Publish my course", key="publish_now_" + str(root)):
+        from course_kit.studio.publish import panel as publish_panel
+
+        publish_panel(root, True)
+    else:
+        panel(root)
     st.text(str(root))
     if st.button("Open course", type="primary"):
         ss.studio_created_course = str(root)

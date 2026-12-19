@@ -1,5 +1,15 @@
 # Optional classroom setup
 
+## Publish my course
+
+After generation choose **Publish my course → Classroom**. For an existing course open **Share → Classroom** with editing enabled.
+
+1. Expand **Set up my classroom**. Review the files and approve preparation. Enter the planned Streamlit URL.
+2. Follow the Supabase link to create or select a project. Decide on Google or email codes and use the provided settings template. Keep the completed file private. If needed, initialize Git before checking storage. Preview pending changes, confirm the target and backup, then apply. Run the optional rollback test to verify writes without keeping synthetic work.
+3. Preview cloud files and approve writing them. The initial local Git check can still report a missing commit. For a standard narrated Quick lesson proceed to the first upload below.
+4. Sign in to GitHub in your local Git client. Create an empty repository and enter owner/name. Review every file including solutions before approving upload. This creates a separate main branch in the empty remote and leaves local history unchanged. Clone that repository for subsequent updates. The first upload supports one standard Quick lesson with bundled video under 100 MB. Keep restricted material private.
+5. Paste the generated GitHub file URL into Community Cloud, select Python 3.12 and enter private settings in Secrets before deploying. Test the live link with separate accounts and mark only checks you performed. A current schema and successful upload alone cannot prove hosted access.
+
 ## Start with a Quick course
 
 Use the source launcher or add `--extra classroom` to the Studio launch command before `course-kit`. Generate the robot example and expand **Set up my classroom**. For an older standard Quick lesson, enable editing and open **Share → Classroom**.

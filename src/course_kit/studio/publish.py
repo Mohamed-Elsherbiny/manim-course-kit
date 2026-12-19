@@ -44,6 +44,8 @@ def plan(root: Path):
 
 
 def panel(root: Path, editing: bool):
+    st.header("Publish my course")
+    st.caption("Personal preview and static practice require no accounts. Choose Classroom to save learner work.")
     mode = st.radio(
         "Where will learners study?", ["Personal", "Guest course", "Classroom", "Static website"], key=f"publish_{root}"
     )
@@ -59,6 +61,7 @@ def panel(root: Path, editing: bool):
     url = None
     codes = False
     if mode == "Classroom":
+        st.subheader("1 · Prepare your lesson and choose an app address")
         if editing and (root / "content/part01/lesson.json").is_file() and (root / "streamlit_app.py").is_file():
             from course_kit.studio.class_setup import APP, PLAYER
             from course_kit.studio.class_setup import panel as setup_panel
@@ -79,7 +82,11 @@ def panel(root: Path, editing: bool):
             "[Configure private sign-in and PostgreSQL settings](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/docs/classroom.md)"
         )
         if editing:
+            from course_kit.studio.delivery import account
+
+            account(root, url, codes)
             database_panel(root, url)
+            st.subheader("3 · Prepare the files for Streamlit")
         option = " --email-codes" if codes else ""
         st.code(f"course-kit deploy guide --classroom {url}{option}", language="bash")
     else:
@@ -88,6 +95,9 @@ def panel(root: Path, editing: bool):
     if not editing:
         st.info("Start Studio with --edit and enable editing to prepare files.")
         return
+    if url:
+        from course_kit.studio.delivery import deliver
+
     key = f"preview_{root}_{url}_{codes}"
     try:
         preview = st.button("Preview cloud files", key="publish_preview")
@@ -147,6 +157,9 @@ def panel(root: Path, editing: bool):
     except (ValueError, KeyError, OSError):
         # Dependency export errors may contain private package URLs.
         st.error("Could not prepare files. Check Git, uv and the lock file locally.")
+    finally:
+        if url:
+            deliver(root, url)
 
 
 def database_panel(root, url):
@@ -156,6 +169,12 @@ def database_panel(root, url):
     from course_kit.classroom.setup import settings
 
     st.caption("Keep settings private and configure the host separately. PostgreSQL requires the classroom extra.")
+    if not (root / ".git").exists() and (root / ".gitignore").is_file() and shutil.which("git"):
+        if st.button("Initialize local Git to protect ignored settings", key="init" + str(root)):
+            if subprocess.run(["git", "init", "-b", "main"], cwd=root, capture_output=True).returncode:
+                st.warning("Could not initialize Git.")
+            else:
+                st.rerun()
     if not st.checkbox("Check database connection and pending changes", key="db" + str(root) + url):
         return
     try:
@@ -170,9 +189,17 @@ def database_panel(root, url):
             return
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
         db = settings(root, url)
+        from urllib.parse import urlsplit
+
+        from course_kit.studio.delivery import verify_storage
+
+        st.text("Database host · " + urlsplit(str(db.location)).hostname)
         pending = db.pending()
         if not pending:
             st.success("Schema current. Test hosted login, submission and feedback separately.")
+            if st.button("Test submission, feedback and progress (roll back test data)", key="probe" + digest):
+                verify_storage(db)
+                st.success("Test records were written, read and rolled back.")
             return
         st.write("Pending schema versions", pending)
         key = hashlib.sha256((digest + str(root) + url + str(pending)).encode()).hexdigest()
