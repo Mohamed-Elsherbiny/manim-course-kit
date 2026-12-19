@@ -6,7 +6,18 @@
 
 Choose Python 3.12 in Advanced settings. Review visibility before deploying. This example contains only public demonstration content. With no classroom settings it opens in practice mode. Check playback, seeking and captions.
 
-## Test saved work
+## Try the hosted classroom
+
+[Open the robot lesson](https://course-kit-robot-demo.streamlit.app). Guest practice remains available. The **Private classroom sign-in** toggle in the sidebar uses the demonstration project's publishable client key. Never enter production credentials. The Teacher display switch grants no review permissions.
+
+1. The project owner creates dedicated test accounts in Supabase Authentication → Users. Verify ownership of each email before confirming it. The verified address reserved in the private staging database gets the teacher role.
+2. Sign in with a test learner account. Give the displayed user ID to the teacher privately. The teacher enters that ID under **Instructor review → Enroll learner**. Refresh the learner view.
+3. Use **Submit written answer** and **Save chapter completion** in the sidebar. Ordinary practice fields remain unsaved. Sign out after testing.
+4. Sign in as teacher to return feedback. Check the first learner sees it and a second learner cannot. Use fictional answers only.
+
+This optional path is specific to the hosted example. Forks should replace the demo endpoint and publishable key with their own configured provider or use the separate classroom settings below. Access is restricted by database policies. The code and video are public.
+
+## Alternative deployment with private classroom settings
 
 Use a separate test database and fictional responses. Never commit secrets, passwords or account identifiers. The Supabase management connection used to prepare a project does not authenticate the running app.
 

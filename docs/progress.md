@@ -4,6 +4,8 @@
 
 ## Resume here
 
+**19 December 2026 · P0.3b** — The [robot classroom](../examples/classroom/README.md) now supports private test accounts through Supabase Auth and row-level access rules alongside the public lesson. The private teacher reservation stays in the test database. Next run P0.3c with confirmed test users. Keep production separate.
+
 **19 December 2026 · PDF to classroom.** Standard Quick lesson upgrade and local rehearsal are available in Studio. Seventeen focused tests passed. A disposable robot lesson passed real uv lock, cloud export and local Git checks. Next verify [private settings and hosted deployment](classroom.md) on staging. No hosted database changes, login checks or recovery trial have been performed in this step.
 
 **2026-12-18 · Setup, artwork and static export** — Added loopback model inventory and an
