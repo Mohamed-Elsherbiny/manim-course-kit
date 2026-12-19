@@ -6,6 +6,17 @@
 
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
+## PDF to classroom · working order from 19 December 2026
+
+Keep earlier task IDs and evidence. A local pass alone cannot close a hosted task.
+
+- [x] P0.1 Prepare a standard Quick lesson for classroom publishing. Preview managed files, lock the classroom runtime, preserve media and add a written response. Check repeated setup and lock failure.
+- [x] P0.2 Rehearse locally with two fictional learners and a teacher. Persist responses and feedback in SQLite outside the project. Export a gradebook.
+- [ ] P0.3 Finish hosted onboarding (04.7, 06.5, 09.1, 10.4). Studio can preview and apply database changes from private settings. Add guided repository creation, callback and reviewer setup, separate approval for publication, deployed revision and media checks. Prove a submission survives restart, another learner cannot see it, and restoration works on an isolated copy.
+- [ ] UX.3 and 13.2 in parallel. Verify clean Windows and Mac installation, repair and offline restart. Autosave drafts and resume interrupted work. Pilot with five instructors, aiming for four independent first lessons in 30 minutes and four successful classroom setups.
+- [ ] P1 (08.3, 08.4, 12.1, 15.2, 16.1). Review multi-lesson outlines before rendering, preserve attempts across revisions, rebuild affected scenes, publish large media separately and verify a second course with matching chapter IDs.
+- [ ] Record each classroom task in MkDocs with synthetic accounts. Review pilot results before committing to a frontend replacement or additional design providers.
+
 ## Teacher experience · next implementation priorities
 
 Aim for a first narrated interactive lesson from a lecture PDF in 30 minutes without writing code.

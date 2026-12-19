@@ -1,8 +1,10 @@
 # Development checkpoint
 
-[Roadmap](../ROADMAP.md) · Working branch `development/roadmap-v04` · Baseline 0.3.0
+[Roadmap](../ROADMAP.md) · Working branch `develop` · Baseline 0.3.0
 
 ## Resume here
+
+**19 December 2026 · PDF to classroom.** Standard Quick lesson upgrade and local rehearsal are available in Studio. Seventeen focused tests passed. A disposable robot lesson passed real uv lock, cloud export and local Git checks. Next verify [private settings and hosted deployment](classroom.md) on staging. No hosted database changes, login checks or recovery trial have been performed in this step.
 
 **2026-12-18 · Setup, artwork and static export** — Added loopback model inventory and an
 optional Copilot model choice. Ten focused tests passed. Verified selective rerendering and

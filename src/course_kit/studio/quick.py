@@ -117,6 +117,9 @@ def result():
         st.download_button("Download student website", (root / "site.zip").read_bytes(), "site.zip", "application/zip")
     else:
         st.warning("The editable course was saved. You can finish it in Build or return to your draft.")
+    from course_kit.studio.class_setup import panel
+
+    panel(root)
     st.text(str(root))
     if st.button("Open course", type="primary"):
         ss.studio_created_course = str(root)

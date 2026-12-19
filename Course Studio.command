@@ -8,7 +8,7 @@ if ! command -v uv >/dev/null 2>&1; then
     exit 1
 fi
 echo "Preparing Course Studio. The first launch downloads Python dependencies."
-uv run --locked --no-dev --extra factory course-kit studio --edit || {
+uv run --locked --no-dev --extra factory --extra classroom course-kit studio --edit || {
     echo "Studio could not start. Check the message above. Press Return to close."
     read -r answer
     exit 1

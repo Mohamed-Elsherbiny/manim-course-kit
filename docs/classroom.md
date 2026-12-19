@@ -1,5 +1,14 @@
 # Optional classroom setup
 
+## Start with a Quick course
+
+Use the source launcher or add `--extra classroom` to the Studio launch command before `course-kit`. Generate the robot example and expand **Set up my classroom**. For an older standard Quick lesson, enable editing and open **Share → Classroom**.
+
+1. Select **Start local SQLite rehearsal**. Use fictional answers only. Submit as Student A, check Student B, then switch to Teacher to return feedback or download the gradebook. Switch back to Student A. These roles simulate a class inside Studio. Anyone using this session can switch roles. The database stays under `~/.local/share/course-kit/rehearsals` and is separate from hosted work.
+2. Review and approve the online project files. Git, uv and internet access are required. The written reflection collects reasoning separately from the practice quiz. The static ZIP never collects submissions.
+3. Open the course, enable editing and choose **Share → Classroom**. Enter the planned app URL. Preview and approve the cloud files. Follow the [deployment guide](streamlit-cloud.md) to prepare a Git repository and configure private settings below. Keep the settings untracked and ignored.
+4. Choose **Check database connection and pending changes**. Verify the target privately and back up existing data before approving any changes. Configure hosting secrets separately. Test sign-in, submission, feedback, playback and restart on staging before sharing the link. A current schema alone does not verify access.
+
 Use the classroom extra of the kit on this branch. Leave the existing run(render_lab) call in anonymous courses. To enable account controls in a course entry point, import your existing activity renderer and call
 
 ```python

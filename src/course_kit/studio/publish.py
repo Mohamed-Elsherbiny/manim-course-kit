@@ -59,6 +59,12 @@ def panel(root: Path, editing: bool):
     url = None
     codes = False
     if mode == "Classroom":
+        if editing and (root / "content/part01/lesson.json").is_file() and (root / "streamlit_app.py").is_file():
+            from course_kit.studio.class_setup import APP, PLAYER
+            from course_kit.studio.class_setup import panel as setup_panel
+
+            if (root / "streamlit_app.py").read_text(encoding="utf-8") in (PLAYER, APP):
+                setup_panel(root)
         st.caption("Enable classroom hooks and the classroom extra. Keep credentials in Streamlit Secrets.")
         value = st.text_input("App URL", placeholder="https://my-course.streamlit.app", key=f"url_{root}")
         if not value:
@@ -69,6 +75,11 @@ def panel(root: Path, editing: bool):
             st.error(str(error))
             return
         codes = st.checkbox("Use Supabase email codes (experimental)", key=f"codes_{root}")
+        st.markdown(
+            "[Configure private sign-in and PostgreSQL settings](https://github.com/Mohamed-Elsherbiny/manim-course-kit/blob/main/docs/classroom.md)"
+        )
+        if editing:
+            database_panel(root, url)
         option = " --email-codes" if codes else ""
         st.code(f"course-kit deploy guide --classroom {url}{option}", language="bash")
     else:
@@ -136,3 +147,42 @@ def panel(root: Path, editing: bool):
     except (ValueError, KeyError, OSError):
         # Dependency export errors may contain private package URLs.
         st.error("Could not prepare files. Check Git, uv and the lock file locally.")
+
+
+def database_panel(root, url):
+    import shutil
+    import subprocess
+
+    from course_kit.classroom.setup import settings
+
+    st.caption("Keep settings private and configure the host separately. PostgreSQL requires the classroom extra.")
+    if not st.checkbox("Check database connection and pending changes", key="db" + str(root) + url):
+        return
+    try:
+        path = root / ".streamlit/secrets.toml"
+        if (
+            path.is_symlink()
+            or path.parent.is_symlink()
+            or not shutil.which("git")
+            or subprocess.run(["git", "check-ignore", "-q", ".streamlit/secrets.toml"], cwd=root).returncode
+        ):
+            st.warning("Use a Git repository with untracked, ignored private settings.")
+            return
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        db = settings(root, url)
+        pending = db.pending()
+        if not pending:
+            st.success("Schema current. Test hosted login, submission and feedback separately.")
+            return
+        st.write("Pending schema versions", pending)
+        key = hashlib.sha256((digest + str(root) + url + str(pending)).encode()).hexdigest()
+        if st.checkbox(
+            "I verified the target and have a backup or an empty database", key="backup" + key
+        ) and st.button("Apply pending database changes", key="apply" + key):
+            if db.pending() != pending:
+                st.warning("Schema changed. Check again.")
+            else:
+                db.migrate()
+                st.rerun()
+    except Exception:
+        st.error("Check private settings, callback, reviewer, PostgreSQL driver and database permissions.")
