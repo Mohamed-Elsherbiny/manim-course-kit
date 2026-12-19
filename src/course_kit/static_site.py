@@ -41,6 +41,15 @@ def chapters(root):
             yield ch, part.activities.get(ch.activity_id, {}).get("try_this", [])
 
 
+def question(name, q, i, body):
+    if not q.get("question"):
+        return
+    body.append(f"<fieldset><legend>{escape(q['question'])}</legend>")
+    for option in q.get("options", []):
+        body.append(f'<label><input type="radio" name="{name}-{i}"> {escape(option)}</label>')
+    body.append("</fieldset>")
+
+
 def export(root, out, *, media="bundled", profile=None):
     if media not in ("bundled", "external", "text"):
         raise ValueError("Choose bundled, external or text.")
@@ -51,6 +60,7 @@ def export(root, out, *, media="bundled", profile=None):
         title = escape(ch.title)
         nav.append(f'<li><a href="#lesson-{i}">{title}</a></li>')
         body.append(f'<article id="lesson-{i}"><h2>{title}</h2><p>{escape(ch.objective)}</p>')
+        question("predict", ch.prediction, i, body)
         if media != "text":
             if not all(p.is_file() and p.stat().st_size for p in (ch.video_path, ch.caption_path, ch.timing_path)):
                 raise ValueError(f"{ch.id} needs video, captions and timing. Build it or choose text only.")
@@ -71,13 +81,7 @@ def export(root, out, *, media="bundled", profile=None):
         body.append(f"<p>{escape(ch.transcript_text)}</p>")
         for prompt in tasks:
             body.append(f"<p>{escape(prompt)}</p>")
-        for name, q in [("predict", ch.prediction), ("reflect", ch.reflection)]:
-            if not q.get("question"):
-                continue
-            body.append(f"<fieldset><legend>{escape(q['question'])}</legend>")
-            for option in q.get("options", []):
-                body.append(f'<label><input type="radio" name="{name}-{i}"> {escape(option)}</label>')
-            body.append("</fieldset>")
+        question("reflect", ch.reflection, i, body)
         body.append(
             '<label>Explain your reasoning<textarea rows="3"></textarea></label>'
             '<a href="#contents">Back to lessons</a></article>'

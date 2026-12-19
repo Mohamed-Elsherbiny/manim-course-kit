@@ -7,6 +7,7 @@ import shutil
 import ssl
 import subprocess
 import threading
+import urllib.request
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -115,7 +116,8 @@ def run(root, page):
     public = root / "public"
     public.mkdir()
     context = ssl.create_default_context(cafile=str(root / "cert.pem"))
-    trust = patch.object(ssl, "_create_default_https_context", return_value=context)
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=context))
+    trust = patch.object(urllib.request, "_opener", opener)
     with serve(media, True) as base, serve(public) as site, trust:
         profile = {"provider": "external", "base": base}
         for mode in ("bundled", "external"):
