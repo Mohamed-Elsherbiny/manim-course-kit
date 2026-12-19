@@ -14,13 +14,13 @@ This is the repository revision inspected, not a confirmed deployed revision.
 | --- | --- |
 | Guest startup and media | Pass: opened S01; native video played to 16.53 s; Home/End seeking reached 0 and 16.53 s; caption track readyState 2 (loaded), mode showing; transcript and practice visible. |
 | Guest / teacher distinction | Pass for UI: Teacher display explicitly says it is not access control; private review remained behind dedicated test-account sign-in. Returned to guest learner mode. |
-| Teacher animated slides | Observed error: “The video could not be loaded” in the teacher iframe. Learner video worked. Reproduce independently and investigate the media URL before changing the player. |
+| Teacher animated slides | Observed error: “The video could not be loaded” in the teacher iframe. Learner video worked. Reproduced twice. The teacher iframe requested root `/media/...`; the working learner video requested `/~/+/media/...`. Candidate patch keeps the unprefixed teacher URL relative, with a regression test for root, Cloud mount and configured base. CI and hosted retest pending. The example's engine pin still needs a reviewed update after CI. |
 | Deployed revision | Open: no exact deployed commit displayed in the inspected app. The example requirements pin the engine separately. Confirm app branch and deployment in the owner dashboard. |
 | Staging preflight | Healthy; all five public tables have RLS enabled; three schema-version rows; zero Auth accounts, members, work, feedback and progress. Reviewed scoped policies; the security advisor returned only an informational no-policy finding on the schema-version table. This is inspection, not an authenticated isolation test. |
 | Private account and enrollment | Blocked: no confirmed teacher or learner accounts. Owner will create and confirm three dedicated accounts privately. |
 | Submissions, feedback, isolation, sign-out, restart, restore | Not run. Require confirmed test accounts, then synthetic records and an isolated restore destination. Do not mark the milestone complete. |
 
-No database writes, app restart, production changes, paid services or deployment changes were made.
+No database writes, app restart, production changes, paid services or deployment changes were made. A candidate teacher-media code fix and regression test are on the PR branch only.
 Next: privately provision and confirm the teacher matching the existing reservation and two learners;
 use secure browser sign-in, test pre-enrollment denial, enroll both, submit and save completion as A,
 return feedback as teacher, test B's isolation, sign out, restart staging and restore to a separate
