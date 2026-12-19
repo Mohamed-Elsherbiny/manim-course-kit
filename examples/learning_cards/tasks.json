@@ -1,0 +1,26 @@
+[
+  {
+    "lesson": "gain.json",
+    "concept": "steady-state gain",
+    "prerequisites": ["step input", "steady state"],
+    "difficulty": "introductory",
+    "using": "Calculate gain for a change from 2 to 5 V and a settled speed change from 25 to 85 rpm.",
+    "explaining": "Why does a constant offset cancel while a drifting offset may bias the result?",
+    "misconception": "Using the final speed instead of the speed difference",
+    "practice": "Draw both plateaus and label the change between them.",
+    "source": "Original synthetic motor example",
+    "review": "draft"
+  },
+  {
+    "lesson": "variance.json",
+    "concept": "scalar measurement update",
+    "prerequisites": ["variance", "innovation"],
+    "difficulty": "introductory",
+    "using": "Repeat the update with prior variance 3 and measurement variance 1.",
+    "explaining": "Does changing the assumed variance alter the stored measurement? Explain.",
+    "misconception": "Confusing filter tuning with physical sensor quality",
+    "practice": "Replay the same reading with two assumed variances and compare corrections.",
+    "source": "Original synthetic robot example",
+    "review": "draft"
+  }
+]
