@@ -4,6 +4,13 @@
 
 ## Resume here
 
+**19 December · Guest and education checks.** Continue with P0.3c. The public robot chapter played in Chrome (16.53 seconds) with a loaded caption track in showing mode. The read-only staging count was zero confirmed users. Hosted seek, exact deployment revision, private access, restart and restore remain unverified.
+
+[Chrome build on 9b3436d](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50541483956/job/155950103653) passed bundled and separate HTTPS media under nested paths, including a seek into the second caption, missing-video transcript fallback and export refusal after a 404. This uses synthetic media and loopback servers. The first attempt reused a cached TLS opener. The retest pins a temporary certificate in the test process. See [static publishing](guided.md). A production CDN and large-course migration are separate checks.
+
+[Learning cards](../examples/learning_cards/README.md) include a motor gain task and a robot measurement update. Notebook arithmetic, the cached artwork revision test and [pilot scoring](pilot.md) were checked locally with synthetic examples. Human review and live Canva are outstanding.
+
+
 **19 December 2026 · Pilot plan** — [Start with P0.3c](../ROADMAP.md#1-verify-the-hosted-robot-lesson-first).
 CI passed on [a6838b7](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/a6838b7b9ab93700b601792cfb3f492b8f27c1cc).
 Check the deployed revision and confirmed staging accounts first. Record guest access, enrollment,

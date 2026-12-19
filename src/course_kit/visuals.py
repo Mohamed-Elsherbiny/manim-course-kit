@@ -109,7 +109,6 @@ def add_parsers(sub):
     library.add_argument("--library", type=Path, default=Path.home() / "Course Kit" / "Illustrations")
     library.set_defaults(func=cmd_library)
 
-
     parser = sub.add_parser("import-canva", help="Import a Canva PNG for offline rendering")
     parser.add_argument("name")
     parser.add_argument("png", type=Path)

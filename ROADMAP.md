@@ -66,6 +66,13 @@ and first failure for each trial in the [checkpoint](docs/progress.md). Omit ide
   (14.1) and timeline editing (16.1). Keep live Canva and vision checks independent. Revisit
   the frontend decision (20.1) only after comparing the same tasks with instructors.
 
+### Evidence from 19 December
+
+- [x] P0.3c guest subset. Open the hosted chapter and confirm playback and a loaded caption track. Staging has no confirmed accounts. The deployed revision, hosted seek, private roles, recovery and isolation remain open.
+- [x] UX.2 preparation. [Instructor protocol and offline scoring](docs/pilot.md) separate lesson and classroom targets. No instructor results yet.
+- [x] ED.2–3 preparation. [Two editable lessons, metadata and notebook](examples/learning_cards/README.md) with synthetic data. Independent review, adaptation and classroom trials remain open.
+- [x] 14.1 offline bridge. [Import a cached Canva revision](docs/canva.md#reuse-a-cached-design-in-studio) into the searchable library with attribution and rights. Live provider tests remain under 05.2.
+
 ## Education and research track
 
 [Pedagogical foundations, example lesson and study protocols](docs/PEDAGOGICAL_FOUNDATIONS.md)
@@ -190,7 +197,7 @@ Retain the original IDs for continuity. Verify each integration before promoting
 ## 1.5 · Static HTML publishing and video delivery
 
 - [x] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
-- [ ] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
+- [x] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
 
 ## 1.6 · Visual editing in Course Studio
 
