@@ -4,6 +4,13 @@
 
 ## Resume here
 
+**19 December 2026 · Pilot plan** — [Start with P0.3c](../ROADMAP.md#1-verify-the-hosted-robot-lesson-first).
+CI passed on [a6838b7](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/a6838b7b9ab93700b601792cfb3f492b8f27c1cc).
+Check the deployed revision and confirmed staging accounts first. Record guest access, enrollment,
+learner isolation, feedback, restart and isolated restore separately. In parallel, prepare clean
+Windows and macOS trials. The five-instructor targets are proposed measures. No new hosted or
+instructor results were recorded in this planning update.
+
 **19 December 2026 · P0.3b** — The [robot classroom](../examples/classroom/README.md) now supports private test accounts through Supabase Auth and row-level access rules alongside the public lesson. The private teacher reservation stays in the test database. Next run P0.3c with confirmed test users. Keep production separate.
 
 **19 December 2026 · PDF to classroom.** Standard Quick lesson upgrade and local rehearsal are available in Studio. Seventeen focused tests passed. A disposable robot lesson passed real uv lock, cloud export and local Git checks. Next verify [private settings and hosted deployment](classroom.md) on staging. No hosted database changes, login checks or recovery trial have been performed in this step.
