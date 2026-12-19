@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
-from course_kit import distribution, registry
+from course_kit import distribution, practice, registry
 from course_kit.authoring.artifacts import captions_match, read_timing, timing_mismatches
 
 STYLE = """body{font:1.12rem/1.6 system-ui;color:#162f38;margin:3rem auto;padding:0 6%;max-width:48rem}
@@ -45,7 +45,12 @@ def delivery_plan(root):
     """Read only local metadata. No uploads, credentials, hashing or media downloads."""
     items = []
     total = 0
+    seen = set()
     for ch, _ in chapters(root):
+        key = f"{ch.part_id}-{ch.id}"
+        if key in seen:
+            raise ValueError(f"Duplicate media name {key}. Rename the conflicting chapter before publishing.")
+        seen.add(key)
         required = (ch.video_path, ch.caption_path, ch.timing_path)
         missing = [p.suffix for p in required if not p.is_file() or not p.stat().st_size]
         size = sum(p.stat().st_size for p in required[:2] if p.is_file())
@@ -66,18 +71,32 @@ def practice_cards(root):
     """Draft editable prompts from learner-visible data only."""
     cards = []
     for ch, tasks in chapters(root):
-        cards.append(
-            {
-                "part": ch.part_id,
-                "chapter": ch.id,
-                "objective": ch.objective,
-                "prerequisites": list(ch.prerequisites),
-                "using": next((t for t in tasks if t.strip()), ch.prediction.get("question") or ch.objective),
-                "explaining": ch.reflection.get("question") or f"Explain your reasoning about {ch.title}.",
-                "review": "draft",
-            }
-        )
+        cards.append(practice_card(ch, tasks))
     return cards
+
+
+def practice_card(ch, tasks):
+    prompt = next((t for t in tasks if isinstance(t, str) and t.strip()), None)
+    if not prompt:
+        prompt = ch.prediction.get("question") or ch.objective
+    return {
+        "part": ch.part_id,
+        "chapter": ch.id,
+        "objective": ch.objective,
+        "prerequisites": list(ch.prerequisites),
+        "using": prompt,
+        "explaining": f"How would you justify your answer? {ch.reflection.get('question') or ch.title}",
+        "review": "draft",
+    }
+
+
+def practice_choices(ch, tasks):
+    card = practice_card(ch, tasks)
+    parts = ["<section><h3>Choose your next step</h3>"]
+    for rating in practice.RATINGS:
+        label, prompt = practice.guidance(card, rating)
+        parts.append(f"<details><summary>{escape(label)}</summary><p>{escape(prompt)}</p></details>")
+    return "".join(parts) + "</section>"
 
 
 def question(name, q, i, body):
@@ -92,6 +111,8 @@ def question(name, q, i, body):
 def export(root, out, *, media="bundled", profile=None):
     if media not in ("bundled", "external", "text"):
         raise ValueError("Choose bundled, external or text.")
+    if media == "external":
+        delivery_plan(root)
     body = []
     nav = []
     files = []
@@ -134,10 +155,9 @@ def export(root, out, *, media="bundled", profile=None):
         if ch.prerequisites:
             body.append("<details><summary>Need more practice?</summary>")
             body.append("Revisit " + " · ".join(links) + " and explain what changed in your prediction.</details>")
-        body.append(
-            '<label>Explain your reasoning<textarea rows="3"></textarea></label>'
-            '<a href="#contents">Back to lessons</a></article>'
-        )
+        body.append('<label>Explain your reasoning<textarea rows="3"></textarea></label>')
+        body.append(practice_choices(ch, tasks))
+        body.append('<a href="#contents">Back to lessons</a></article>')
     if not nav:
         raise ValueError("No lessons found.")
     html = f"""<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width">

@@ -4,6 +4,9 @@
 
 ## Resume here
 
+**Independent work on PR #6.** [Guided controls and publishing checks](independent-tools.md) can be tested separately from the PR #5 pilot. A local size-only trial with two sparse 3 GiB files returned 6,442,450,944 bytes and flagged both absent caption and timing pairs. No large files were uploaded. Synthetic ratings exercised the practice and group prompts. Rehearse a real course with rendered media before claiming synchronized classroom use. Keep the existing P0.3c sequence.
+
+
 **19 December · Guest and education checks.** Continue with P0.3c. The public robot chapter played in Chrome (16.53 seconds) with a loaded caption track in showing mode. The read-only staging count was zero confirmed users. Keyboard seeking moved the paused playhead from 16.53 to 16.37 seconds, then Home returned to zero and Right advanced to 0.165 seconds. Exact deployment revision, private access, restart and restore remain unverified.
 
 [Chrome build on 9b3436d](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50541483956/job/155950103653) passed bundled and separate HTTPS media under nested paths, including a seek into the second caption, missing-video transcript fallback and export refusal after a 404. This uses synthetic media and loopback servers. The first attempt reused a cached TLS opener. The retest pins a temporary certificate in the test process. See [static publishing](guided.md). A production CDN and large-course migration are separate checks.
