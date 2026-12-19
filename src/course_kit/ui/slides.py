@@ -47,7 +47,9 @@ def _media_url(path: Path, coordinates: str) -> str:
         return ""
     url = runtime.get_instance().media_file_mgr.add(str(path), "video/mp4", coordinates)
     base = (config.get_option("server.baseUrlPath") or "").strip("/")
-    return f"/{base}{url}" if base else url
+    # srcdoc inherits the app document URL. Keep the unprefixed media route relative
+    # so a reverse proxy mount (such as Community Cloud /~/+/) is not discarded.
+    return f"/{base}{url}" if base else url.removeprefix("/")
 
 
 def player_html(deck: dict) -> str:
