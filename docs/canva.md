@@ -42,3 +42,14 @@ course-kit sync-canva opener --template TEMPLATE_ID --fields fields.json --right
 ```
 
 Record the returned design ID for subsequent exports. The CLI checks text field compatibility before requesting autofill. It does not edit the source template. See Canva's [autofill](https://www.canva.dev/docs/connect/api-reference/autofills/create-design-autofill-job/) and [export](https://www.canva.dev/docs/connect/api-reference/exports/create-design-export-job/) documentation. Online jobs have been tested with simulated responses only.
+
+
+## Reuse a cached design in Studio
+
+After import-canva or sync-canva, check that the declared rights cover the second course. Run this in the original course with the actual credit.
+
+```sh
+course-kit reuse-canva vehicle --artist "Original creator"
+```
+
+Search by creator or design ID in the Illustration library. The command checks the PNG digest and copies the original rights, page, design ID and any provider revision into the local library. Repeat after a new export to keep both versions. Existing courses keep their own copies. No live Canva access is needed for this step.

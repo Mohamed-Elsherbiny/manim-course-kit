@@ -1,0 +1,14 @@
+{
+  "title": "Estimate motor gain from a step",
+  "goal": "Separate a change in speed from an initial offset.",
+  "question": "Voltage rises from 1 to 3 V. Speed settles from 40 to 100 rpm. What is the steady-state gain?",
+  "answer": "30 rpm per volt",
+  "alternative": "50 rpm per volt",
+  "feedback": "Subtract the initial speed before dividing by the voltage change. The speed increased by 60 rpm for a 2 V step.",
+  "cues": [
+    {"text": "A motor already runs at forty revolutions per minute. We raise the voltage by two volts.", "pause": 1.0},
+    {"text": "After the transient, the speed settles at one hundred revolutions per minute. Which part of that reading came from the step?", "pause": 2.0},
+    {"text": "The change is sixty revolutions per minute. Divide that change by two volts to get thirty revolutions per minute per volt.", "pause": 1.5},
+    {"text": "Add ten to both speed readings and repeat. Explain why the gain stays the same.", "pause": 2.0}
+  ]
+}

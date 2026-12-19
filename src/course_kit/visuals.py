@@ -91,7 +91,24 @@ def cmd_import(args):
     return 0
 
 
+def cmd_library(args):
+    from course_kit.art_library import import_cached_design
+
+    try:
+        print(import_cached_design(project_root(), args.library, args.name, args.artist))
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        print(f"Library import failed. {exc}")
+        return 1
+    return 0
+
+
 def add_parsers(sub):
+    library = sub.add_parser("reuse-canva", help="Copy a cached export into the Studio illustration library")
+    library.add_argument("name")
+    library.add_argument("--artist", required=True, help="Original artist or attribution")
+    library.add_argument("--library", type=Path, default=Path.home() / "Course Kit" / "Illustrations")
+    library.set_defaults(func=cmd_library)
+
     parser = sub.add_parser("import-canva", help="Import a Canva PNG for offline rendering")
     parser.add_argument("name")
     parser.add_argument("png", type=Path)

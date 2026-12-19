@@ -81,3 +81,7 @@ def check():
 
 if __name__ == "__main__":
     check()
+    if os.getenv("KIT_BROWSER_CHANNEL") == "chrome" and sys.platform == "linux":
+        from check_static_playback import check_static
+
+        check_static()
