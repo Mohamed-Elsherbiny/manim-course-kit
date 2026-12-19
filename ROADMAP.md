@@ -14,22 +14,63 @@ Keep earlier task IDs and evidence. A local pass alone cannot close a hosted tas
 - [x] P0.2 Rehearse locally with two fictional learners and a teacher. Persist responses and feedback in SQLite outside the project. Export a gradebook.
 - [x] P0.3a Add Publish my course, guided provider setup, a reversible storage check, a reviewed first upload to an empty GitHub repository and a manual verification checklist. Rehearsed the public [guest app](https://course-kit-robot-demo.streamlit.app) separately from the isolated Supabase database.
 - [x] P0.3b Implement optional private sign-in alongside guest practice for the [robot demo](examples/classroom/README.md). Add verified teacher mapping, enrollment, learner submissions, completion and feedback. Tested the UI with simulated Auth and REST responses and the PostgreSQL policies with synthetic identities in a rolled-back transaction.
-- [ ] P0.3c Next verify hosted sign-in with one confirmed teacher and two learners, denied access before enrollment, logout, saved feedback after restart and recovery on an isolated copy. The test project has no Auth accounts yet. Keep the public lesson available.
-- [ ] P0.3 Finish hosted onboarding (04.7, 06.5, 09.1, 10.4). Studio can preview and apply database changes from private settings. Add guided repository creation, callback and reviewer setup, separate approval for publication, deployed revision and media checks. Prove a submission survives restart, another learner cannot see it, and restoration works on an isolated copy.
-- [ ] UX.3 and 13.2 in parallel. Verify clean Windows and Mac installation, repair and offline restart. Autosave drafts and resume interrupted work. Pilot with five instructors, aiming for four independent first lessons in 30 minutes and four successful classroom setups.
-- [ ] P1 (08.3, 08.4, 12.1, 15.2, 16.1). Review multi-lesson outlines before rendering, preserve attempts across revisions, rebuild affected scenes, publish large media separately and verify a second course with matching chapter IDs.
-- [ ] Record each classroom task in MkDocs with synthetic accounts. Review pilot results before committing to a frontend replacement or additional design providers.
+### Next decision · can an instructor run a small class independently?
 
-## Teacher experience · next implementation priorities
+The local workflow is ready for instructor testing. The hosted classroom is ready for a controlled
+rehearsal. Keep guest practice available and use synthetic submissions until the private checks pass.
+The order below takes precedence over version numbering. Record the revision, environment, result
+and first failure for each trial in the [checkpoint](docs/progress.md). Omit identities and secrets.
 
-Aim for a first narrated interactive lesson from a lecture PDF in 30 minutes without writing code.
-Measure setup, editing and rendering separately with 3–5 instructors on clean machines. Record where
-they need help, whether they can correct a mistake and whether a student can open the result.
-This is a target to test. Keep hosted verification in 1.1 independent of local work.
+#### 1. Verify the hosted robot lesson first
+
+- [ ] P0.3c Follow the [hosted rehearsal](examples/classroom/README.md#try-the-hosted-classroom)
+  with one confirmed teacher and two confirmed learners on staging. Confirm the deployed revision
+  and check playback, seeking and captions as a guest. Provision any missing test accounts privately.
+  Verify the teacher role and deny private submissions before enrollment.
+- [ ] Enroll both learners. Have A submit an answer and save completion. Return teacher feedback.
+  Verify B cannot read A’s record or feedback. Sign out on the same browser and check that guest
+  practice still works without exposing saved work.
+- [ ] Restart the app and confirm A can retrieve the answer, completion and feedback. Restore a backup
+  to an isolated copy and compare those records. Record any failure before expanding the pilot.
+
+#### 2. Make the first lesson repeatable in parallel
+
+- [ ] UX.3 / 13.2 Test installation, repair and relaunch on clean Windows and macOS machines.
+  After initial downloads, disconnect the network. Create, revise, narrate, render and play a lesson
+  with local AI and again with AI off. Investigate the [voice telemetry observation](docs/progress.md)
+  and record any network attempts. Interrupt editing and rendering to test autosave and recovery.
+- [ ] UX.2 Give five instructors a lecture PDF. On a prepared machine, time each person from import
+  to an edited, narrated lesson with an exercise that a learner can open. Target **4 of 5 within
+  30 minutes without help**. Log setup time separately, then editing time, render time and every
+  point where assistance was needed. Fix the most frequent blocker and repeat the failed task.
+
+#### 3. Test publishing beyond the prepared demo
+
+- [ ] P0.3 / 09.1 Guide repository creation, callback and reviewer setup. Reuse the database preview
+  (06.5). Show uploads, visibility and costs before explicit publication approval. Verify the deployed
+  revision and media, then rehearse rollback to the known-good version with compatible data.
+- [ ] After P0.3c passes, ask the same five instructors to publish a test class, enroll a learner and
+  return feedback visible after sign-in. Target **4 of 5 independent setups**. Document the steps
+  in MkDocs with synthetic accounts. Report this result separately from the 30-minute lesson test.
+- [ ] Before wider rollout, repeat with two courses sharing chapter IDs (08.4, 10.4). Check access,
+  submissions and feedback after switching courses. Complete the six-chapter migration rehearsal
+  (04.7) before upgrading the reference deployment.
+
+#### 4. Expand after the pilot
+
+- [ ] P1 Start with a two-lesson outline approved before rendering. Edit one cue, rebuild only
+  affected outputs and preserve learner attempts. Use a representative large course to verify
+  external video delivery, captions, seeking and missing-file handling without committing video
+  to Git (08.3, 15.2). Move delivery earlier if upload size blocks the pilot.
+- [ ] Use observed instructor difficulties to prioritize provider choice (12.1), artwork search
+  (14.1) and timeline editing (16.1). Keep live Canva and vision checks independent. Revisit
+  the frontend decision (20.1) only after comparing the same tasks with instructors.
+
+## Teacher experience · implementation checklist
 
 - [x] UX.1 Give a new teacher an editable example and an offline self-study exercise to download without an account.
 - [ ] UX.2 Guide teachers through material import, course planning, generation and review. Test the first chapter with real files and a signed-in provider. Let teachers edit the generated outline before rendering. Keep the full Studio available.
-- [ ] UX.3 Prioritize installation from 13.1. Test a desktop launcher on Windows and macOS with missing dependencies, progress, repair and a clean uninstall that preserves courses.
+- [ ] UX.3 Verify the setup wizard from 13.1 on clean machines. Test a desktop launcher on Windows and macOS with missing dependencies, progress, repair and a clean uninstall that preserves courses.
 - [x] UX.4 Simplify natural-language revisions. Show what changes, preview affected cues, approve or undo, and verify recovery after interruption.
 - [ ] UX.5 Complete provider choice and offline authoring (12.1–13.2), then simplify sharing (15.1–15.2). Describe hosting requirements and costs before publishing.
 - [ ] UX.6 Offer reusable teaching templates with sample lessons and illustrations (14.1–14.2). Use pilot results to decide whether to invest in the timeline and web frontend (1.6–2.0).
