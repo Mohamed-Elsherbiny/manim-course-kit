@@ -112,6 +112,7 @@ def timeline():
         return []
     rev = ss.get("timeline_rev", 0)
     edited = []
+    preview = []
     offset = 0.0
     art = illustration()
     for i, cue in enumerate(rows):
@@ -122,8 +123,9 @@ def timeline():
             show = b.checkbox(
                 "Illustrate", value=bool(cue.get("illustrate")) and bool(art), key=f"art_{rev}_{i}", disabled=not art
             )
-            end = offset + max(pause + 0.9, len(text.split()) / 2.15 + 0.6)
+            end = offset + max(pause + 0.6, len(text.split()) / 2.15 + 0.6)
             st.caption(f"Estimated {offset:.1f}–{end:.1f} s · recorded speech may extend the scene")
+            preview.append(dict(start=offset, end=end, text=text.strip()))
             offset = end
             edited.append(dict(text=text.strip(), pause=pause, illustrate=show))
     if edited != [dict({"illustrate": False}, **row) for row in rows]:
@@ -141,6 +143,21 @@ def timeline():
         replace([*edited, dict(text="", pause=0.5)])
     if cols[3].button("Undo", disabled=not ss.get("scene_history")):
         replace(ss.scene_history.pop(), save=False)
+    down, duplicate = st.columns(2)
+    if down.button("Move down", disabled=pick == len(edited) - 1):
+        move = edited.copy()
+        move[pick + 1], move[pick] = move[pick], move[pick + 1]
+        replace(move)
+    if duplicate.button("Duplicate scene", disabled=len(edited) >= 12):
+        replace([*edited[: pick + 1], edited[pick].copy(), *edited[pick + 1 :]])
+    if all(c["text"] for c in preview):
+        from course_kit.video.package import build_vtt
+
+        with st.expander(f"Preview estimated captions · {offset:.1f} s"):
+            st.caption("Draft timings only. Publish the measured captions after rendering.")
+            captions = build_vtt(preview)
+            st.code(captions, language="text")
+            st.download_button("Download draft captions", captions, "draft.vtt", "text/vtt")
     return edited, art
 
 

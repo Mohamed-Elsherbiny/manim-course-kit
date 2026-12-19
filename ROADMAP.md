@@ -68,7 +68,7 @@ and first failure for each trial in the [checkpoint](docs/progress.md). Omit ide
 
 ### Evidence from 19 December
 
-- [x] P0.3c guest subset. Open the hosted chapter and confirm playback and a loaded caption track. Staging has no confirmed accounts. The deployed revision, hosted seek, private roles, recovery and isolation remain open.
+- [x] P0.3c guest subset. Open the hosted chapter and confirm playback, keyboard seeking and a loaded caption track. Staging has no confirmed accounts. The deployed revision, private roles, recovery and isolation remain open.
 - [x] UX.2 preparation. [Instructor protocol and offline scoring](docs/pilot.md) separate lesson and classroom targets. No instructor results yet.
 - [x] ED.2–3 preparation. [Two editable lessons, metadata and notebook](examples/learning_cards/README.md) with synthetic data. Independent review, adaptation and classroom trials remain open.
 - [x] 14.1 offline bridge. [Import a cached Canva revision](docs/canva.md#reuse-a-cached-design-in-studio) into the searchable library with attribution and rights. Live provider tests remain under 05.2.
@@ -191,7 +191,7 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 ## 1.4 · Reusable illustrations
 
-- [ ] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
+- [x] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
 - [x] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
 
 ## 1.5 · Static HTML publishing and video delivery
