@@ -35,7 +35,7 @@ class MigrationComparison(TestCase):
         room.submit(learner, "work1", "D01", "v1", "private response")
         room.add_feedback(teacher, learner, "work1", "pass", "private comment")
         room.save_progress(learner, "D01", True)
-        (self.old / "gradebook.csv").write_text(room.gradebook(teacher), encoding="utf-8")
+        (self.old / "gradebook.csv").write_bytes(room.gradebook(teacher).encode("utf-8"))
         shutil.copytree(self.old, self.new)
 
     def test_equal_and_wrong_chapter_count(self):
