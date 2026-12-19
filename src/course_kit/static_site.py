@@ -6,7 +6,7 @@ from html import escape
 from pathlib import Path
 from zipfile import ZIP_STORED, ZipFile
 
-from course_kit import distribution, registry
+from course_kit import distribution, practice, registry
 from course_kit.authoring.artifacts import captions_match, read_timing, timing_mismatches
 
 STYLE = """body{font:1.12rem/1.6 system-ui;color:#162f38;margin:3rem auto;padding:0 6%;max-width:48rem}
@@ -41,6 +41,64 @@ def chapters(root):
             yield ch, part.activities.get(ch.activity_id, {}).get("try_this", [])
 
 
+def delivery_plan(root):
+    """Read only local metadata. No uploads, credentials, hashing or media downloads."""
+    items = []
+    total = 0
+    seen = set()
+    for ch, _ in chapters(root):
+        key = f"{ch.part_id}-{ch.id}"
+        if key in seen:
+            raise ValueError(f"Duplicate media name {key}. Rename the conflicting chapter before publishing.")
+        seen.add(key)
+        required = (ch.video_path, ch.caption_path, ch.timing_path)
+        missing = [p.suffix for p in required if not p.is_file() or not p.stat().st_size]
+        size = sum(p.stat().st_size for p in required[:2] if p.is_file())
+        total += size
+        items.append(
+            {
+                "part": ch.part_id,
+                "chapter": ch.id,
+                "media_bytes": size,
+                "missing_or_empty": missing,
+                "objects": [f"{ch.part_id}-{ch.id}{ext}" for ext in (".mp4", ".vtt")],
+            }
+        )
+    return {"media_bytes": total, "chapters": items}
+
+
+def practice_cards(root):
+    """Draft editable prompts from learner-visible data only."""
+    cards = []
+    for ch, tasks in chapters(root):
+        cards.append(practice_card(ch, tasks))
+    return cards
+
+
+def practice_card(ch, tasks):
+    prompt = next((t for t in tasks if isinstance(t, str) and t.strip()), None)
+    if not prompt:
+        prompt = ch.prediction.get("question") or ch.objective
+    return {
+        "part": ch.part_id,
+        "chapter": ch.id,
+        "objective": ch.objective,
+        "prerequisites": list(ch.prerequisites),
+        "using": prompt,
+        "explaining": f"How would you justify your answer? {ch.reflection.get('question') or ch.title}",
+        "review": "draft",
+    }
+
+
+def practice_choices(ch, tasks):
+    card = practice_card(ch, tasks)
+    parts = ["<section><h3>Choose your next step</h3>"]
+    for rating in practice.RATINGS:
+        label, prompt = practice.guidance(card, rating)
+        parts.append(f"<details><summary>{escape(label)}</summary><p>{escape(prompt)}</p></details>")
+    return "".join(parts) + "</section>"
+
+
 def question(name, q, i, body):
     if not q.get("question"):
         return
@@ -53,13 +111,25 @@ def question(name, q, i, body):
 def export(root, out, *, media="bundled", profile=None):
     if media not in ("bundled", "external", "text"):
         raise ValueError("Choose bundled, external or text.")
+    if media == "external":
+        delivery_plan(root)
     body = []
     nav = []
     files = []
+    previous = {}
     for i, (ch, tasks) in enumerate(chapters(root), 1):
         title = escape(ch.title)
         nav.append(f'<li><a href="#lesson-{i}">{title}</a></li>')
         body.append(f'<article id="lesson-{i}"><h2>{title}</h2><p>{escape(ch.objective)}</p>')
+        if ch.prerequisites:
+            links = []
+            for ref in ch.prerequisites:
+                if ref not in previous:
+                    raise ValueError(f"{ch.id} needs an earlier chapter {ref}. Check prerequisites.")
+                number, label = previous[ref]
+                links.append(f'<a href="#lesson-{number}">{label}</a>')
+            body.append("<aside>Review first · " + " · ".join(links) + "</aside>")
+        previous[ch.id] = (i, title)
         question("predict", ch.prediction, i, body)
         if media != "text":
             if not all(p.is_file() and p.stat().st_size for p in (ch.video_path, ch.caption_path, ch.timing_path)):
@@ -82,10 +152,12 @@ def export(root, out, *, media="bundled", profile=None):
         for prompt in tasks:
             body.append(f"<p>{escape(prompt)}</p>")
         question("reflect", ch.reflection, i, body)
-        body.append(
-            '<label>Explain your reasoning<textarea rows="3"></textarea></label>'
-            '<a href="#contents">Back to lessons</a></article>'
-        )
+        if ch.prerequisites:
+            body.append("<details><summary>Need more practice?</summary>")
+            body.append("Revisit " + " · ".join(links) + " and explain what changed in your prediction.</details>")
+        body.append('<label>Explain your reasoning<textarea rows="3"></textarea></label>')
+        body.append(practice_choices(ch, tasks))
+        body.append('<a href="#contents">Back to lessons</a></article>')
     if not nav:
         raise ValueError("No lessons found.")
     html = f"""<!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
@@ -101,6 +173,10 @@ def export(root, out, *, media="bundled", profile=None):
 
 def command(args):
     root = registry.project_root()
+    if getattr(args, "plan", False) or getattr(args, "cards", False):
+        report = delivery_plan(root) if args.plan else practice_cards(root)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
     if args.preview:
         for ch, tasks in chapters(root):
             print(ch.id, ch.title, "· static activity", tasks or ch.objective)
@@ -119,5 +195,8 @@ def add_parsers(sub):
     mode.add_argument(
         "--profile", type=Path, help="Public media profile. Connects to the configured storage for checks."
     )
-    p.add_argument("--preview", action="store_true")
+    report = p.add_mutually_exclusive_group()
+    report.add_argument("--preview", action="store_true")
+    report.add_argument("--plan", action="store_true", help="Print media size and required object names as JSON")
+    report.add_argument("--cards", action="store_true", help="Print editable draft practice prompts as JSON")
     p.set_defaults(func=command)

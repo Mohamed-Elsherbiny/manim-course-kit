@@ -57,8 +57,26 @@ run(activity)
 """
 
 
+def chat_mode():
+    """Limit guided authoring only. No fallback to a different provider."""
+    mode = os.getenv("COURSE_KIT_CHAT_MODE", "standard").strip().lower()
+    if mode not in ("manual", "local", "standard"):
+        raise ValueError("Choose manual, local or standard for COURSE_KIT_CHAT_MODE.")
+    return mode
+
+
+def probe_chat(model, endpoint=OLLAMA, *, remote=False):
+    """Check plain text with a fixed prompt. Never send the lesson or run returned code."""
+    answer = request_text("Reply with only the word READY.", model, endpoint, remote=remote)
+    if answer.casefold() != "ready":
+        raise ValueError("The server responded but did not follow the text check. Review the model choice.")
+    return "Plain text check passed. Code, images and factual accuracy were not tested."
+
+
 def local_models():
     """Ask the local Ollama server which models are already present, without pulling one."""
+    if chat_mode() == "manual":
+        raise ValueError("Manual mode disables model connections.")
     conn = HTTPConnection("127.0.0.1", 11434, timeout=4)
     try:
         conn.request("GET", "/api/tags")
@@ -91,6 +109,9 @@ def request_text(prompt, model, endpoint=OLLAMA, *, remote=False, schema=None):
     ):
         raise ValueError("Check endpoint and model. Keep the request under 32,000 characters.")
     local = url.hostname in ("127.0.0.1", "::1")
+    mode = chat_mode()
+    if mode == "manual" or (mode == "local" and not local):
+        raise ValueError("The selected endpoint is disabled by COURSE_KIT_CHAT_MODE.")
     if local and url.scheme == "http":
         conn = HTTPConnection(url.hostname, url.port, timeout=120)
     elif not local and remote and url.scheme == "https":
@@ -243,6 +264,11 @@ def create(draft, parent, art=None):
 
 
 def command(args):
+    if args.action == "probe":
+        print(probe_chat(args.model, args.endpoint, remote=args.allow_remote))
+        return 0
+    if args.input is None:
+        raise ValueError("Choose an input file for outline or create.")
     if args.action == "outline":
         notes = args.input.read_text(encoding="utf-8")
         print("\n".join(suggest(notes, args.model, args.endpoint, remote=args.allow_remote)))
@@ -253,8 +279,8 @@ def command(args):
 
 def add_parsers(sub):
     p = sub.add_parser("lesson", help="Draft an outline from text or build a reviewed JSON lesson")
-    p.add_argument("action", choices=("outline", "create"))
-    p.add_argument("input", type=Path)
+    p.add_argument("action", choices=("outline", "create", "probe"))
+    p.add_argument("input", type=Path, nargs="?")
     p.add_argument("--model", default="")
     p.add_argument("--endpoint", default=OLLAMA)
     p.add_argument("--allow-remote", action="store_true")

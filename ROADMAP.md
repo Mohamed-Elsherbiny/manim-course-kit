@@ -73,6 +73,16 @@ and first failure for each trial in the [checkpoint](docs/progress.md). Omit ide
 - [x] ED.2–3 preparation. [Two editable lessons, metadata and notebook](examples/learning_cards/README.md) with synthetic data. Independent review, adaptation and classroom trials remain open.
 - [x] 14.1 offline bridge. [Import a cached Canva revision](docs/canva.md#reuse-a-cached-design-in-studio) into the searchable library with attribution and rights. Live provider tests remain under 05.2.
 
+### Independent development alongside the instructor pilot
+
+[Try the controls and reports](docs/independent-tools.md). Keep the instructor test baseline on PR #5 unchanged.
+
+- [x] 12.1a Guided chat policy and a fixed plain-text model check in Studio and the CLI. Code generation, vision and live provider checks remain separate.
+- [x] 16.1a Select a rendered chapter and cue for playback with measured captions. Keep draft time estimates separate. Full synchronized editing remains open.
+- [x] ED.3a Generate editable using and explaining prompts with prerequisite IDs. Link earlier chapters and offer learner-selected practice in static HTML. Human review remains open.
+- [x] ED.4a Exercise a group discussion rule on synthetic ratings, including missing and sparse evidence. No automatic collection. Teacher dashboard integration and ED.7 evaluation remain open.
+- [x] 09.1a Inventory media sizes, missing files and conflicting destination names locally. A 6 GiB sparse-file rehearsal tested planning only. Real transfer, recovery and hosted verification remain open.
+
 ## Education and research track
 
 [Pedagogical foundations, example lesson and study protocols](docs/PEDAGOGICAL_FOUNDATIONS.md)
