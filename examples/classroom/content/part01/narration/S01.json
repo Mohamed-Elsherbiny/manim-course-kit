@@ -1,0 +1,20 @@
+{
+  "chapter_id": "S01",
+  "segments": [
+    {
+      "cue": "c01",
+      "beat": "0.5",
+      "text": "A robot predicts a position of 10 meters. Its GPS reads 14 meters."
+    },
+    {
+      "cue": "c02",
+      "beat": "0.5",
+      "text": "To correct the prediction, multiply the difference by the gain and add it to 10 meters."
+    },
+    {
+      "cue": "c03",
+      "beat": "0.5",
+      "text": "With gain zero point two five, the corrected estimate is eleven meters."
+    }
+  ]
+}

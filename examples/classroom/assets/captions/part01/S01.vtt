@@ -1,0 +1,16 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.561
+A robot predicts a position of 10 meters. Its
+GPS reads 14 meters.
+
+2
+00:00:05.733 --> 00:00:11.295
+To correct the prediction, multiply the
+difference by the gain and add it to 10 meters.
+
+3
+00:00:11.467 --> 00:00:16.381
+With gain zero point two five, the corrected
+estimate is eleven meters.

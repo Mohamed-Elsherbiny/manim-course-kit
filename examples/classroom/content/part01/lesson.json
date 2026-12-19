@@ -1,0 +1,68 @@
+{
+  "part_id": "part01",
+  "title": "Robot position estimation",
+  "short_title": "Robot position estimation",
+  "teaching_sequence": [
+    "predict",
+    "watch",
+    "explore",
+    "reflect"
+  ],
+  "learning_outcomes": [
+    "Update a position estimate using a Kalman gain."
+  ],
+  "glossary": {
+    "Robot position estimation": "Update a position estimate using a Kalman gain."
+  },
+  "next_preview": "Explain the idea in your own words.",
+  "chapters": [
+    {
+      "id": "S01",
+      "title": "Robot position estimation",
+      "scene_class": "GuidedLesson",
+      "activity_id": "A01",
+      "objective": "Update a position estimate using a Kalman gain.",
+      "target_duration_s": 20.869767441860464,
+      "prediction": {
+        "question": "What is the updated position?",
+        "options": [
+          "11 m",
+          "14 m"
+        ],
+        "feedback": "Keep your prediction and revisit it after the lesson."
+      },
+      "reflection": {
+        "question": "What is the updated position?",
+        "options": [
+          "11 m",
+          "14 m"
+        ],
+        "correct": 0,
+        "explanation": "One quarter of the four metre gap adds one metre."
+      }
+    }
+  ],
+  "activities": {
+    "A01": {
+      "title": "Try it",
+      "try_this": [
+        "What is the updated position?"
+      ],
+      "teacher_notes": "One quarter of the four metre gap adds one metre."
+    }
+  },
+  "knowledge_check": {
+    "questions": [
+      {
+        "question": "What is the updated position?",
+        "options": [
+          "11 m",
+          "14 m"
+        ],
+        "correct": 0,
+        "explanation": "One quarter of the four metre gap adds one metre."
+      }
+    ],
+    "closing_prompt": "I predicted ___ because ___. "
+  }
+}

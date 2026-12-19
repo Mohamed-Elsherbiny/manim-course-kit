@@ -1,0 +1,13 @@
+{
+  "course_id": "robot_staging",
+  "title": "Robot position estimation",
+  "parts": {
+    "part01": "Robot position estimation"
+  },
+  "narration_preview": {
+    "part": "part01",
+    "cues": [
+      "S01/c01"
+    ]
+  }
+}

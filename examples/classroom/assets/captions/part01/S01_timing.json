@@ -1,0 +1,384 @@
+{
+  "chapter_id": "S01",
+  "part_id": "part01",
+  "scene_class": "GuidedLesson",
+  "duration": 16.533333333333328,
+  "scene_seconds": 3.327,
+  "narrated": true,
+  "audio_sources": [
+    "kokoro:af_heart"
+  ],
+  "pixel_width": 854,
+  "pixel_height": 480,
+  "frame_rate": 15.0,
+  "experiments": {},
+  "cues": [
+    {
+      "cue": "c01",
+      "layout": [
+        {
+          "time": 0.0,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.61937,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 0.4,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.61937,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 5.2,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.61937,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 5.733,
+          "objects": [],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "beat": "0.5",
+      "start": 0.0,
+      "end": 5.7333333333333325,
+      "text": "A robot predicts a position of 10 meters. Its GPS reads 14 meters.",
+      "audio": true,
+      "audio_source": "kokoro:af_heart",
+      "audio_duration_s": 5.42
+    },
+    {
+      "cue": "c02",
+      "layout": [
+        {
+          "time": 5.733,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.36587,
+                0.71516,
+                0.60911
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 6.133,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.36587,
+                0.71516,
+                0.60911
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 10.933,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.36587,
+                0.71516,
+                0.60911
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 11.467,
+          "objects": [],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "beat": "0.5",
+      "start": 5.7333333333333325,
+      "end": 11.466666666666663,
+      "text": "To correct the prediction, multiply the difference by the gain and add it to 10 meters.",
+      "audio": true,
+      "audio_source": "kokoro:af_heart",
+      "audio_duration_s": 5.41
+    },
+    {
+      "cue": "c03",
+      "layout": [
+        {
+          "time": 11.467,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.68238,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 11.867,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.68238,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 16.0,
+          "objects": [
+            {
+              "box": [
+                0.05766,
+                0.09535,
+                0.34118,
+                0.13405
+              ],
+              "size": 23.0,
+              "color": "#68D9C3"
+            },
+            {
+              "box": [
+                0.05766,
+                0.41491,
+                0.68238,
+                0.56007
+              ],
+              "size": 35.0,
+              "color": "#E8EDF3"
+            }
+          ],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "time": 16.533,
+          "objects": [],
+          "background": "#101722",
+          "captions": [
+            0.0,
+            0.8611111111111112,
+            1.0,
+            1.0
+          ]
+        }
+      ],
+      "beat": "0.5",
+      "start": 11.466666666666663,
+      "end": 16.533333333333328,
+      "text": "With gain zero point two five, the corrected estimate is eleven meters.",
+      "audio": true,
+      "audio_source": "kokoro:af_heart",
+      "audio_duration_s": 4.77
+    }
+  ],
+  "inputs": {
+    "format": 1,
+    "engine": "0+unknown",
+    "files": {
+      "animations/part01.py": "a4bd9f9d694f9689da1d1a326e95ffbda6bf44356c718af0728457c320be9fde",
+      "content/part01/storyboards/S01.json": "395e58932de2fc2a7868bc9e2ae80b74c385d3205c3826e7d63ff93eedab2027",
+      "content/visual_style.json": "3028247bc5edc0cc385006093e8dbf52efaf59095380a5b39ece4807c6682f38"
+    }
+  },
+  "quality": "draft"
+}

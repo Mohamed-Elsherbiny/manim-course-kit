@@ -1,0 +1,8 @@
+{
+  "chapters": {
+    "S01": {
+      "prompt": "What is the updated position? Explain your reasoning.",
+      "criteria": ["Compute the measurement difference.", "Apply the gain and include units."]
+    }
+  }
+}
