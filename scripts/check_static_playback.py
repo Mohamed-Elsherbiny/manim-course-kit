@@ -114,7 +114,8 @@ def run(root, page):
     course, media = fixture(root)
     public = root / "public"
     public.mkdir()
-    trust = patch.dict(os.environ, SSL_CERT_FILE=str(root / "cert.pem"))
+    context = ssl.create_default_context(cafile=str(root / "cert.pem"))
+    trust = patch.object(ssl, "_create_default_https_context", return_value=context)
     with serve(media, True) as base, serve(public) as site, trust:
         profile = {"provider": "external", "base": base}
         for mode in ("bundled", "external"):
