@@ -190,31 +190,31 @@ export and an automated accessibility check. Keep Streamlit until instructor tes
 
 ## Ticket queue and evidence
 
-Use the first unblocked P0 ticket, then P1 integration, P2 development and P3 studies. These are scheduling priorities. The original P1 outline is a feature name. Keep the working order above. Each time work starts, stalls, passes checks or merges, update this table and the [checkpoint](docs/progress.md) with the issue, revision or PR, evidence and next action. Link new work to an issue before implementation. Leave parent tasks open until their own acceptance checks pass.
+Use the first unblocked P0 ticket, then P1 integration, P2 development and P3 studies. These are scheduling priorities. The original P1 outline is a feature name. Keep the working order above. Each time work starts, stalls, passes checks or merges, update this table and the [checkpoint](docs/progress.md) with the issue, revision or PR, evidence and next action. Link new work to an issue before implementation. Put each ID as a separate token in the scope column. Run `python -m unittest discover -s tests -p test_roadmap_tickets.py` to check coverage. Leave parent tasks open until their own acceptance checks pass.
 
 This index includes pending work from PRs #4–#6. CI success alone does not mean a change has merged or reached a live classroom.
 
 | Ticket | Priority | Roadmap scope | Evidence and next step |
 | --- | --- | --- | --- |
-| [#11](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/11) | P0 | P0.3b–c, ED.1 | Blocked. No confirmed staging accounts on 19 December. Guest evidence in PR #4. Requires one teacher and two learners, isolation, restart and restore. |
-| [#25](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/25) | P0 | P0.3 / 09.1 | In progress. Check branch identity, upstream and rollback locally before publishing. |
-| [#8](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/8) | P0 | UX.3 / 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
-| [#12](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/12) | P0 | UX.3 / 13.1–2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
-| [#18](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/18) | P0 | UX.2, ED.5, 20.1 | Needs five instructors. Separate creation from publishing. Use observed friction to prioritize provider, art, timeline and frontend work. |
-| [#17](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/17) | P0 | P0.3 / 09.1, 10.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
+| [#11](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/11) | P0 | P0.3b P0.3c ED.1 | Pending authorized classroom testing. See #11 for the acceptance checklist. |
+| [#25](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/25) | P0 | P0.3 09.1 | [PR #33](https://github.com/Mohamed-Elsherbiny/manim-course-kit/pull/33) in review. Four local checks passed. Follow-up in #17. |
+| [#8](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/8) | P0 | 13.2 | PR #23 passed CI. Synthetic narration diagnostics only. |
+| [#12](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/12) | P0 | UX.3 13.1 13.2 | Needs clean Windows and macOS hosts. Verify interrupted setup, offline voice and repair after #8. |
+| [#18](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/18) | P0 | UX.2 ED.5 20.1 | Needs five instructors. Separate creation from publishing. Use observed friction to prioritize provider, art, timeline and frontend work. |
+| [#17](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/17) | P0 | P0.3 09.1 10.4 08.4 | After #11 and #25, rehearse shared publishing, enrollment and rollback. Verify two courses with overlapping IDs. |
 | [#7](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/7) | P1 | 04.7 | PR #22 passed CI for frozen SQLite comparisons. |
-| [#10](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/10) | P1 | 04.7 / 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |
-| [#9](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/9) | P1 | P1 / 09.1 | PR #24 passed CI. Local 6 GiB transfer only. Check actual deployment in #17. |
-| [#26](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/26) | P1 | 14.1 | Verify library integration after PR #5. |
+| [#10](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/10) | P1 | 04.7 09.1 | Needs private six-chapter rehearsal after #7 and before wider rollout. |
+| [#9](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/9) | P1 | P1 09.1 09.1a 08.3 | PR #24 passed CI. Local 6 GiB transfer only. Check actual deployment in #17. |
+| [#26](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/26) | P1 | 14.1 14.2 | Verify library integration after PR #5. |
 | [#27](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/27) | P1 | 15.2 | Verify nested playback after PR #5. |
-| [#28](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/28) | P1 | UX.5 | Combine offline authoring, provider choice and cost-aware sharing after #12, #15 and #27. |
-| [#31](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/31) | P1 | Release procedure | Verify fresh and upgraded courses before a release. Record published evidence separately. |
+| [#28](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/28) | P1 | UX.5 12.1 12.2 12.3 13.1 13.2 15.1 15.2 | Combine offline authoring, provider choice and cost-aware sharing after #12, #15 and #27. |
+| [#31](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/31) | P1 | Release | Verify fresh and upgraded courses before a release. Record published evidence separately. |
 | [#13](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/13) | P2 | 05.2 | Needs authorized Canva test environment. Verify failure and offline replay. |
 | [#14](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/14) | P2 | 06.2 | Independent synthetic defect checks can start before live provider evaluation. |
-| [#15](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/15) | P2 | 12.1–2 | After PR #6, extend beyond text probes to controlled code and vision tasks. |
-| [#16](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/16) | P2 | P1 outline / 16.1 | After PRs #5 and #6, verify selective rebuilding and learner history. |
-| [#19](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/19) | P2 | ED.2–3, ED.8 | Needs independent technical and teaching reviews, reuse evidence and measured data. |
+| [#15](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/15) | P2 | 12.1 12.1a 12.2 | After PR #6, extend beyond text probes to controlled code and vision tasks. |
+| [#16](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/16) | P2 | P1 16.1 16.1a | After PRs #5 and #6, verify selective rebuilding and learner history. |
+| [#19](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/19) | P2 | ED.2 ED.3 ED.2–3 ED.3a ED.8 | Needs independent technical and teaching reviews, reuse evidence and measured data. |
 | [#29](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/29) | P2 | UX.6 | Bundle reusable examples. Base editor decisions on #18 and #19. |
-| [#20](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/20) | P3 | ED.4, ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
+| [#20](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/20) | P3 | ED.4 ED.4a ED.7 | Begin with synthetic events after PR #6. Require privacy review, calibration and transfer evidence before wider use. |
 | [#21](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/21) | P3 | ED.6 | Needs reviewed materials, study approval and participants. |
-| [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | Completed baseline | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |
+| [#30](https://github.com/Mohamed-Elsherbiny/manim-course-kit/issues/30) | Archive | P0.1 P0.2 P0.3a P0.3b UX.1 UX.4 04.1 04.2 04.3 04.4 04.5 04.6 05.1 05.3 05.4 05.5 05.6 06.1 06.3 06.4 06.5 07.1 07.2 07.3 07.4 07.5 08.1 08.2 08.3 08.4 10.1 10.2 10.3 12.3 13.1 14.2 15.1 | All 40 checked items on main at d33e5c3. The closed import preserves scope and does not certify later rollout. |

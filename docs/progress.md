@@ -138,4 +138,6 @@ GitHub prerelease only. The stable PyPI channel and production course remain unc
 
 ## Ticket ledger · 19 December 2026
 
-[Priority queue](../ROADMAP.md#ticket-queue-and-evidence) reconciled against main and PRs #4–#6. #11 remains blocked on staging identities. A read-only count returned zero confirmed users. No account or classroom changes. Started #25 independently on main. Keep #7–#9 in review until their PRs merge.
+[Priority queue](../ROADMAP.md#ticket-queue-and-evidence) reconciled with 22 issues. #11 awaits classroom testing. Four synthetic local tests passed for #25 in PR #33. Keep #7–#9 in review until their PRs merge.
+
+The coverage check found no unmapped entries on main or in the three pending roadmap variants when paired with the index. It rejected a deliberately unmapped item. Continue with the first unblocked P0. Record the ticket, PR, verification and remaining work here when status changes.
