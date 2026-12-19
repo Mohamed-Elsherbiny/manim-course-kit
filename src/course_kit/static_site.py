@@ -41,6 +41,45 @@ def chapters(root):
             yield ch, part.activities.get(ch.activity_id, {}).get("try_this", [])
 
 
+def delivery_plan(root):
+    """Read only local metadata. No uploads, credentials, hashing or media downloads."""
+    items = []
+    total = 0
+    for ch, _ in chapters(root):
+        required = (ch.video_path, ch.caption_path, ch.timing_path)
+        missing = [p.suffix for p in required if not p.is_file() or not p.stat().st_size]
+        size = sum(p.stat().st_size for p in required[:2] if p.is_file())
+        total += size
+        items.append(
+            {
+                "part": ch.part_id,
+                "chapter": ch.id,
+                "media_bytes": size,
+                "missing_or_empty": missing,
+                "objects": [f"{ch.part_id}-{ch.id}{ext}" for ext in (".mp4", ".vtt")],
+            }
+        )
+    return {"media_bytes": total, "chapters": items}
+
+
+def practice_cards(root):
+    """Draft editable prompts from learner-visible data only."""
+    cards = []
+    for ch, tasks in chapters(root):
+        cards.append(
+            {
+                "part": ch.part_id,
+                "chapter": ch.id,
+                "objective": ch.objective,
+                "prerequisites": list(ch.prerequisites),
+                "using": next((t for t in tasks if t.strip()), ch.prediction.get("question") or ch.objective),
+                "explaining": ch.reflection.get("question") or f"Explain your reasoning about {ch.title}.",
+                "review": "draft",
+            }
+        )
+    return cards
+
+
 def question(name, q, i, body):
     if not q.get("question"):
         return
@@ -56,10 +95,20 @@ def export(root, out, *, media="bundled", profile=None):
     body = []
     nav = []
     files = []
+    previous = {}
     for i, (ch, tasks) in enumerate(chapters(root), 1):
         title = escape(ch.title)
         nav.append(f'<li><a href="#lesson-{i}">{title}</a></li>')
         body.append(f'<article id="lesson-{i}"><h2>{title}</h2><p>{escape(ch.objective)}</p>')
+        if ch.prerequisites:
+            links = []
+            for ref in ch.prerequisites:
+                if ref not in previous:
+                    raise ValueError(f"{ch.id} needs an earlier chapter {ref}. Check prerequisites.")
+                number, label = previous[ref]
+                links.append(f'<a href="#lesson-{number}">{label}</a>')
+            body.append("<aside>Review first · " + " · ".join(links) + "</aside>")
+        previous[ch.id] = (i, title)
         question("predict", ch.prediction, i, body)
         if media != "text":
             if not all(p.is_file() and p.stat().st_size for p in (ch.video_path, ch.caption_path, ch.timing_path)):
@@ -82,6 +131,9 @@ def export(root, out, *, media="bundled", profile=None):
         for prompt in tasks:
             body.append(f"<p>{escape(prompt)}</p>")
         question("reflect", ch.reflection, i, body)
+        if ch.prerequisites:
+            body.append("<details><summary>Need more practice?</summary>")
+            body.append("Revisit " + " · ".join(links) + " and explain what changed in your prediction.</details>")
         body.append(
             '<label>Explain your reasoning<textarea rows="3"></textarea></label>'
             '<a href="#contents">Back to lessons</a></article>'
@@ -101,6 +153,10 @@ def export(root, out, *, media="bundled", profile=None):
 
 def command(args):
     root = registry.project_root()
+    if getattr(args, "plan", False) or getattr(args, "cards", False):
+        report = delivery_plan(root) if args.plan else practice_cards(root)
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
     if args.preview:
         for ch, tasks in chapters(root):
             print(ch.id, ch.title, "· static activity", tasks or ch.objective)
@@ -119,5 +175,8 @@ def add_parsers(sub):
     mode.add_argument(
         "--profile", type=Path, help="Public media profile. Connects to the configured storage for checks."
     )
-    p.add_argument("--preview", action="store_true")
+    report = p.add_mutually_exclusive_group()
+    report.add_argument("--preview", action="store_true")
+    report.add_argument("--plan", action="store_true", help="Print media size and required object names as JSON")
+    report.add_argument("--cards", action="store_true", help="Print editable draft practice prompts as JSON")
     p.set_defaults(func=command)
