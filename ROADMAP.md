@@ -27,6 +27,10 @@ and first failure for each trial in the [checkpoint](docs/progress.md). Omit ide
   with one confirmed teacher and two confirmed learners on staging. Confirm the deployed revision
   and check playback, seeking and captions as a guest. Provision any missing test accounts privately.
   Verify the teacher role and deny private submissions before enrollment.
+  **Partial hosted result (19 December 2026):** public lesson startup, playback, keyboard seeking
+  and loaded captions verified. Teacher display did not grant review access. Exact deployed commit
+  and private flows remain unverified; staging had zero Auth accounts. Teacher animated slides reported
+  a media-load error. See the [checkpoint](docs/progress.md#resume-here) for the next actions.
 - [ ] Enroll both learners. Have A submit an answer and save completion. Return teacher feedback.
   Verify B cannot read A’s record or feedback. Sign out on the same browser and check that guest
   practice still works without exposing saved work.

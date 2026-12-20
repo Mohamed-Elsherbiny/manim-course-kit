@@ -114,6 +114,29 @@ def test_slide_player_fills_every_text(course_root, lang):
     assert "__T_" not in page and "__LANG__" not in page and f'lang="{lang}"' in page
 
 
+@pytest.mark.parametrize(
+    ("base", "document", "expected"),
+    [
+        ("", "https://example.test/", "https://example.test/media/fixture.mp4"),
+        ("", "https://example.test/~/+/", "https://example.test/~/+/media/fixture.mp4"),
+        ("course", "https://example.test/course/", "https://example.test/course/media/fixture.mp4"),
+    ],
+)
+def test_teacher_media_respects_app_mount(monkeypatch, tmp_path, base, document, expected):
+    from types import SimpleNamespace
+    from urllib.parse import urljoin
+
+    from streamlit import config, runtime
+
+    from course_kit.ui.slides import _media_url
+
+    manager = SimpleNamespace(add=lambda *args: "/media/fixture.mp4")
+    monkeypatch.setattr(runtime, "exists", lambda: True)
+    monkeypatch.setattr(runtime, "get_instance", lambda: SimpleNamespace(media_file_mgr=manager))
+    monkeypatch.setattr(config, "get_option", lambda name: base)
+    assert urljoin(document, _media_url(tmp_path / "fixture.mp4", "test")) == expected
+
+
 # --------------------------------------------------------------------------- pedagogical strategies
 
 

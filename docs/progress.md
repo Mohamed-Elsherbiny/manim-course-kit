@@ -4,6 +4,29 @@
 
 ## Resume here
 
+**19 December 2026 · P0.3c partial hosted rehearsal (blocked on confirmed test accounts)** —
+Repository main at [d33e5c3](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/d33e5c3edcb99532538eaf34c61171dae0563d9e);
+[CI passed](https://github.com/Mohamed-Elsherbiny/manim-course-kit/actions/runs/50487148264) on that commit.
+The [public robot app](https://course-kit-robot-demo.streamlit.app) opened without sign-in in Chrome.
+This is the repository revision inspected, not a confirmed deployed revision.
+
+| Hosted check | Evidence / result |
+| --- | --- |
+| Guest startup and media | Pass: opened S01; native video played to 16.53 s; Home/End seeking reached 0 and 16.53 s; caption track readyState 2 (loaded), mode showing; transcript and practice visible. |
+| Guest / teacher distinction | Pass for UI: Teacher display explicitly says it is not access control; private review remained behind dedicated test-account sign-in. Returned to guest learner mode. |
+| Teacher animated slides | Observed error: “The video could not be loaded” in the teacher iframe. Learner video worked. Reproduced twice. The teacher iframe requested root `/media/...`; the working learner video requested `/~/+/media/...`. Candidate patch keeps the unprefixed teacher URL relative, with a regression test for root, Cloud mount and configured base. CI and hosted retest pending. The example's engine pin still needs a reviewed update after CI. |
+| Deployed revision | Open: no exact deployed commit displayed in the inspected app. The example requirements pin the engine separately. Confirm app branch and deployment in the owner dashboard. |
+| Staging preflight | Healthy; all five public tables have RLS enabled; three schema-version rows; zero Auth accounts, members, work, feedback and progress. Reviewed scoped policies; the security advisor returned only an informational no-policy finding on the schema-version table. This is inspection, not an authenticated isolation test. |
+| Private account and enrollment | Blocked: no confirmed teacher or learner accounts. Owner will create and confirm three dedicated accounts privately. |
+| Submissions, feedback, isolation, sign-out, restart, restore | Not run. Require confirmed test accounts, then synthetic records and an isolated restore destination. Do not mark the milestone complete. |
+
+No database writes, app restart, production changes, paid services or deployment changes were made. A candidate teacher-media code fix and regression test are on the PR branch only.
+Next: privately provision and confirm the teacher matching the existing reservation and two learners;
+use secure browser sign-in, test pre-enrollment denial, enroll both, submit and save completion as A,
+return feedback as teacher, test B's isolation, sign out, restart staging and restore to a separate
+compatible database. Recheck guest mode and the teacher media issue. Do not commit credentials or
+account identifiers.
+
 **19 December 2026 · Pilot plan** — [Start with P0.3c](../ROADMAP.md#1-verify-the-hosted-robot-lesson-first).
 CI passed on [a6838b7](https://github.com/Mohamed-Elsherbiny/manim-course-kit/commit/a6838b7b9ab93700b601792cfb3f492b8f27c1cc).
 Check the deployed revision and confirmed staging accounts first. Record guest access, enrollment,
