@@ -14,6 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from course_kit.studio import materials
 from course_kit.studio.launch import EDIT_ENV
 
 EXAMPLE = {
@@ -36,8 +37,7 @@ PRACTICE = {
     "answer": "6 m",
     "feedback": "Two metres per second times three seconds gives six metres.",
 }
-TYPES = ("pdf", "docx", "pptx", "txt", "md")
-LIMIT = 25 * 1024**2
+TYPES = materials.TYPES
 
 
 def worksheet(draft):
@@ -79,7 +79,9 @@ def launch(plan):
     for i, (ext, content) in enumerate(plan["files"]):
         if ext not in TYPES:
             raise ValueError("Unsupported material")
-        (source / f"source-{i + 1}.{ext}").write_bytes(content)
+        materials.stage(
+            content, source / f"source-{i + 1}.{ext}", None if isinstance(content, bytes) else plan["hashes"][i]
+        )
     cmd = [
         sys.executable,
         "-m",
@@ -164,9 +166,11 @@ def review(plan):
     digest = hashlib.sha256(plan["brief"].encode())
     digest.update(str(plan["media"]).encode())
     digest.update(plan.get("model", "").encode())
+    plan["hashes"] = []
     for name, (_, content) in zip(plan["names"], plan["files"], strict=True):
         digest.update(hashlib.sha256(name.encode()).digest())
-        digest.update(hashlib.sha256(content).digest())
+        plan["hashes"].append(materials.fingerprint(content))
+        digest.update(plan["hashes"][-1])
     digest = digest.hexdigest()
     if st.button("Approve and create course", key=f"approve_{digest}", disabled=bool(missing), type="primary"):
         try:
@@ -251,7 +255,11 @@ def home():
 
         editor(draft)
         return
-    uploads = st.file_uploader("Add lecture files (25 MB total)", type=list(TYPES), accept_multiple_files=True)
+    try:
+        names, uploads = materials.choose(draft)
+    except (ValueError, OSError) as exc:
+        st.error(str(exc))
+        return
     st.header("2 · Plan the lesson")
     audience = st.text_input("Who is this for?", placeholder="Second-year engineering students")
     lang = st.selectbox("Course language", ["English", "French"])
@@ -270,9 +278,6 @@ def home():
         if not draft["title"] or not draft["goal"] or not audience.strip() or not (draft["notes"] or uploads):
             st.error("Add a title, goal, audience and either notes or a file.")
             return
-        if sum(f.size for f in uploads) > LIMIT or any(not f.size for f in uploads):
-            st.error("Use nonempty files with a combined size of at most 25 MB.")
-            return
         brief = (
             f"Title: {draft['title']}\nAudience: {audience}\nGoal: {draft['goal']}\n"
             f"Language: {lang}\nApproach: {style}\n\n{draft['notes']}"
@@ -284,7 +289,10 @@ def home():
             strategy=strategies[style],
             media=media,
             model=model.strip(),
-            names=[f.name for f in uploads],
-            files=[(Path(f.name).suffix[1:].lower(), f.getvalue()) for f in uploads],
+            names=names,
+            files=[(Path(name).suffix[1:].lower(), f) for name, f in zip(names, uploads, strict=True)],
         )
-        review(plan)
+        try:
+            review(plan)
+        except OSError as exc:
+            st.error(str(exc))

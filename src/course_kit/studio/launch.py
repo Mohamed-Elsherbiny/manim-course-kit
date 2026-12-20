@@ -41,6 +41,7 @@ def studio_command(port: int, headless: bool) -> list[str]:
 
 def studio_environment(courses: list[Path], edit: bool) -> dict[str, str]:
     env = {**os.environ, COURSES_ENV: os.pathsep.join(str(c) for c in courses), EDIT_ENV: "1" if edit else ""}
+    env.setdefault("STREAMLIT_SERVER_MAX_UPLOAD_SIZE", "500")
     env.pop("COURSE_ROOT", None)  # Studio passes explicit roots; never an implicit course
     return env
 

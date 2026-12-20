@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 from course_kit import art_library, lesson_builder, static_site
+from course_kit.studio import materials
 
 ss = st.session_state
 
@@ -162,10 +163,11 @@ def editor(draft):
 def _editor(draft):
     st.header("2 · Draft the lesson")
     notes = draft["notes"]
-    upload = st.file_uploader("Optional lecture file", type=["pdf", "pptx", "docx", "md", "txt"])
+    each, total = materials.limits()
+    upload = materials.uploader("Optional lecture file", min(each, total), type=["pdf", "pptx", "docx", "md", "txt"])
     if upload:
-        if upload.size > 25 * 1024**2:
-            st.error("Choose a file up to 25 MB.")
+        if not 0 < upload.size <= min(each, total) * materials.MIB:
+            st.error(f"Choose a nonempty file up to {min(each, total)} MB.")
             return
         if st.button("Extract text locally"):
             ext = Path(upload.name).suffix.lower()

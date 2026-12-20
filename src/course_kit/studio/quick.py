@@ -9,6 +9,7 @@ from pathlib import Path
 import streamlit as st
 
 from course_kit import lesson_builder, quick_course
+from course_kit.studio import materials
 from course_kit.studio.launch import EDIT_ENV
 
 
@@ -20,12 +21,16 @@ def material(example):
     ss = st.session_state
     st.header("1 · Choose your material")
     st.caption("Create one English lesson. Start with a searchable PDF or paste a passage.")
-    pdf = st.file_uploader("Lecture PDF · up to 25 MB", type=["pdf"], key="quick_pdf")
+    each, total = materials.limits()
+    pdf = materials.uploader(
+        f"Lecture PDF · up to {min(each, total)} MB", min(each, total), type=["pdf"], key="quick_pdf"
+    )
     if pdf:
-        identity = hashlib.sha256(pdf.getvalue()).hexdigest()
+        materials.validate([pdf], each, total)
+        identity = materials.fingerprint(pdf).hex()
         if ss.get("quick_pdf_id") != identity:
             with st.spinner("Reading the PDF on this computer…"):
-                ss.quick_extracted = quick_course.pdf_text(pdf.getvalue())
+                ss.quick_extracted = quick_course.pdf_text(pdf, min(each, total))
             ss.quick_pdf_id = identity
         initial = ss.quick_extracted
         st.caption("Showing up to 20 pages and 24,000 characters. Shorten the passage and check equations.")
