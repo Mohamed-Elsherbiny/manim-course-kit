@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0rc1 · GitHub preview
+
+Try Guided Studio with manual chat mode, reusable illustrations, scene duplication and undo, caption previews and recording review. Explore the learning cards and practice prompts. The source archive includes read-only checks for migration, publication, offline narration and external media. See [installation and limitations](docs/preview.md).
+
 ## 1.0.0 · Stable core on GitHub
 
 - Pin newly generated courses to the GitHub release. See [installation and migration](docs/v1.md).

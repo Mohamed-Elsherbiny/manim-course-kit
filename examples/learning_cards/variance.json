@@ -1,0 +1,14 @@
+{
+  "title": "How far should the robot estimate move?",
+  "goal": "Distinguish a changed measurement variance assumption from changed sensor data.",
+  "question": "The estimate is 10 m and the reading is 14 m. With unit prior variance and assumed measurement variance 4, what is the updated position?",
+  "answer": "10.8 m",
+  "alternative": "13.2 m",
+  "feedback": "For a direct scalar measurement the gain is 1 divided by 5. Add one fifth of the 4 m innovation. The recorded measurement never changed.",
+  "cues": [
+    {"text": "The robot is predicted at ten metres. Its sensor reads fourteen metres. Keep that reading fixed.", "pause": 1.0},
+    {"text": "When both variances are one square metre, the gain is one half. The updated estimate is twelve metres.", "pause": 1.2},
+    {"text": "Increase only the assumed measurement variance to four square metres. The gain falls to one fifth. The estimate moves just eighty centimetres.", "pause": 1.5},
+    {"text": "What changed in the filter? What would you need to measure before claiming the sensor itself improved?", "pause": 2.0}
+  ]
+}

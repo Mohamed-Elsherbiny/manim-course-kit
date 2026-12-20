@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "release/v1.0.0"]
+    branches: [main, "release/v1.1.0rc1"]
   pull_request:
 
 permissions:
@@ -51,26 +51,27 @@ jobs:
           "$FFMPEG" -f lavfi -i color=size=320x180:duration=4 -c:v libx264 -pix_fmt yuv420p "$KIT_BROWSER_VIDEO"
           .wheel-test/bin/python -m pytest tests/test_learning.py -k keyboard_player
           .wheel-test/bin/python scripts/check_guest.py
+          .wheel-test/bin/python scripts/check_static_playback.py
       - name: Scaffold and preview two courses with overlapping chapter IDs
         run: |
           uv pip install --python .wheel-test/bin/python copier plotly
           .wheel-test/bin/python scripts/check_catalog_wheel.py
       - name: Collect tested release files
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.1.0rc1'
         run: |
-          test "$(uv version --short)" = "1.0.0"
+          test "$(uv version --short)" = "1.1.0rc1"
           cd dist
-          sha256sum manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz > SHA256SUMS
-          cp ../docs/v1.md .
+          sha256sum manim_course_kit-1.1.0rc1-py3-none-any.whl manim_course_kit-1.1.0rc1.tar.gz > SHA256SUMS
+          cp ../docs/preview.md .
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.1.0rc1'
         with:
           name: release-files
           path: dist/
           if-no-files-found: error
 
   publish-stable:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.0.0' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/release/v1.1.0rc1' && github.repository == 'Mohamed-Elsherbiny/manim-course-kit'
     needs: [test, build, teaching-review, upgrade-render, moodle-import, email-staging]
     runs-on: ubuntu-latest
     permissions:
@@ -79,17 +80,17 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: release-files
-      - name: Publish the tested stable core on GitHub
+      - name: Publish the tested preview on GitHub
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           sha256sum --check SHA256SUMS
-          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v1.0.0" --jq .object.sha)" = "$GITHUB_SHA"
-          gh release create v1.0.0 --target "$GITHUB_SHA" --latest \
-            --title "Manim Course Kit 1.0.0" --notes-file v1.md \
-            manim_course_kit-1.0.0-py3-none-any.whl manim_course_kit-1.0.0.tar.gz SHA256SUMS
-          gh release view v1.0.0 --json url,isPrerelease,assets,targetCommitish
+          test "$(gh api "repos/$GH_REPO/git/ref/heads/release/v1.1.0rc1" --jq .object.sha)" = "$GITHUB_SHA"
+          gh release create v1.1.0rc1 --target "$GITHUB_SHA" --prerelease \
+            --title "Manim Course Kit 1.1.0rc1" --notes-file preview.md \
+            manim_course_kit-1.1.0rc1-py3-none-any.whl manim_course_kit-1.1.0rc1.tar.gz SHA256SUMS
+          gh release view v1.1.0rc1 --json url,isPrerelease,assets,targetCommitish
 
   teaching-review:
     runs-on: ubuntu-latest

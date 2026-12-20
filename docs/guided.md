@@ -50,7 +50,9 @@ To adapt this example, start a new lesson and upload your own text file with one
    choose Ollama or a compatible chat server, enter the installed model name and inspect the text
    before requesting a proposal. In Ollama mode, use **Check downloaded models** to list the
    local inventory and size without downloading anything. Review the result for repetition, accuracy and narration markup.
-3. Edit, move, remove or add scenes. The duration is a lower bound. Longer audio extends it.
+3. Edit, move, duplicate, remove or add scenes. Use Undo to restore the previous order.
+   Preview the estimated captions and download draft.vtt to review wording before rendering.
+   Use measured WebVTT from the final render for publication. Longer audio extends the scene.
    The illustration library stores a local copy with source, permission and hash under
    `~/Course Kit/Illustrations`. Use simple SVG shapes or PNG files, including manual Canva exports.
    Select **Illustrate** on each scene that needs the chosen image.
@@ -133,3 +135,6 @@ only index.html. Playback under a nested path, seeking to six seconds and all th
 worked. Removing the media produced a 404 and no ZIP. This leaves public CDN and host configuration
 unverified. In a separate test the build planner requested one render after one copied SVG changed.
 The rerender cleared the stale status and the other course's video modification time did not change.
+
+
+Try the [motor and robot lesson scripts](../examples/learning_cards/README.md) with the offline practice notebook. For a cached manual or connected Canva export, [copy its credit and rights into Studio](canva.md#reuse-a-cached-design-in-studio) before choosing the illustration.

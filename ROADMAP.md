@@ -6,6 +6,52 @@
 
 Baseline 0.3.0 at 456a9d1. Versions below are proposed milestones. A checked item means implemented and tested on the working branch. Record published tags separately. Keep the offline, anonymous course usable with no cloud credentials. Use the reference course in a disposable checkout, with synthetic submissions and an isolated database. Keep estimation algorithms, recordings, instructor identities and course-specific prompts in that repository.
 
+### Evidence from 19 December
+
+- [x] P0.3c guest subset. Open the hosted chapter and confirm playback, keyboard seeking and a loaded caption track. Staging has no confirmed accounts. The deployed revision, private roles, recovery and isolation remain open.
+
+- [x] UX.2 preparation. [Instructor protocol and offline scoring](docs/pilot.md) separate lesson and classroom targets. No instructor results yet.
+
+- [x] ED.2–3 preparation. [Two editable lessons, metadata and notebook](examples/learning_cards/README.md) with synthetic data. Independent review, adaptation and classroom trials remain open.
+
+- [x] 14.1 offline bridge. [Import a cached Canva revision](docs/canva.md#reuse-a-cached-design-in-studio) into the searchable library with attribution and rights. Live provider tests remain under 05.2.
+
+### Independent development alongside the instructor pilot
+
+[Try the controls and reports](docs/independent-tools.md). Keep the instructor test baseline on PR #5 unchanged.
+
+- [x] 12.1a Guided chat policy and a fixed plain-text model check in Studio and the CLI. Code generation, vision and live provider checks remain separate.
+
+- [x] 16.1a Select a rendered chapter and cue for playback with measured captions. Keep draft time estimates separate. Full synchronized editing remains open.
+
+- [x] ED.3a Generate editable using and explaining prompts with prerequisite IDs. Link earlier chapters and offer learner-selected practice in static HTML. Human review remains open.
+
+- [x] ED.4a Exercise a group discussion rule on synthetic ratings, including missing and sparse evidence. No automatic collection. Teacher dashboard integration and ED.7 evaluation remain open.
+
+- [x] 09.1a Inventory media sizes, missing files and conflicting destination names locally. A 6 GiB sparse-file rehearsal tested planning only. Real transfer, recovery and hosted verification remain open.
+
+## Education and research track
+
+[Pedagogical foundations, example lesson and study protocols](docs/PEDAGOGICAL_FOUNDATIONS.md)
+
+Keep P0.3c first. Prepare the lesson and review criteria alongside UX.2. The items below are proposals, independent of release numbering. Record evidence in the checkpoint before checking an item. Preserve anonymous offline use, existing course files and the `manim-course-kit` package name.
+
+- [ ] **ED.1 · Classroom access.** Reuse P0.3c, UX.2 and the independent publishing trial. Report all three separately. For 1.5, verify externally hosted video, caption sync, keyboard playback and offline fallback on a second device. Record the deployed revision and rollback result.
+
+- [ ] **ED.2 · Reviewed lesson.** Pilot one system identification learning card and the scalar gain example in the reference course. Connect prediction, narrative, linked experiments, explanation and independent Python verification. Check a deliberately incorrect model and a stale animation. Require separate scientific and teaching reviews, including AI corrections.
+
+- [ ] **ED.3 · Reusable exercises.** Trial optional objective, difficulty, prerequisite, using/explaining, misconception, provenance and review metadata outside the engine. Have another instructor adapt a lesson and run the notebook. Recheck old courses unchanged before proposing schema changes.
+
+- [ ] **ED.4 · Two feedback loops.** Build on 07.1–07.4. Use synthetic responses to verify that a misconception leads to relevant practice and a teacher discussion prompt. Reconcile counts, show missing evidence and test sparse data, privacy, deletion and cross-course isolation before research use.
+
+- [ ] **ED.5 · Authoring evidence.** After UX.2, compare conventional and assisted creation and revision of equivalent six-chapter materials. Report active effort, rendering, cost, corrections and quality. Package the reproducible example and related-work comparison for the framework paper.
+
+- [ ] **ED.6 · Learning evidence.** After ED.2 and study approval, compare conventional, multimedia and guided lessons with matched objectives. Score unseen explanations, coding and delayed transfer separately from satisfaction. Report uncertainty and limitations before claiming educational gains.
+
+- [ ] **ED.7 · Optional adaptive guidance.** After ED.4 and usable assessment evidence, compare knowledge estimates with a simple prerequisite rule on held-out learners. Check calibration, abstention and override. Require prospective transfer evidence before wider rollout or an adaptive-learning claim.
+
+- [ ] **ED.8 · Community reuse.** After ED.3, test an independently rebuilt resource bundle with explicit reuse rights. Review IFAC TC 9.4, Resourcium and Exerplaza compatibility. Pilot a simulation-to-measured-data exercise before considering hardware adapters. Record maintenance effort before expanding hosting.
+
 ## PDF to classroom · working order from 19 December 2026
 
 Keep earlier task IDs and evidence. A local pass alone cannot close a hosted task.
@@ -173,13 +219,13 @@ Retain the original IDs for continuity. Verify each integration before promoting
 
 ## 1.4 · Reusable illustrations
 
-- [ ] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
+- [x] 14.1 Build a searchable library on the existing artwork manifest and provider work in 05.2. Support local PNG and SVG files, manual Canva exports and optional connected providers. Preserve attribution, reuse rights and revision hashes across courses.
 - [x] 14.2 Reuse one illustration in two courses, update it in one and verify that only dependent scenes rebuild. Confirm both courses still render offline without a Canva account.
 
 ## 1.5 · Static HTML publishing and video delivery
 
 - [x] 15.1 Export a learner-only site with navigation, videos, captions and browser-compatible exercises. Keep Streamlit for Python simulations. List unsupported activities before export and provide a snapshot or link for each. Exclude answer keys, credentials and classroom records.
-- [ ] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
+- [x] 15.2 Reuse the media adapters from 08.3. Test bundled and externally hosted video, seeking, captions and missing media on a static server under a project subpath. Document deployment to GitHub Pages or Netlify without committing large videos to Git.
 
 ## 1.6 · Visual editing in Course Studio
 

@@ -90,3 +90,29 @@ def install(root, directory):
         motion="fade",
         fallback="error",
     )
+
+
+def import_cached_design(root, library, name, artist):
+    """Reuse an existing manual or connected Canva export with its provenance."""
+    from course_kit.visuals import _directory
+
+    if not artist.strip():
+        raise ValueError("Provide the original artist or attribution.")
+    directory = _directory(root, name)
+    manifest = directory / "manifest.json"
+    if manifest.is_symlink() or directory.is_symlink():
+        raise ValueError("Choose a regular design cache.")
+    meta = json.loads(manifest.read_text(encoding="utf-8"))
+    digest = meta["sha256"]
+    if meta["provider"] != "canva" or not re.fullmatch("[0-9a-f]{64}", digest):
+        raise ValueError("Invalid cached Canva export.")
+    png = directory / f"{digest}.png"
+    if png.is_symlink() or png.stat().st_size > 8 * 1024**2:
+        raise ValueError("Choose a regular PNG up to 8 MB.")
+    data = png.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Cached Canva export changed. Import it again.")
+    source = f"{artist.strip()} · Canva {meta['design_id']} · page {meta['page']}"
+    if meta.get("revision") is not None:
+        source += f" · revision {meta['revision']}"
+    return add(library, name, source, meta["rights"], "png", data)
