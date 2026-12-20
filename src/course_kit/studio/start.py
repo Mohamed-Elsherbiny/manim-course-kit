@@ -14,7 +14,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from course_kit.studio import materials
+from course_kit.studio import materials, recovery
 from course_kit.studio.launch import EDIT_ENV
 
 EXAMPLE = {
@@ -135,7 +135,9 @@ def monitor():
             st.session_state["studio_created_course"] = str(job / "course")
             st.rerun()
     else:
-        st.error("Generation stopped. Check Copilot sign-in and the build log below. Your files remain in this folder.")
+        st.error("Generation stopped. Check the build log below. Your files remain in this folder.")
+        if os.environ.get(EDIT_ENV) == "1":
+            recovery.controls(job)
     with st.expander("Build log"):
         with (job / "build.log").open("rb") as log:
             log.seek(max(0, os.fstat(log.fileno()).st_size - 4000))
@@ -208,6 +210,9 @@ def home():
                     ):
                         ss.pop(key, None)
                 st.rerun()
+    if os.environ.get(EDIT_ENV) == "1" and recovery.failed_jobs() and st.toggle("Resume a failed generation"):
+        recovery.history()
+        return
     modes = ["Offline exercise", "Guided course", "Course with Copilot"]
     if os.environ.get(EDIT_ENV) == "1":
         modes.insert(0, "Quick course")
@@ -269,7 +274,7 @@ def home():
         "Inquiry": "inquiry",
     }
     style = st.selectbox("Teaching approach", list(strategies))
-    model = st.text_input("Copilot model (optional)", help="Leave empty to use your configured default.")
+    model = recovery.picker("new_copilot_model")
     media = st.checkbox("Include a narrated draft video (requires the rendering and voice tools)")
     st.header("3 · Review and create")
     with st.container():
