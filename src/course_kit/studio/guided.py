@@ -34,7 +34,14 @@ def restore():
 
 
 def setup():
-    choice = st.selectbox("Draft narration with", ["My own notes", "Ollama", "Local chat server", "Remote chat server"])
+    mode = lesson_builder.chat_mode()
+    if mode == "manual":
+        st.caption("Manual mode · model connections are disabled for this guided lesson.")
+        return None
+    choices = ["My own notes", "Ollama", "Local chat server"]
+    if mode == "standard":
+        choices.append("Remote chat server")
+    choice = st.selectbox("Draft narration with", choices)
     with st.expander("Setup and privacy"):
         for package in ("manim", "kokoro", "markitdown", "jinja2"):
             st.text(f"{package} · " + ("installed" if find_spec(package) else "optional dependency missing"))
@@ -75,7 +82,11 @@ def setup():
         )
         if not st.checkbox("I approve sending the displayed text to this provider"):
             return None
-    return dict(model=model, endpoint=endpoint, remote=remote)
+    options = dict(model=model, endpoint=endpoint, remote=remote)
+    if st.button("Check text model", disabled=not model.strip() or not endpoint.strip()):
+        st.success(lesson_builder.probe_chat(**options))
+    st.caption("The optional check sends only a fixed READY prompt. No lesson text is included.")
+    return options
 
 
 def illustration():
@@ -112,6 +123,7 @@ def timeline():
         return []
     rev = ss.get("timeline_rev", 0)
     edited = []
+    preview = []
     offset = 0.0
     art = illustration()
     for i, cue in enumerate(rows):
@@ -122,8 +134,9 @@ def timeline():
             show = b.checkbox(
                 "Illustrate", value=bool(cue.get("illustrate")) and bool(art), key=f"art_{rev}_{i}", disabled=not art
             )
-            end = offset + max(pause + 0.9, len(text.split()) / 2.15 + 0.6)
+            end = offset + max(pause + 0.6, len(text.split()) / 2.15 + 0.6)
             st.caption(f"Estimated {offset:.1f}–{end:.1f} s · recorded speech may extend the scene")
+            preview.append(dict(start=offset, end=end, text=text.strip()))
             offset = end
             edited.append(dict(text=text.strip(), pause=pause, illustrate=show))
     if edited != [dict({"illustrate": False}, **row) for row in rows]:
@@ -141,6 +154,21 @@ def timeline():
         replace([*edited, dict(text="", pause=0.5)])
     if cols[3].button("Undo", disabled=not ss.get("scene_history")):
         replace(ss.scene_history.pop(), save=False)
+    down, duplicate = st.columns(2)
+    if down.button("Move down", disabled=pick == len(edited) - 1):
+        move = edited.copy()
+        move[pick + 1], move[pick] = move[pick], move[pick + 1]
+        replace(move)
+    if duplicate.button("Duplicate scene", disabled=len(edited) >= 12):
+        replace([*edited[: pick + 1], edited[pick].copy(), *edited[pick + 1 :]])
+    if all(c["text"] for c in preview):
+        from course_kit.video.package import build_vtt
+
+        with st.expander(f"Preview estimated captions · {offset:.1f} s"):
+            st.caption("Draft timings only. Publish the measured captions after rendering.")
+            captions = build_vtt(preview)
+            st.code(captions, language="text")
+            st.download_button("Download draft captions", captions, "draft.vtt", "text/vtt")
     return edited, art
 
 
@@ -265,6 +293,31 @@ def _editor(draft):
         st.rerun()
 
 
+def review_playback(chapters):
+    """Use only the packaged recording, with measured offsets and verified caption text."""
+    from course_kit.authoring.artifacts import captions_match, read_timing, timing_mismatches
+
+    ready = [ch for ch, _ in chapters if all(p.is_file() for p in (ch.video_path, ch.timing_path, ch.caption_path))]
+    if not ready or not st.checkbox("Review rendered scenes"):
+        return
+    index = st.selectbox("Recorded chapter", range(len(ready)), format_func=lambda i: ready[i].title)
+    ch = ready[index]
+    timing = read_timing(ch.timing_path)
+    if timing_mismatches(ch, timing) or not captions_match(ch, timing):
+        st.warning("The chapter or captions have changed. Rebuild before reviewing.")
+        return
+    cues = timing["cues"]
+    if not cues:
+        return
+    labels = [f"{c['start']:.1f}–{c['end']:.1f} s · {c['text']}" for c in cues]
+    pick = st.selectbox("Jump to recorded scene", range(len(labels)), format_func=labels.__getitem__)
+    if ch.video_path.stat().st_size > 150 * 1024**2:
+        st.info("Open this large recording in a local player at the selected time.")
+        return
+    st.video(str(ch.video_path), start_time=int(cues[pick]["start"]), subtitles=str(ch.caption_path))
+    st.caption("Playback starts at the preceding whole second. Caption times follow the recorded narration.")
+
+
 def share(root, editing):
     st.caption(
         "Download a site for a static host. Hosting and bandwidth may cost money. "
@@ -274,11 +327,21 @@ def share(root, editing):
         chapters = list(static_site.chapters(root))
         for ch, tasks in chapters:
             st.text(f"{ch.title} · " + (" / ".join(tasks) or ch.objective))
+        report = static_site.delivery_plan(root)
+        size = report["media_bytes"]
+        st.caption(f"Video and captions · {size / 1024**2:.1f} MiB across {len(chapters)} chapters")
+        with st.expander("Review publishing requirements and practice prompts"):
+            for item in report["chapters"]:
+                if item["missing_or_empty"]:
+                    missing = ", ".join(item["missing_or_empty"])
+                    st.text(f"{item['part']}/{item['chapter']} · missing or empty: {missing}")
+            st.caption("Export also checks timing and captions. Review both draft prompts per chapter.")
+            st.download_button("Save media plan", json.dumps(report, indent=2), "media-plan.json", "application/json")
+            cards = static_site.practice_cards(root)
+            st.download_button("Save practice cards", json.dumps(cards, indent=2), "cards.json", "application/json")
+        review_playback(chapters)
         media = st.radio("Include", ["Text and questions", "Video and captions"])
-        if (
-            media == "Video and captions"
-            and sum(c.video_path.stat().st_size for c, _ in chapters if c.video_path.exists()) > 150 * 1024**2
-        ):
+        if media == "Video and captions" and size > 150 * 1024**2:
             st.info("For large courses use course-kit site with a media profile or choose text only.")
             return
         if editing and st.button("Prepare website"):
